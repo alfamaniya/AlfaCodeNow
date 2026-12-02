@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10131d">
   <title>Editor | AlfaCodeNow</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="Editor/editor.css?v=20261202-3">
+  <link rel="stylesheet" href="Editor/editor.css?v=20261202-4">
   <link rel="stylesheet" href="Header/header.css?v=20261202-1">
   <script type="module" src="Header/header.js?v=20261202-1"></script>
   <script type="module" src="Auth/auth-guard.js?v=20261202-1"></script>
@@ -14,22 +14,22 @@
 <body hidden>
   <main class="workspace">
     <section class="panel" aria-label="Code editor">
-      <div class="panel-title">Editor</div>
-      <div class="editor-toolbar" aria-label="Editor settings">
-        <div class="language-tabs" role="tablist" aria-label="Editor language">
-          <button class="language-tab is-active" type="button" role="tab" id="editor-tab-html" data-editor-language="html" aria-selected="true" aria-controls="editor" tabindex="0">HTML</button>
-          <button class="language-tab" type="button" role="tab" id="editor-tab-css" data-editor-language="css" aria-selected="false" aria-controls="editor" tabindex="-1">CSS</button>
-          <button class="language-tab" type="button" role="tab" id="editor-tab-javascript" data-editor-language="javascript" aria-selected="false" aria-controls="editor" tabindex="-1">JavaScript</button>
-        </div>
-        <label class="toolbar-control">
-          <span>Theme</span>
-          <select id="editor-theme" aria-label="Editor theme">
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-          </select>
-        </label>
-        <span class="toolbar-status" id="editor-toolbar-status" role="status" aria-live="polite"></span>
+      <div class="editor-topbar" aria-label="Editor top toolbar">
+        <span class="editor-toolbar-label">EDITOR</span>
+        <button class="theme-toggle" id="editor-theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">Light mode</button>
       </div>
+
+      <div class="language-tabs" role="tablist" aria-label="Editor language">
+        <button class="language-tab is-active" type="button" role="tab" id="editor-tab-html" data-editor-language="html" aria-selected="true" aria-controls="editor" tabindex="0">HTML</button>
+        <button class="language-tab" type="button" role="tab" id="editor-tab-css" data-editor-language="css" aria-selected="false" aria-controls="editor" tabindex="-1">CSS</button>
+        <button class="language-tab" type="button" role="tab" id="editor-tab-javascript" data-editor-language="javascript" aria-selected="false" aria-controls="editor" tabindex="-1">JavaScript</button>
+      </div>
+
+      <div class="editor-bottombar" aria-label="Editor bottom toolbar">
+        <span class="editor-mode-label">Code</span>
+        <span class="toolbar-status" id="editor-toolbar-status" role="status" aria-live="polite">HTML ready</span>
+      </div>
+
       <div class="panel-content" id="editor"></div>
     </section>
 
