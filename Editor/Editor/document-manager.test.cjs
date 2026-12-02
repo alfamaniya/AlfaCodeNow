@@ -1,0 +1,67 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createDocumentManager, languageFromName } = require("./document-manager.js");
+
+function createFakeEngine() {
+  const view = { state: null, scrollDOM: { scrollTop: 0 } };
+  const listeners = new Set();
+  const engine = {
+    getDocumentState(target) { return target.state; },
+    createDocumentState(target, { doc = "", language = "html" } = {}) { return { doc, language, history: [] }; },
+    setDocumentState(target, state) { target.state = state; },
+    setLanguage(target, language) { target.state = { ...target.state, language }; },
+    getValue(target) { return target.state.doc; },
+    onChange(target, callback) { listeners.add(callback); return () => listeners.delete(callback); },
+    emit(value) { view.state.doc = value; for (const listener of [...listeners]) listener(value, view, {}); }
+  };
+  view.state = { doc: "<h1>Hi</h1>", language: "html", history: [] };
+  return { engine, view, emit: value => engine.emit(value) };
+}
+
+test("detects language from supported extensions", () => {
+  assert.equal(languageFromName("page.html"), "html");
+  assert.equal(languageFromName("site.css"), "css");
+  assert.equal(languageFromName("app.js"), "javascript");
+});
+
+test("documents preserve independent content when switching", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "<h1>Hi</h1>" },
+    { name: "styles.css", language: "css", content: "body { color: red; }" }
+  ] });
+  const [html, css] = manager.list();
+  fake.emit("<h1>Changed</h1>");
+  manager.activate(css.id);
+  assert.equal(fake.engine.getValue(fake.view), "body { color: red; }");
+  manager.activate(html.id);
+  assert.equal(fake.engine.getValue(fake.view), "<h1>Changed</h1>");
+  assert.equal(manager.getActive().dirty, true);
+  manager.destroy();
+});
+
+test("creates, renames and closes documents", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "" }
+  ] });
+  const created = manager.create({ name: "theme.css", content: "body{}" });
+  assert.equal(created.language, "css");
+  assert.equal(created.dirty, true);
+  manager.rename(created.id, "theme.js");
+  assert.equal(manager.getActive().language, "javascript");
+  assert.equal(manager.close(created.id), true);
+  assert.equal(manager.getActive().name, "index.html");
+  manager.destroy();
+});
+
+test("keeps a dirty document open when close is cancelled", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "" }
+  ] });
+  fake.emit("unsaved");
+  assert.equal(manager.close(manager.getActive().id, () => false), false);
+  assert.equal(manager.list().length, 1);
+  manager.destroy();
+});
