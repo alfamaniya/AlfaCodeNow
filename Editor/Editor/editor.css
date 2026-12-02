@@ -63,19 +63,9 @@
 
 .editor-bottombar {
   min-height: 26px;
+  justify-content: flex-end;
   border-top: 1px solid #293449;
   background: #141b28;
-}
-
-.editor-toolbar-label,
-.editor-mode-label {
-  font: 600 10px system-ui, sans-serif;
-  letter-spacing: 0.06em;
-}
-
-.editor-mode-label {
-  color: #8493aa;
-  letter-spacing: 0;
 }
 
 .theme-switch {
@@ -168,12 +158,6 @@
   color: #ffffff;
   border-color: #4a9bea;
   box-shadow: inset 0 2px 0 #9bcfff;
-}
-
-.toolbar-status {
-  min-width: 0;
-  color: #8fc5a6;
-  font: 10px system-ui, sans-serif;
 }
 
 @media (max-width: 640px) {
