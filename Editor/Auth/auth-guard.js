@@ -72,7 +72,7 @@ async function startEditor() {
     await loadScript("./Editor/document-manager.js?v=20261202-1");
     if (redirecting) return;
 
-    await loadScript("./Editor/editor.js?v=20261202-7");
+    await loadScript("./Editor/editor.js?v=20261202-8");
     if (redirecting) return;
 
     body.hidden = false;
