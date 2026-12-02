@@ -39,6 +39,15 @@ This document describes the public API currently exported by `Engine/src/main.js
 ## 2. Document content
 ## ۲. محتوای سند
 
+### `onChange(view, callback)`
+
+- **Arguments / ورودی‌ها:** an Engine-created EditorView and a callback function.
+- **Callback / تابع فراخوانی:** `callback(value, view, update)`; `value` is the latest complete document string, `view` is the EditorView, and `update` is the CodeMirror ViewUpdate.
+- **Returns / خروجی:** an unsubscribe function. Calling it stops future notifications. Calling it more than once is safe.
+- **Behavior / رفتار:** called only when the document changes; selection-only, focus, theme, and language changes do not trigger it. Each subscription is independent, including repeated subscriptions using the same callback.
+- **Errors / خطاها:** throws if the view was not created by this Engine or if callback is not a function.
+- **Notes / نکته:** callback errors are logged to the console and do not interrupt the editor update.
+
 ### `getValue(view)`
 
 - **Arguments / ورودی‌ها:** an EditorView.
@@ -137,14 +146,12 @@ These functions provide CodeMirror collaboration primitives only. They do not cr
 The following capabilities are **not currently exported**:
 قابلیت‌های زیر در حال حاضر از API صادر نشده‌اند:
 
-- EditorView change-listener registration/removal for dirty state and preview updates.
 - Create, retain, retrieve, or swap a separate `EditorState` for each document.
 - Focus, cursor/selection get/set, and scroll-to-position helpers.
 - Explicit EditorView or MergeView destroy helpers.
 - A guarded retry mechanism for Engine loading.
 - API-level validation for most view arguments and collaboration payloads.
 
-- ثبت/حذف شنوندهٔ تغییرات ویرایشگر برای وضعیت ذخیره‌نشده و به‌روزرسانی پیش‌نمایش.
 - ساخت، نگهداری، دریافت یا تعویض `EditorState` جداگانه برای هر سند.
 - توابع کمکی برای فوکوس، خواندن/تنظیم مکان‌نما و انتخاب متن و پیمایش به موقعیت.
 - توابع صریح برای نابودسازی EditorView یا MergeView.
