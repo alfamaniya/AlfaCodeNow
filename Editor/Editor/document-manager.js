@@ -177,6 +177,6 @@
   }
 
   const api = { createDocumentManager, languageFromName };
-  window.AlfaCodeNowDocuments = api;
+  if (typeof window !== "undefined") window.AlfaCodeNowDocuments = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();
