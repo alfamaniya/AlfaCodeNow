@@ -66,9 +66,6 @@ body {
 }
 
 .app-footer {
-  background: var(--app-header-background);
-  border-top: 1px solid var(--app-border);
-  color: var(--app-footer-text);
   display: flex;
   align-items: center;
   justify-content: center;
