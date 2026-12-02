@@ -1,7 +1,7 @@
 (() => {
   const editorContainer = document.getElementById("editor");
   const languageTabs = document.querySelectorAll("[data-editor-language]");
-  const themeToggle = document.getElementById("editor-theme-toggle");
+  const themeSwitch = document.getElementById("editor-theme-toggle");
   const toolbarStatus = document.getElementById("editor-toolbar-status");
 
   if (!editorContainer) {
@@ -55,24 +55,26 @@
     });
   });
 
-  if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
-      const nextTheme = currentTheme === "dark" ? "light" : "dark";
+  if (themeSwitch) {
+    themeSwitch.checked = false;
+
+    themeSwitch.addEventListener("change", () => {
+      const nextTheme = themeSwitch.checked ? "light" : "dark";
 
       try {
+        if (typeof engine.setTheme !== "function") {
+          throw new Error("Engine theme API is unavailable.");
+        }
+
         engine.setTheme(editorView, nextTheme);
         currentTheme = nextTheme;
-
-        const nextLabel = currentTheme === "dark" ? "Light mode" : "Dark mode";
-        const nextAction = currentTheme === "dark" ? "light" : "dark";
-        themeToggle.textContent = nextLabel;
-        themeToggle.setAttribute("aria-label", "Switch to " + nextAction + " theme");
-        themeToggle.title = "Switch to " + nextAction + " theme";
+        editorContainer.dataset.theme = currentTheme;
 
         const activeTab = document.querySelector('[data-editor-language][aria-selected="true"]');
-        showToolbarStatus((activeTab.dataset.editorLanguage.toUpperCase()) + " ready");
+        showToolbarStatus(activeTab.dataset.editorLanguage.toUpperCase() + " · " + currentTheme.toUpperCase());
         editorView.focus();
       } catch (error) {
+        themeSwitch.checked = currentTheme === "light";
         showToolbarStatus("Could not change theme.");
         console.error("AlfaCodeNow theme change failed:", error);
       }
