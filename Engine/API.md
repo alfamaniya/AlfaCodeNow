@@ -1,0 +1,158 @@
+# AlfaCodeNow Engine API
+# مستندات API موتور AlfaCodeNow
+
+This document describes the public API currently exported by `Engine/src/main.js`.
+این سند توابع عمومی فعلی را که از فایل `Engine/src/main.js` صادر می‌شوند توضیح می‌دهد.
+
+> This is a description of the current implementation, not a promise that missing features exist.
+> این مستند فقط وضعیت فعلی پیاده‌سازی را توضیح می‌دهد و به معنی وجود قابلیت‌های پیاده‌سازی‌نشده نیست.
+
+## 1. Editor creation and configuration
+## ۱. ساخت و تنظیم ویرایشگر
+
+### `createEditor(options)`
+
+- **Arguments / ورودی‌ها:** `options` object:
+  - `parent` — required DOM element.
+  - `doc` — initial text; defaults to `""`.
+  - `language` — `"html"`, `"css"`, `"javascript"`, or alias `"js"`; defaults to `"html"`.
+  - `theme` — `"light"` or dark (any value other than `"light"` selects dark); defaults to `"dark"`.
+  - `extensions` — optional array of CodeMirror extensions.
+- **Returns / خروجی:** CodeMirror `EditorView`.
+- **Errors / خطاها:** throws if `parent` is missing or the language is unsupported.
+- **Notes / نکته:** enables `basicSetup` and line wrapping. Language and theme are installed through separate Compartments.
+
+### `setLanguage(view, language)`
+
+- **Arguments / ورودی‌ها:** an EditorView created by this Engine, and a supported language key.
+- **Returns / خروجی:** `undefined`; dispatches a compartment reconfiguration.
+- **Errors / خطاها:** throws if the view is not registered by `createEditor`, or if the language is unsupported.
+- **Notes / نکته:** reconfigures syntax support without recreating the EditorView.
+
+### `setTheme(view, theme)`
+
+- **Arguments / ورودی‌ها:** an Engine-created EditorView and a theme value.
+- **Returns / خروجی:** `undefined`; dispatches a compartment reconfiguration.
+- **Errors / خطاها:** throws if the view is not registered by `createEditor`.
+- **Notes / نکته:** `"light"` selects the light theme; every other value selects the dark theme. The toolbar should send only `"light"` or `"dark"`.
+
+## 2. Document content
+## ۲. محتوای سند
+
+### `getValue(view)`
+
+- **Arguments / ورودی‌ها:** an EditorView.
+- **Returns / خروجی:** the complete document as a string.
+- **Errors / خطاها:** no explicit validation is implemented; an invalid view can cause a runtime error.
+
+### `setValue(view, value)`
+
+- **Arguments / ورودی‌ها:** an EditorView and a value converted to a string (`null`/ `undefined` become an empty string).
+- **Returns / خروجی:** `undefined`; replaces the full document using a CodeMirror transaction.
+- **Errors / خطاها:** no explicit validation is implemented; an invalid view can cause a runtime error.
+- **Notes / نکته:** this is a document edit, so it participates in the editor's transaction/history behavior.
+
+## 3. Diagnostics
+## ۳. تشخیص خطاها
+
+### `setEditorDiagnostics(view, diagnostics = [])`
+
+- **Arguments / ورودی‌ها:** an EditorView and an array of CodeMirror lint `Diagnostic` objects.
+- **Returns / خروجی:** `undefined`; applies diagnostics to the editor state.
+- **Errors / خطاها:** no explicit validation is implemented.
+
+### `clearDiagnostics(view)`
+
+- **Arguments / ورودی‌ها:** an EditorView.
+- **Returns / خروجی:** `undefined`; clears all current diagnostics.
+- **Errors / خطاها:** no explicit validation is implemented.
+
+### `getDiagnosticCount(view)`
+
+- **Arguments / ورودی‌ها:** an EditorView.
+- **Returns / خروجی:** the current diagnostic count as a number.
+- **Errors / خطاها:** no explicit validation is implemented.
+
+### `getEditorDiagnostics(view)`
+
+- **Arguments / ورودی‌ها:** an EditorView.
+- **Returns / خروجی:** an array containing the current diagnostic objects.
+- **Errors / خطاها:** no explicit validation is implemented.
+
+## 4. Merge / comparison
+## ۴. ادغام و مقایسه
+
+### `createMergeView(options)`
+
+- **Arguments / ورودی‌ها:** `options` object:
+  - `parent` — required DOM element.
+  - `original` — original document text; defaults to `""`.
+  - `modified` — modified document text; defaults to `""`.
+  - `language` — supported language; defaults to `"javascript"`.
+  - `theme` — theme; defaults to `"dark"`.
+- **Returns / خروجی:** CodeMirror `MergeView`.
+- **Errors / خطاها:** throws if `parent` is missing or language is unsupported.
+- **Notes / نکته:** current implementation enables revert controls. A dedicated destroy/close wrapper is not exported.
+
+## 5. Collaboration helpers
+## ۵. ابزارهای همکاری
+
+These functions provide CodeMirror collaboration primitives only. They do not create a server, network transport, authentication, authorization, persistence, or conflict-recovery service.
+این توابع فقط ابزارهای پایهٔ همکاری CodeMirror را فراهم می‌کنند و به‌تنهایی سرور، ارتباط شبکه، احراز هویت، مجوز دسترسی، ذخیره‌سازی یا بازیابی تعارض ایجاد نمی‌کنند.
+
+### `createCollabExtension(startVersion = 0)`
+
+- **Arguments / ورودی‌ها:** optional starting synchronized version number.
+- **Returns / خروجی:** a CodeMirror collaboration extension.
+
+### `getSendableUpdates(view)`
+
+- **Arguments / ورودی‌ها:** an EditorView with the collaboration extension installed.
+- **Returns / خروجی:** an array of pending updates. Each item contains `clientID` and `changes` serialized with `ChangeSet.toJSON()`.
+
+### `getCollabPayload(view)`
+
+- **Arguments / ورودی‌ها:** an EditorView with collaboration enabled.
+- **Returns / خروجی:** object `{ version, updates }`; version is the synchronized version and updates are the serialized pending updates.
+
+### `applyRemoteUpdates(view, updates = [])`
+
+- **Arguments / ورودی‌ها:** an EditorView and update array. Each update's `changes` may be a JSON array or a CodeMirror ChangeSet.
+- **Returns / خروجی:** `undefined`; applies updates through CodeMirror's `receiveUpdates`.
+- **Errors / خطاها:** malformed updates or a view without the required collaboration state may cause runtime errors. No validation/recovery layer is implemented.
+
+### `getCollabVersion(view)`
+
+- **Arguments / ورودی‌ها:** an EditorView with collaboration enabled.
+- **Returns / خروجی:** current synchronized version number.
+
+### `getCollabClientID(view)`
+
+- **Arguments / ورودی‌ها:** an EditorView with collaboration enabled.
+- **Returns / خروجی:** CodeMirror collaboration client ID string.
+
+## 6. Current API gaps
+## ۶. کمبودهای فعلی API
+
+The following capabilities are **not currently exported**:
+قابلیت‌های زیر در حال حاضر از API صادر نشده‌اند:
+
+- EditorView change-listener registration/removal for dirty state and preview updates.
+- Create, retain, retrieve, or swap a separate `EditorState` for each document.
+- Focus, cursor/selection get/set, and scroll-to-position helpers.
+- Explicit EditorView or MergeView destroy helpers.
+- A guarded retry mechanism for Engine loading.
+- API-level validation for most view arguments and collaboration payloads.
+
+- ثبت/حذف شنوندهٔ تغییرات ویرایشگر برای وضعیت ذخیره‌نشده و به‌روزرسانی پیش‌نمایش.
+- ساخت، نگهداری، دریافت یا تعویض `EditorState` جداگانه برای هر سند.
+- توابع کمکی برای فوکوس، خواندن/تنظیم مکان‌نما و انتخاب متن و پیمایش به موقعیت.
+- توابع صریح برای نابودسازی EditorView یا MergeView.
+- سازوکار کنترل‌شده برای تلاش دوباره هنگام شکست بارگذاری Engine.
+- اعتبارسنجی سطح API برای بیشتر ورودی‌های view و پیام‌های همکاری.
+
+## 7. Dependency note
+## ۷. نکتهٔ وابستگی‌ها
+
+The current lockfile resolves one installed version each of `@codemirror/state` and `@codemirror/view`. However, `Engine/package.json` uses semver ranges (caret versions), so dependency declarations are not strictly pinned. Do not change dependency versions as part of toolbar work unless a separate dependency task is approved.
+فایل قفل فعلی فقط یک نسخهٔ نصب‌شده از هرکدام از `@codemirror/state` و `@codemirror/view` را ثبت کرده است. بااین‌حال، در `Engine/package.json` از بازه‌های نسخه (علامت caret) استفاده شده و نسخه‌ها کاملاً ثابت نشده‌اند. هنگام ساخت نوار ابزار، نسخهٔ وابستگی‌ها را تغییر ندهید؛ این کار باید در وظیفه‌ای جداگانه بررسی و تأیید شود.
