@@ -28,6 +28,8 @@
     { name: "script.js", language: "javascript", content: demoContent.javascript }
   ];
   let currentTheme = "dark";
+  document.body.dataset.theme = currentTheme;
+  editorContainer.dataset.theme = currentTheme;
   let previewTimer = null;
 
   function showToolbarStatus(message) {
@@ -170,12 +172,13 @@
   editorView.dom.addEventListener("compositionend", schedulePreview);
 
   if (themeSwitch) {
-    themeSwitch.checked = false;
+    themeSwitch.checked = currentTheme === "light";
     themeSwitch.addEventListener("change", () => {
       const nextTheme = themeSwitch.checked ? "light" : "dark";
       try {
         documents.setTheme(nextTheme);
         currentTheme = nextTheme;
+        document.body.dataset.theme = currentTheme;
         editorContainer.dataset.theme = currentTheme;
         showToolbarStatus(documents.getActive().name + " · " + currentTheme.toUpperCase());
         editorView.focus();

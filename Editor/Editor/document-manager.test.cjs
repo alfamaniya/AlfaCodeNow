@@ -7,7 +7,7 @@ function createFakeEngine() {
   const listeners = new Set();
   const engine = {
     getDocumentState(target) { return target.state; },
-    createDocumentState(target, { doc = "", language = "html" } = {}) { return { doc, language, history: [] }; },
+    createDocumentState(target, { doc = "", language = "html", theme = target.state?.theme || "dark" } = {}) { return { doc, language, theme, history: [] }; },
     setDocumentState(target, state) { target.state = state; },
     setLanguage(target, language) { target.state = { ...target.state, language }; },
     setTheme(target, theme) { target.state = { ...target.state, theme }; },
@@ -15,7 +15,7 @@ function createFakeEngine() {
     onChange(target, callback) { listeners.add(callback); return () => listeners.delete(callback); },
     emit(value) { view.state.doc = value; for (const listener of [...listeners]) listener(value, view, {}); }
   };
-  view.state = { doc: "<h1>Hi</h1>", language: "html", history: [] };
+  view.state = { doc: "<h1>Hi</h1>", language: "html", theme: "dark", history: [] };
   return { engine, view, emit: value => engine.emit(value) };
 }
 
@@ -94,6 +94,37 @@ test("creates, renames and closes documents", () => {
   assert.equal(fake.view.state.theme, "light");
   assert.equal(manager.close(created.id), true);
   assert.equal(manager.getActive().name, "index.html");
+  manager.destroy();
+});
+
+
+test("applies the selected theme to every open tab and new documents", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "<h1>Hi</h1>" },
+    { name: "styles.css", language: "css", content: "body { color: red; }" }
+  ] });
+  const [html, css] = manager.list();
+
+  manager.setTheme("light");
+  assert.equal(fake.view.state.theme, "light");
+
+  manager.activate(css.id);
+  assert.equal(fake.view.state.theme, "light");
+
+  const created = manager.create({ name: "app.js", content: "const ready = true;" });
+  assert.equal(created.name, "app.js");
+  assert.equal(fake.view.state.theme, "light");
+
+  manager.activate(html.id);
+  assert.equal(fake.view.state.theme, "light");
+  manager.setTheme("dark");
+
+  for (const item of manager.list()) {
+    manager.activate(item.id);
+    assert.equal(fake.view.state.theme, "dark");
+  }
+
   manager.destroy();
 });
 

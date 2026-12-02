@@ -44,13 +44,13 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 10px;
-  background: #171e2c;
-  color: #aebbd0;
+  background: var(--editor-toolbar-background);
+  color: var(--editor-toolbar-text);
 }
 
 .editor-topbar {
   min-height: 34px;
-  border-bottom: 1px solid #293449;
+  border-bottom: 1px solid var(--editor-toolbar-border);
 }
 
 .editor-topbar-actions {
@@ -64,15 +64,15 @@
 .editor-bottombar {
   min-height: 26px;
   justify-content: flex-end;
-  border-top: 1px solid #293449;
-  background: #141b28;
+  border-top: 1px solid var(--editor-toolbar-border);
+  background: var(--editor-bottombar-background);
 }
 
 .theme-switch {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #aebbd0;
+  color: var(--editor-toolbar-text);
   font: 600 9px system-ui, sans-serif;
   cursor: pointer;
   user-select: none;
@@ -89,9 +89,9 @@
   position: relative;
   width: 30px;
   height: 16px;
-  border: 1px solid #52708f;
+  border: 1px solid var(--theme-switch-track-border);
   border-radius: 999px;
-  background: #26364a;
+  background: var(--theme-switch-track-background);
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -103,7 +103,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #dce8f6;
+  background: var(--theme-switch-thumb);
   transition: transform 0.15s ease;
 }
 
@@ -128,8 +128,8 @@
   align-items: stretch;
   gap: 3px;
   padding: 3px 7px 0;
-  background: #101725;
-  border-bottom: 1px solid #303b50;
+  background: var(--editor-tabbar-background);
+  border-bottom: 1px solid var(--editor-tabbar-border);
 }
 
 .language-tab {
@@ -149,8 +149,8 @@
 }
 
 .language-tab:hover {
-  background: #202b40;
-  color: #f2f4fa;
+  background: var(--editor-tab-hover-background);
+  color: var(--editor-tab-hover-text);
 }
 
 .language-tab.is-active {
@@ -214,7 +214,7 @@
   gap: 5px;
   padding: 0 6px 0 10px;
   border: 1px solid transparent; border-bottom: 0; border-radius: 5px 5px 0 0;
-  background: #182235; color: #aebbd0;
+  background: var(--editor-tab-background); color: var(--editor-tab-text);
 }
 .document-tab.is-active {
   background: #1769bd; border-color: #4a9bea; color: #fff;
@@ -260,7 +260,7 @@
 .document-tabbar {
   min-width: 0;
   overflow: hidden;
-  background: #101725;
+  background: var(--editor-tabbar-background);
 }
 .document-tabbar .document-tabs {
   width: 100%;
@@ -273,7 +273,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #aebbd0;
+  color: var(--editor-toolbar-text);
   font: 600 10px system-ui, sans-serif;
 }
 .language-control select {

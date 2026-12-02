@@ -5,8 +5,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 18px;
-  background: #171c29;
-  border-bottom: 1px solid #2a3040;
+  background: var(--app-header-background);
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
 }
 
 .header-brand {
