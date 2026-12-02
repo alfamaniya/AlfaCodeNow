@@ -96,6 +96,11 @@ function createConfiguredDocumentState({
       themeConfig.of(themeExtension(theme)),
       EditorView.lineWrapping,
       EditorView.updateListener.of(update => {
+        const stateConfig = documentStateConfigurations.get(update.startState);
+        if (stateConfig) {
+          documentStateConfigurations.set(update.state, stateConfig);
+        }
+
         if (!update.docChanged) return;
 
         for (const listener of [...editorConfigurations.get(view).changeListeners]) {
