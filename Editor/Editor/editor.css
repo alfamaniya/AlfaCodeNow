@@ -103,7 +103,8 @@
 
 .language-tab {
   position: relative;
-  min-width: 76px;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid transparent;
@@ -161,7 +162,6 @@
   }
 
   .language-tab {
-    min-width: 0;
     min-height: 31px;
     padding: 0 10px;
     font-size: 10px;
