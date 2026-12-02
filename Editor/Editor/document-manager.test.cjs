@@ -1,142 +1,108 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../Login/supabase-config.js?v=20261202-1";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createDocumentManager, languageFromName } = require("./document-manager.js");
 
-const configured =
-  SUPABASE_URL.startsWith("https://") &&
-  !SUPABASE_URL.includes("YOUR_") &&
-  Boolean(SUPABASE_ANON_KEY) &&
-  !SUPABASE_ANON_KEY.includes("YOUR_");
-
-const body = document.body;
-let redirecting = false;
-let editorStarted = false;
-let validationInProgress = null;
-let supabase = null;
-
-function showBlockedMessage(message) {
-  const editor = document.getElementById("editor");
-  if (editor) editor.textContent = message;
-  body.hidden = false;
+function createFakeEngine() {
+  const view = { state: null, scrollDOM: { scrollTop: 0 } };
+  const listeners = new Set();
+  const engine = {
+    getDocumentState(target) { return target.state; },
+    createDocumentState(target, { doc = "", language = "html" } = {}) { return { doc, language, history: [] }; },
+    setDocumentState(target, state) { target.state = state; },
+    setLanguage(target, language) { target.state = { ...target.state, language }; },
+    setTheme(target, theme) { target.state = { ...target.state, theme }; },
+    getValue(target) { return target.state.doc; },
+    onChange(target, callback) { listeners.add(callback); return () => listeners.delete(callback); },
+    emit(value) { view.state.doc = value; for (const listener of [...listeners]) listener(value, view, {}); }
+  };
+  view.state = { doc: "<h1>Hi</h1>", language: "html", history: [] };
+  return { engine, view, emit: value => engine.emit(value) };
 }
 
-function redirectToLogin() {
-  if (redirecting) return;
-  redirecting = true;
-  body.hidden = true;
-  window.location.replace("./Login/index.html");
-}
+test("detects language from supported extensions", () => {
+  assert.equal(languageFromName("page.html"), "html");
+  assert.equal(languageFromName("site.css"), "css");
+  assert.equal(languageFromName("app.js"), "javascript");
+});
 
-async function validateSession() {
-  if (!configured) return null;
+test("documents preserve independent content when switching", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "<h1>Hi</h1>" },
+    { name: "styles.css", language: "css", content: "body { color: red; }" }
+  ] });
+  const [html, css] = manager.list();
+  fake.emit("<h1>Changed</h1>");
+  manager.activate(css.id);
+  assert.equal(fake.engine.getValue(fake.view), "body { color: red; }");
+  manager.activate(html.id);
+  assert.equal(fake.engine.getValue(fake.view), "<h1>Changed</h1>");
+  assert.equal(manager.getActive().dirty, true);
+  manager.destroy();
+});
 
-  const { data: sessionData, error: sessionError } =
-    await supabase.auth.getSession();
+test("creates, renames and closes documents", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "" }
+  ] });
+  const created = manager.create({ name: "theme.css", content: "body{}" });
+  assert.equal(created.language, "css");
+  assert.equal(created.dirty, true);
+  manager.rename(created.id, "theme.js");
+  assert.equal(manager.getActive().language, "javascript");
+  manager.setTheme("light");
+  assert.equal(fake.view.state.theme, "light");
+  assert.equal(manager.close(created.id), true);
+  assert.equal(manager.getActive().name, "index.html");
+  manager.destroy();
+});
 
-  if (sessionError) return null;
-  const session = sessionData.session;
-  if (!session) return false;
+test("keeps a dirty document open when close is cancelled", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "" }
+  ] });
+  fake.emit("unsaved");
+  assert.equal(manager.close(manager.getActive().id, () => false), false);
+  assert.equal(manager.list().length, 1);
+  manager.destroy();
+});
 
-  const { data: userData, error: userError } =
-    await supabase.auth.getUser();
+test("closing the final document creates a clean replacement tab", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "only.html", language: "html", content: "" }
+  ] });
+  const only = manager.getActive();
+  assert.equal(manager.close(only.id), true);
+  assert.equal(manager.list().length, 1);
+  assert.equal(manager.getActive().name, "untitled.html");
+  assert.equal(fake.engine.getValue(fake.view), "");
+  manager.destroy();
+});
 
-  if (userError) {
-    if (userError.status === 401 || userError.status === 403) return false;
-    return null;
-  }
 
-  if (!userData.user || userData.user.id !== session.user.id) return false;
-  return true;
-}
+test("sets language for one document and restores it when switching tabs", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "<h1>Hi</h1>" },
+    { name: "styles.css", language: "css", content: "body { color: red; }" }
+  ] });
+  const [html, css] = manager.list();
 
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error("Could not load " + src));
-    document.head.appendChild(script);
-  });
-}
+  manager.setLanguage("javascript", html.id);
+  assert.equal(manager.getActive().language, "javascript");
+  assert.equal(fake.view.state.language, "javascript");
 
-async function startEditor() {
-  if (editorStarted || redirecting) return;
-  editorStarted = true;
+  manager.activate(css.id);
+  assert.equal(manager.getActive().language, "css");
+  assert.equal(fake.view.state.language, "css");
 
-  try {
-    await loadScript("../Engine/dist/codemirror.js?v=20261202-1");
-    if (redirecting) return;
+  manager.activate(html.id);
+  assert.equal(manager.getActive().language, "javascript");
+  assert.equal(fake.view.state.language, "javascript");
 
-    await loadScript("./Demo/demo-content.js?v=20261202-1");
-    if (redirecting) return;
-
-    await loadScript("./Editor/document-manager.js?v=20261202-1");
-    if (redirecting) return;
-
-    await loadScript("./Editor/editor.js?v=20261202-8");
-    if (redirecting) return;
-
-    body.hidden = false;
-  } catch (error) {
-    editorStarted = false;
-    showBlockedMessage("The editor could not be loaded. Check your connection and reload the page.");
-    console.error("AlfaCodeNow editor startup failed:", error);
-  }
-}
-
-async function checkAccess() {
-  if (redirecting) return false;
-  if (validationInProgress) return validationInProgress;
-
-  validationInProgress = (async () => {
-    const valid = await validateSession();
-
-    if (valid === false) {
-      redirectToLogin();
-      return false;
-    }
-
-    return valid;
-  })();
-
-  try {
-    return await validationInProgress;
-  } finally {
-    validationInProgress = null;
-  }
-}
-
-if (!configured) {
-  showBlockedMessage("Authentication is not configured. Please contact the site administrator.");
-} else {
-  supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_OUT" || event === "USER_DELETED") {
-      redirectToLogin();
-    }
-  });
-
-  const access = await checkAccess();
-
-  if (access === true) {
-    await startEditor();
-
-    window.addEventListener("focus", async () => {
-      if (await checkAccess() === false) return;
-    });
-
-    document.addEventListener("visibilitychange", async () => {
-      if (document.visibilityState === "visible") await checkAccess();
-    });
-
-    window.addEventListener("pageshow", async () => {
-      await checkAccess();
-    });
-
-    window.setInterval(async () => {
-      await checkAccess();
-    }, 5 * 60 * 1000);
-  } else if (access === null && !redirecting) {
-    showBlockedMessage("Unable to verify your sign-in. Check your internet connection and reload the page.");
-  }
-}
+  assert.throws(() => manager.setLanguage("python", html.id), /Unsupported document language/);
+  manager.destroy();
+});
