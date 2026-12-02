@@ -154,13 +154,13 @@ Complete before wiring destructive header actions.
 - [x] Warn before page refresh/leave when any open document is dirty.
 - [ ] Verify cursor/scroll restoration and repeated switching in deployed browsers.
 - [!] Define a real Save destination; savedContent is only an in-memory baseline.
-- [!] Behavior after the final tab closes.
-- [ ] Accurate dirty state.
+- [x] Closing the final tab opens a clean untitled.html document.
+- [x] Track dirty state against each document's in-memory savedContent baseline.
 - [!] Define what "Save" means (local, cloud, or export) and Ctrl/Cmd+S.
-- [ ] Language follows the active tab.
+- [x] Restore the language stored with the active document state.
 - [ ] Preview follows the intended document/project.
 - [!] File explorer/sidebar; if approved, clear folder hierarchy.
-- [!] Duplicate and invalid names.
+- [x] Reject empty and duplicate file names.
 - [!] Restore after refresh and logout/login (e.g. IndexedDB), with schema version.
 - [ ] Scope local data by user ID so another account on the device cannot load it
       in the app.
@@ -349,7 +349,7 @@ CHANGE LOG
 ----------
 Date | Task | Files | Commit SHA | Test result
 -----|------|-------|------------|------------
-2026-12-02 | Document Model and in-memory file tabs | Editor/Editor/document-manager.js; Editor/Editor/editor.js; Editor/Editor/editor.css; Editor/index.html; Editor/Auth/auth-guard.js; Editor/Editor/document-manager.test.cjs; .github/workflows/engine-build.yml; Engine/package.json | f35cd068f6a836596f9d13ec37c70fd74e953157 | GitHub Actions build and automated tests passed; manual browser verification pending
+2026-12-02 | Document Model and in-memory file tabs | Editor/Editor/document-manager.js; Editor/Editor/editor.js; Editor/Editor/editor.css; Editor/index.html; Editor/Auth/auth-guard.js; Editor/Editor/document-manager.test.cjs; .github/workflows/engine-build.yml; Engine/package.json | c74390b7dfe0965a6614483608396f2a67c22cba | GitHub Actions build and automated tests passed; manual browser verification pending
 
 
 ============================================================
@@ -508,13 +508,13 @@ Date | Task | Files | Commit SHA | Test result
 - [x] هنگام Refresh یا ترک صفحه برای اسناد تغییرکرده هشدار داده می‌شود.
 - [ ] بازیابی و آزمایش دقیق مکان‌نما و پیمایش در مرورگر مستقر شود.
 - [!] مقصد واقعی Save هنوز تعیین نشده؛ savedContent فقط مبنای موقت در حافظه است.
-- [!] رفتار پس از بسته‌شدن آخرین تب مشخص شود.
-- [ ] وضعیت dirty دقیق باشد.
+- [x] با بستن آخرین تب، سند خالی untitled.html ساخته می‌شود.
+- [x] وضعیت dirty هر سند با مبنای savedContent درون حافظه مقایسه می‌شود.
 - [!] معنی Save مشخص شود: ذخیره محلی، ابری یا Export؛ همچنین Ctrl/Cmd+S.
-- [ ] زبان از تب فعال پیروی کند.
+- [x] زبان ذخیره‌شده در وضعیت هر سند هنگام فعال‌سازی همان سند بازیابی می‌شود.
 - [ ] Preview از سند/پروژه موردنظر پیروی کند.
 - [!] نیاز به File Explorer/Sidebar؛ در صورت تأیید، ساختار پوشه روشن باشد.
-- [!] نام تکراری و نامعتبر تعیین تکلیف شود.
+- [x] نام خالی و نام تکراری فایل پذیرفته نمی‌شود.
 - [!] بازیابی پس از Refresh و ورود/خروج (مثلاً IndexedDB) با نسخه‌بندی ساختار داده.
 - [ ] داده محلی بر اساس شناسه کاربر تفکیک شود تا حساب دیگر به آن دسترسی برنامه‌ای نداشته باشد.
 - [ ] بدون طراحی امن، از جمله Supabase RLS، ادعای ذخیره‌سازی ابری نشود.
