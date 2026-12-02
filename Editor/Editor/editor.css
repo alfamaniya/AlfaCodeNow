@@ -4,36 +4,80 @@
   overflow: hidden;
 }
 
-.editor-toolbar {
-  min-height: 48px;
+.editor-topbar,
+.editor-bottombar {
+  min-width: 0;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 6px 12px;
-  background: #151b28;
-  border-bottom: 1px solid #2a3040;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: #171e2c;
+  color: #aebbd0;
+}
+
+.editor-topbar {
+  min-height: 30px;
+  border-bottom: 1px solid #293449;
+}
+
+.editor-bottombar {
+  min-height: 26px;
+  border-top: 1px solid #293449;
+  background: #141b28;
+}
+
+.editor-toolbar-label,
+.editor-mode-label {
+  font: 600 10px system-ui, sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.editor-mode-label {
+  color: #8493aa;
+  letter-spacing: 0;
+}
+
+.theme-toggle {
+  min-height: 23px;
+  padding: 0 9px;
+  border: 1px solid #3b6594;
+  border-radius: 5px;
+  background: #1d4169;
+  color: #f3f7ff;
+  font: 600 10px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: #285987;
+}
+
+.theme-toggle:focus-visible,
+.language-tab:focus-visible {
+  outline: 2px solid #8fc5ff;
+  outline-offset: 2px;
 }
 
 .language-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 34px;
-  padding: 3px;
-  border: 1px solid #303b50;
-  border-radius: 7px;
+  min-height: 36px;
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px 7px 0;
   background: #101725;
+  border-bottom: 1px solid #303b50;
 }
 
 .language-tab {
+  position: relative;
   min-width: 76px;
-  min-height: 28px;
+  min-height: 32px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
   background: transparent;
-  color: #b9c1d3;
+  color: #aebbd0;
   font: 600 11px system-ui, sans-serif;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -45,45 +89,16 @@
 }
 
 .language-tab.is-active {
-  border-color: #4388d6;
-  background: #245b96;
+  background: #1769bd;
   color: #ffffff;
-}
-
-.language-tab:focus-visible {
-  outline: 2px solid #70adf0;
-  outline-offset: 2px;
-}
-
-.toolbar-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #b9c1d3;
-  font: 600 11px system-ui, sans-serif;
-}
-
-.toolbar-control select {
-  min-width: 105px;
-  min-height: 30px;
-  padding: 0 25px 0 9px;
-  border: 1px solid #39445a;
-  border-radius: 6px;
-  background: #20283a;
-  color: #f2f4fa;
-  font: 500 11px system-ui, sans-serif;
-  cursor: pointer;
-}
-
-.toolbar-control select:focus-visible {
-  outline: 2px solid #4388d6;
-  outline-offset: 2px;
+  border-color: #4a9bea;
+  box-shadow: inset 0 2px 0 #9bcfff;
 }
 
 .toolbar-status {
   min-width: 0;
-  color: #e6a3a8;
-  font: 11px system-ui, sans-serif;
+  color: #8fc5a6;
+  font: 10px system-ui, sans-serif;
 }
 
 #editor .cm-editor {
@@ -96,35 +111,32 @@
 }
 
 @media (max-width: 640px) {
-  .editor-toolbar {
-    min-height: 44px;
-    gap: 8px;
-    padding: 6px 8px;
+  .editor-topbar {
+    min-height: 28px;
+    padding: 0 8px;
+  }
+
+  .editor-bottombar {
+    min-height: 25px;
+    padding: 0 8px;
   }
 
   .language-tabs {
+    min-height: 34px;
     gap: 2px;
+    padding: 2px 5px 0;
   }
 
   .language-tab {
     min-width: 0;
-    min-height: 29px;
-    padding: 0 9px;
+    min-height: 31px;
+    padding: 0 10px;
     font-size: 10px;
   }
 
-  .toolbar-control {
-    gap: 5px;
-    font-size: 10px;
-  }
-
-  .toolbar-control select {
-    min-width: 92px;
-    min-height: 29px;
-    font-size: 10px;
-  }
-
-  .toolbar-status {
-    flex-basis: 100%;
+  .theme-toggle {
+    min-height: 22px;
+    padding: 0 8px;
+    font-size: 9px;
   }
 }
