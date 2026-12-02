@@ -15,6 +15,46 @@
   border-bottom: 1px solid #2a3040;
 }
 
+.language-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 3px;
+  border: 1px solid #303b50;
+  border-radius: 7px;
+  background: #101725;
+}
+
+.language-tab {
+  min-width: 76px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #b9c1d3;
+  font: 600 11px system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.language-tab:hover {
+  background: #202b40;
+  color: #f2f4fa;
+}
+
+.language-tab.is-active {
+  border-color: #4388d6;
+  background: #245b96;
+  color: #ffffff;
+}
+
+.language-tab:focus-visible {
+  outline: 2px solid #70adf0;
+  outline-offset: 2px;
+}
+
 .toolbar-control {
   display: inline-flex;
   align-items: center;
@@ -60,6 +100,17 @@
     min-height: 44px;
     gap: 8px;
     padding: 6px 8px;
+  }
+
+  .language-tabs {
+    gap: 2px;
+  }
+
+  .language-tab {
+    min-width: 0;
+    min-height: 29px;
+    padding: 0 9px;
+    font-size: 10px;
   }
 
   .toolbar-control {
