@@ -47,9 +47,11 @@ form.addEventListener("submit", async event => {
       if (error) throw error;
       showMessage(data.session ? "Account created and signed in." : "Account created. Check your email to confirm your address.", "success");
     } else {
-      const {error} = await supabase.auth.signInWithPassword({email,password:value});
+      const {data,error} = await supabase.auth.signInWithPassword({email,password:value});
       if (error) throw error;
-      showMessage("Signed in successfully.", "success");
+      if (!data.session) throw new Error("Sign-in completed, but no active session was created. Please try again.");
+      showMessage("Signed in successfully. Redirecting to your workspace...", "success");
+      window.location.replace("../Welcome/index.html");
     }
   } catch (error) { showMessage(error.message || "Authentication failed. Please try again.", "error"); }
   finally { submitButton.disabled = false; }
