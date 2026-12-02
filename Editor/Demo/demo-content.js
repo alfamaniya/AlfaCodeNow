@@ -54,7 +54,7 @@ let clickCount = 0;
 
 counterButton.addEventListener("click", () => {
   clickCount += 1;
-  counterButton.textContent = \`Clicked ${clickCount} times\`;
+  counterButton.textContent = "Clicked " + clickCount + " times";
 });`
   });
 })();
