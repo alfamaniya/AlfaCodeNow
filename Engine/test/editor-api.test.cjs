@@ -34,7 +34,7 @@ test("selection API round-trips cursor and range selections", () => {
   try {
     engine.setSelection(view, { ranges: [{ anchor: 2, head: 7 }], main: 0 });
     assert.deepEqual(engine.getSelection(view), {
-      ranges: [{ anchor: 2, head: 7, flags: 0 }],
+      ranges: [{ anchor: 2, head: 7 }],
       main: 0
     });
     engine.setSelection(view, { anchor: 4, head: 4 });
@@ -43,7 +43,6 @@ test("selection API round-trips cursor and range selections", () => {
     assert.throws(() => engine.setSelection(view, null), TypeError);
   } finally {
     engine.destroyEditor(view);
-    dom.window.close();
   }
 });
 
