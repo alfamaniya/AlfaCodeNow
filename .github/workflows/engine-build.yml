@@ -1,6 +1,7 @@
 name: Build CodeMirror Engine
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
