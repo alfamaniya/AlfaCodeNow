@@ -340,16 +340,16 @@ Accessibility, mobile and security checks apply in every phase.
 
 CURRENT NEXT TASK
 -----------------
-Phase 2 — Documents: define the document/file data model (id, name, language,
-content, saved version, dirty state and updatedAt), then implement the document
-manager and tabs using the Engine document-state API. Keep persistence and cloud
-storage separate until their save and security decisions are defined.
+Phase 2 — Documents: decide the Save destination and persistence boundary.
+Do not implement persistence until the local/export/cloud behavior is approved.
+Keep cloud storage separate and do not imply that the current in-memory baseline
+survives refresh, logout, or another device.
 
 CHANGE LOG
 ----------
 Date | Task | Files | Commit SHA | Test result
-2026-12-02 | Document Model and in-memory file tabs | Editor/Editor/document-manager.js; Editor/Editor/editor.js; Editor/Editor/editor.css; Editor/index.html; Editor/Auth/auth-guard.js; Editor/Editor/document-manager.test.cjs; .github/workflows/engine-build.yml; Engine/package.json | pending | Automated tests pending; browser verification required
 -----|------|-------|------------|------------
+2026-12-02 | Document Model and in-memory file tabs | Editor/Editor/document-manager.js; Editor/Editor/editor.js; Editor/Editor/editor.css; Editor/index.html; Editor/Auth/auth-guard.js; Editor/Editor/document-manager.test.cjs; .github/workflows/engine-build.yml; Engine/package.json | f35cd068f6a836596f9d13ec37c70fd74e953157 | GitHub Actions build and automated tests passed; manual browser verification pending
 
 
 ============================================================
@@ -498,17 +498,16 @@ Date | Task | Files | Commit SHA | Test result
 ۴. فایل‌ها، تب‌ها و وضعیت اسناد
 -------------------------------
 پیش از اتصال عملیات مخرب Header تکمیل شود.
-- [ ] تعریف سند/فایل مشخص شود.
-- [ ] مدل داده: id، name، language، content، savedContent یا version،
-      وضعیت dirty، زمان updatedAt و path اختیاری.
-- [ ] برای هر سند EditorState جداگانه با تاریخچه Undo و انتخاب مستقل نگهداری شود؛
-      موقعیت پیمایش جداگانه ذخیره شود.
-- [ ] پس از تعویض State، تم و تنظیمات فعلی دوباره اعمال شوند.
-- [ ] نوار تب با تب فعال مشخص ساخته شود.
-- [ ] ایجاد، جابه‌جایی، تغییر نام و بستن تب بدون از دست رفتن محتوا انجام شود.
-- [ ] تغییر پسوند نام فایل، زبان را به‌روز کند.
-- [ ] پیش از بستن تب ذخیره‌نشده هشدار داده شود.
-- [ ] هنگام Refresh یا ترک صفحه برای کار ذخیره‌نشده هشدار داده شود (beforeunload).
+- [x] تعریف مدل سند شامل id، name، language، content، savedContent به‌عنوان مبنا،
+      وضعیت dirty، زمان updatedAt، وضعیت EditorState و موقعیت پیمایش.
+- [x] نگهداری EditorState مستقل برای هر سند با تاریخچه Undo و انتخاب مستقل.
+- [x] نوار تب با تب فعال و جابه‌جایی میان فایل‌ها.
+- [x] ایجاد، جابه‌جایی، تغییر نام و بستن سند.
+- [x] تغییر پسوندهای پشتیبانی‌شده، زبان سند را به‌روزرسانی می‌کند.
+- [x] پیش از بستن سند دارای تغییرات ذخیره‌نشده هشدار داده می‌شود.
+- [x] هنگام Refresh یا ترک صفحه برای اسناد تغییرکرده هشدار داده می‌شود.
+- [ ] بازیابی و آزمایش دقیق مکان‌نما و پیمایش در مرورگر مستقر شود.
+- [!] مقصد واقعی Save هنوز تعیین نشده؛ savedContent فقط مبنای موقت در حافظه است.
 - [!] رفتار پس از بسته‌شدن آخرین تب مشخص شود.
 - [ ] وضعیت dirty دقیق باشد.
 - [!] معنی Save مشخص شود: ذخیره محلی، ابری یا Export؛ همچنین Ctrl/Cmd+S.
