@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10131d">
   <title>Editor | AlfaCodeNow</title>
   <link rel="stylesheet" href="style.css?v=20261202-1">
-  <link rel="stylesheet" href="Editor/editor.css?v=20261202-7">
+  <link rel="stylesheet" href="Editor/editor.css?v=20261202-8">
   <link rel="stylesheet" href="Header/header.css?v=20261202-1">
   <script type="module" src="Header/header.js?v=20261202-1"></script>
   <script type="module" src="Auth/auth-guard.js?v=20261202-2"></script>
@@ -19,11 +19,8 @@
         <label class="theme-switch" aria-label="Editor color theme"><span class="theme-switch-label">Dark</span><input id="editor-theme-toggle" type="checkbox" role="switch" aria-label="Use light theme"><span class="theme-switch-track" aria-hidden="true"></span><span class="theme-switch-label">Light</span></label>
       </div>
 
-      <div class="language-tabs" role="tablist" aria-label="Editor language">
-        <button class="language-tab is-active" type="button" role="tab" id="editor-tab-html" data-editor-language="html" aria-selected="true" aria-controls="editor-document-html" tabindex="0">HTML</button>
-        <button class="language-tab" type="button" role="tab" id="editor-tab-css" data-editor-language="css" aria-selected="false" aria-controls="editor-document-css" tabindex="-1">CSS</button>
-        <button class="language-tab" type="button" role="tab" id="editor-tab-javascript" data-editor-language="javascript" aria-selected="false" aria-controls="editor-document-javascript" tabindex="-1">JS</button>
-      </div>
+      <div class="document-tabs" id="document-tabs" role="tablist" aria-label="Open files"></div>
+      <button class="document-add-button" id="document-add-button" type="button" aria-label="Create new file">+ New File</button>
 
       <div class="editor-bottombar" aria-label="Editor bottom toolbar">
         <span class="editor-mode-label">Code</span>
