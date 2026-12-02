@@ -11,6 +11,7 @@ const body = document.body;
 let redirecting = false;
 let editorStarted = false;
 let validationInProgress = null;
+let supabase = null;
 
 function showBlockedMessage(message) {
   const editor = document.getElementById("editor");
@@ -101,7 +102,7 @@ async function checkAccess() {
 if (!configured) {
   showBlockedMessage("Authentication is not configured. Please contact the site administrator.");
 } else {
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   supabase.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_OUT" || event === "USER_DELETED") {
