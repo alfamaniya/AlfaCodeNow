@@ -1,0 +1,222 @@
+ALFACODENOW — CLOUD STORAGE PLAN
+=================================
+
+STATUS
+------
+Planning only. This document records decisions and proposed architecture.
+No cloud-storage feature has been implemented or approved for implementation yet.
+
+1. PRODUCT MODEL
+----------------
+- Use a freemium model: a basic storage allowance is free, with larger
+  capacities available through future paid plans.
+- Initial free allowance: 50 MB per user account.
+- The 50 MB allowance is shared across ALL projects and files belonging to
+  that account. It is not a per-project allowance.
+- Paid plan names, prices, capacities, billing provider, and upgrade rules
+  remain undecided.
+- Storage must be optional to expand through paid plans; do not imply that
+  paid plans or billing already exist.
+
+2. PROPOSED TECHNICAL DIRECTION
+-------------------------------
+- Reuse the existing Supabase project where practical.
+- Supabase Authentication remains responsible for user identity and sessions.
+- Supabase Database stores project/file metadata, ownership, timestamps,
+  storage usage, and plan/quota information.
+- Supabase Storage stores the actual project files and assets.
+- Keep file content separate from metadata where appropriate.
+- Use private storage and server-enforced authorization. A client-side
+  authentication guard alone is not data protection.
+- Enforce ownership with Supabase Row Level Security and Storage policies.
+- Never expose the Supabase service-role key or other secrets in browser code.
+- Consider a separate object-storage service only if future scale, cost, or
+  performance measurements justify it.
+
+3. USER AND PROJECT ORGANIZATION
+-------------------------------
+Proposed logical organization:
+
+  storage/
+    <authenticated-user-id>/
+      <project-id>/
+        index.html
+        style.css
+        script.js
+        assets/
+
+- The authenticated user ID must come from the trusted authentication context,
+  not from an arbitrary client-supplied owner ID.
+- Every read, write, rename, move, and delete operation must verify ownership.
+- A user must never be able to access another user's files by changing a path
+  or request parameter.
+
+4. QUOTA RULES
+--------------
+- The initial free quota is 50 MB per account, shared by all projects.
+- Count all stored project files and uploaded assets against the same account
+  quota, unless a later explicit product decision defines exclusions.
+- Enforce quota on trusted server-side operations; do not trust a browser-
+  calculated usage value.
+- Define how replacements, concurrent uploads, deletes, failed uploads, and
+  temporary/orphaned objects affect usage before implementation.
+- Show used and available storage to the user.
+- Paid capacity tiers and exact quota values are future decisions.
+
+5. SAVE AND RECOVERY EXPERIENCE
+-------------------------------
+Proposed behavior:
+- Support manual save and a carefully designed autosave workflow.
+- Autosave may begin after a short pause in typing, using debounce.
+- Show clear states such as Saving, Saved, and Save failed.
+- Keep unsaved edits recoverable locally if the network is interrupted.
+- Retry safely after reconnection without silently overwriting newer content.
+- Track document versions or equivalent concurrency information to detect
+  conflicting edits.
+- Do not claim that content is saved until the remote write is confirmed.
+
+6. SECURITY, RELIABILITY, AND OPERATIONS
+----------------------------------------
+- Keep project files private by default.
+- Validate file names, file sizes, and permitted file types.
+- Treat uploaded file names and contents as untrusted input.
+- Protect project data with Row Level Security and Storage policies.
+- Plan backup, restore, deletion, and account-deletion behavior.
+- Storage by itself is not a backup strategy.
+- Handle quota exceeded, network failure, permission denial, and partial upload
+  errors without losing the user's current editor content.
+- Monitor storage volume, bandwidth/egress, database usage, and service-plan
+  limits before selecting paid tiers or pricing.
+
+7. FUTURE DESIGN QUESTIONS
+--------------------------
+- Which file types and maximum individual file sizes are supported?
+- Are projects always private, or can users explicitly share them?
+- What are the paid capacities, prices, and billing rules?
+- How long are deleted files retained, if at all?
+- Is version history included, and what are its retention limits?
+- What backup and disaster-recovery guarantees can be offered?
+- Should Google Drive integration be offered as an optional alternative?
+- What usage and cost thresholds would justify moving some files to another
+  object-storage provider?
+
+8. IMPLEMENTATION DEPENDENCIES
+------------------------------
+Cloud storage should not be connected directly to the current demo content.
+First establish the real project/file model and editor document lifecycle:
+create, open, rename, close, dirty state, save, and restore.
+Then design and test the database schema, private storage policies, quota
+enforcement, and recovery behavior before connecting the editor to cloud saves.
+
+No implementation, schema migration, billing integration, or storage bucket
+creation is authorized by this planning document alone.
+
+
+============================================================
+نسخه فارسی — برنامه فضای ذخیره‌سازی ابری
+============================================================
+
+وضعیت
+-----
+این سند صرفاً برای ثبت تصمیم‌ها و معماری پیشنهادی است.
+هیچ قابلیت ذخیره‌سازی ابری هنوز پیاده‌سازی نشده و مجوز پیاده‌سازی آن نیز
+با ثبت این سند صادر نمی‌شود.
+
+۱. مدل ارائه خدمت
+-----------------
+- مدل انتخاب‌شده: ترکیبی (Freemium)؛ فضای پایه رایگان و ظرفیت بیشتر در
+  قالب طرح‌های پولی آینده.
+- سهمیه اولیه رایگان: ۵۰ مگابایت برای هر حساب کاربری.
+- این ۵۰ مگابایت بین تمام پروژه‌ها و فایل‌های همان حساب مشترک است؛
+  سهمیه جداگانه برای هر پروژه نیست.
+- نام طرح‌های پولی، قیمت، ظرفیت‌ها، روش پرداخت و قوانین ارتقا هنوز مشخص نشده‌اند.
+- نباید طوری معرفی شود که گویی طرح پولی یا سیستم پرداخت از قبل وجود دارد.
+
+۲. مسیر فنی پیشنهادی
+--------------------
+- تا حد امکان از پروژه فعلی Supabase استفاده شود.
+- Supabase Authentication مسئول تشخیص هویت و نشست کاربران باقی بماند.
+- Supabase Database اطلاعات پروژه‌ها، فایل‌ها، مالکیت، زمان‌ها، مصرف فضا
+  و اطلاعات طرح/سهمیه را نگهداری کند.
+- Supabase Storage محتوای واقعی فایل‌ها و دارایی‌های پروژه را نگهداری کند.
+- در صورت مناسب بودن، محتوای فایل از اطلاعات توصیفی آن جدا باشد.
+- فضای ذخیره‌سازی به‌صورت خصوصی باشد و مجوز دسترسی در سمت امن سرور اعمال شود.
+  Auth Guard مرورگر به‌تنهایی حفاظت از داده محسوب نمی‌شود.
+- مالکیت با Row Level Security و Storage Policies در Supabase اعمال شود.
+- کلید service-role سوپابیس یا هر راز دیگری هرگز در کد مرورگر قرار نگیرد.
+- فقط در صورت اثبات نیاز از نظر مقیاس، هزینه یا کارایی، سرویس ذخیره‌سازی
+  فایل جداگانه بررسی شود.
+
+۳. سازمان‌دهی کاربران و پروژه‌ها
+-------------------------------
+ساختار منطقی پیشنهادی:
+
+  storage/
+    <شناسه-کاربر-احراز-شده>/
+      <شناسه-پروژه>/
+        index.html
+        style.css
+        script.js
+        assets/
+
+- شناسه مالک باید از زمینه معتبر احراز هویت گرفته شود، نه از شناسه دلخواه
+  ارسالی مرورگر.
+- تمام عملیات خواندن، نوشتن، تغییر نام، جابه‌جایی و حذف باید مالکیت را بررسی کنند.
+- هیچ کاربری نباید با تغییر مسیر یا پارامتر درخواست به فایل کاربر دیگر دسترسی یابد.
+
+۴. قوانین سهمیه
+---------------
+- سهمیه رایگان اولیه برای هر حساب ۵۰ مگابایت است و بین تمام پروژه‌ها مشترک است.
+- تمام فایل‌های پروژه و دارایی‌های آپلودشده از همین سهمیه کم شوند؛ مگر اینکه
+  در آینده تصمیم روشن دیگری گرفته شود.
+- سهمیه باید در عملیات امن سمت سرور اعمال شود؛ محاسبه مرورگر قابل اعتماد نیست.
+- پیش از پیاده‌سازی باید رفتار جایگزینی فایل، آپلود هم‌زمان، حذف، آپلود ناموفق
+  و فایل‌های موقت/باقی‌مانده مشخص شود.
+- میزان فضای مصرف‌شده و باقی‌مانده به کاربر نمایش داده شود.
+- ظرفیت‌ها و سهمیه طرح‌های پولی برای تصمیم‌گیری آینده باقی می‌مانند.
+
+۵. تجربه ذخیره‌سازی و بازیابی
+-----------------------------
+رفتار پیشنهادی:
+- ذخیره دستی و ذخیره خودکار با طراحی دقیق پشتیبانی شوند.
+- ذخیره خودکار می‌تواند پس از مکث کوتاه در تایپ و با Debounce انجام شود.
+- وضعیت‌هایی مانند Saving، Saved و Save failed واضح نمایش داده شوند.
+- در صورت قطع اینترنت، ویرایش‌های ذخیره‌نشده به‌صورت محلی قابل بازیابی باشند.
+- پس از اتصال مجدد، ارسال مجدد امن انجام شود و محتوای جدیدتر بی‌صدا بازنویسی نشود.
+- برای تشخیص ویرایش‌های متعارض، نسخه سند یا سازوکار معادل در نظر گرفته شود.
+- تا زمانی که نوشتن ابری تأیید نشده، نباید به کاربر اعلام شود که فایل ذخیره شده است.
+
+۶. امنیت، پایداری و عملیات
+-------------------------
+- فایل‌های پروژه به‌صورت پیش‌فرض خصوصی باشند.
+- نام فایل، اندازه و نوع فایل مجاز اعتبارسنجی شود.
+- نام و محتوای فایل آپلودی غیرقابل اعتماد در نظر گرفته شود.
+- داده پروژه با Row Level Security و Storage Policies محافظت شود.
+- برای پشتیبان‌گیری، بازیابی، حذف فایل و حذف حساب برنامه‌ریزی شود.
+- خود فضای ذخیره‌سازی به‌تنهایی جایگزین نسخه پشتیبان نیست.
+- خطای اتمام سهمیه، قطع شبکه، رد مجوز و آپلود ناقص باید بدون از دست رفتن
+  محتوای فعلی ویرایشگر مدیریت شوند.
+- پیش از تعیین قیمت طرح‌ها، حجم ذخیره‌سازی، انتقال داده، مصرف پایگاه داده
+  و محدودیت‌های پلن سرویس پایش شوند.
+
+۷. پرسش‌های طراحی برای آینده
+----------------------------
+- چه نوع فایل‌هایی و با چه حداکثر اندازه‌ای پشتیبانی شوند؟
+- پروژه‌ها همیشه خصوصی باشند یا امکان اشتراک‌گذاری اختیاری وجود داشته باشد؟
+- ظرفیت، قیمت و قوانین پرداخت طرح‌های پولی چه باشند؟
+- فایل حذف‌شده تا چه مدت نگهداری شود، اگر اصلاً نگهداری می‌شود؟
+- تاریخچه نسخه‌ها ارائه شود؟ مدت نگهداری آن چقدر باشد؟
+- چه تضمینی برای پشتیبان‌گیری و بازیابی بحران می‌توان ارائه کرد؟
+- آیا اتصال اختیاری Google Drive به‌عنوان روش جایگزین ارائه شود؟
+- چه میزان مصرف یا هزینه‌ای استفاده از سرویس ذخیره‌سازی دیگر را توجیه می‌کند؟
+
+۸. پیش‌نیازهای پیاده‌سازی
+------------------------
+ذخیره‌سازی ابری نباید مستقیماً به محتوای نمایشی فعلی متصل شود.
+ابتدا مدل واقعی پروژه و چرخه عمر فایل در ویرایشگر مشخص شود:
+ایجاد، بازکردن، تغییر نام، بستن، وضعیت تغییرات ذخیره‌نشده، ذخیره و بازیابی.
+سپس ساختار پایگاه داده، سیاست‌های فضای خصوصی، اعمال سهمیه و رفتار بازیابی
+طراحی و آزمایش شوند؛ پس از آن اتصال ویرایشگر به ذخیره‌سازی ابری انجام شود.
+
+صرف ثبت این سند به معنی مجوز پیاده‌سازی، ایجاد تغییر در ساختار پایگاه داده،
+ساخت Storage Bucket یا اتصال سیستم پرداخت نیست.
