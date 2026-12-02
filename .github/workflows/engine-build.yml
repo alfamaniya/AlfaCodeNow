@@ -57,5 +57,6 @@ jobs:
             echo "Engine bundles are already up to date."
           else
             git commit -m "Build CodeMirror Engine bundles"
+            git pull --rebase origin main
             git push
           fi
