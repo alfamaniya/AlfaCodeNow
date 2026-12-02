@@ -39,6 +39,29 @@ This document describes the public API currently exported by `Engine/src/main.js
 ## 2. Document content
 ## ۲. محتوای سند
 
+### `createDocumentState(view, options = {})`
+
+- **Arguments / ورودی‌ها:** an EditorView created by this Engine and an optional options object:
+  - `doc` — initial document text; defaults to an empty string.
+  - `language` — optional supported language; defaults to the active document's language.
+  - `theme` — optional theme; defaults to the active document's theme.
+- **Returns / خروجی:** a new CodeMirror `EditorState` independent from the active document.
+- **Behavior / رفتار:** each state has its own document content, selection, and undo history. It is associated with the EditorView that created it and cannot be installed in another Engine editor.
+- **Notes / نکته:** the new state uses the editor's configured extensions. Scroll position is not part of EditorState and must be stored separately by the document manager.
+
+### `getDocumentState(view)`
+
+- **Arguments / ورودی‌ها:** an EditorView created by this Engine.
+- **Returns / خروجی:** the currently active CodeMirror `EditorState`.
+- **Errors / خطاها:** throws if the view was not created by this Engine.
+
+### `setDocumentState(view, state)`
+
+- **Arguments / ورودی‌ها:** an Engine-created EditorView and a document state previously created for that same view.
+- **Returns / خروجی:** `undefined`; activates the supplied state without recreating the EditorView.
+- **Behavior / رفتار:** restores that document's content, selection, and undo history. Its language and theme configuration are restored with the state.
+- **Errors / خطاها:** throws if the view is not managed by this Engine or the state belongs to another view.
+
 ### `onChange(view, callback)`
 
 - **Arguments / ورودی‌ها:** an Engine-created EditorView and a callback function.
@@ -146,13 +169,11 @@ These functions provide CodeMirror collaboration primitives only. They do not cr
 The following capabilities are **not currently exported**:
 قابلیت‌های زیر در حال حاضر از API صادر نشده‌اند:
 
-- Create, retain, retrieve, or swap a separate `EditorState` for each document.
 - Focus, cursor/selection get/set, and scroll-to-position helpers.
 - Explicit EditorView or MergeView destroy helpers.
 - A guarded retry mechanism for Engine loading.
 - API-level validation for most view arguments and collaboration payloads.
 
-- ساخت، نگهداری، دریافت یا تعویض `EditorState` جداگانه برای هر سند.
 - توابع کمکی برای فوکوس، خواندن/تنظیم مکان‌نما و انتخاب متن و پیمایش به موقعیت.
 - توابع صریح برای نابودسازی EditorView یا MergeView.
 - سازوکار کنترل‌شده برای تلاش دوباره هنگام شکست بارگذاری Engine.
