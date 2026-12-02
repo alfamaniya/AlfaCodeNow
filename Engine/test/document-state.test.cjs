@@ -24,7 +24,6 @@ Object.defineProperty(global, "navigator", {
 });
 
 const engine = require("../dist/codemirror.cjs");
-const { undo } = require("@codemirror/commands");
 
 test("document states keep content, selection, language settings and undo history independent", () => {
   const view = engine.createEditor({
@@ -58,7 +57,13 @@ test("document states keep content, selection, language settings and undo histor
     engine.setDocumentState(view, firstState);
     assert.equal(engine.getValue(view), "first edited");
     assert.equal(view.state.selection.main.anchor, 3);
-    assert.equal(undo(view), true);
+    view.focus();
+    view.contentDOM.dispatchEvent(new dom.window.KeyboardEvent("keydown", {
+      key: "z",
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true
+    }));
     assert.equal(engine.getValue(view), "first");
 
     engine.setDocumentState(view, updatedSecondState);
