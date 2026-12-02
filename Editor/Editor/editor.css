@@ -49,8 +49,16 @@
 }
 
 .editor-topbar {
-  min-height: 30px;
+  min-height: 34px;
   border-bottom: 1px solid #293449;
+}
+
+.editor-topbar-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .editor-bottombar {
@@ -170,8 +178,12 @@
 
 @media (max-width: 640px) {
   .editor-topbar {
-    min-height: 28px;
+    min-height: 32px;
     padding: 0 8px;
+  }
+
+  .editor-topbar-actions {
+    gap: 7px;
   }
 
   .editor-bottombar {
@@ -194,13 +206,29 @@
 
 /* Document tabs */
 .document-tabs {
-  min-width: 0; min-height: 36px; display: flex; align-items: stretch;
-  gap: 3px; padding: 3px 7px 0; overflow-x: auto;
-  background: #101725; border-bottom: 1px solid #303b50;
+  --document-tab-count: 1;
+  --document-tab-width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px 7px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  background: #101725;
+  border-bottom: 1px solid #303b50;
 }
 .document-tab {
-  flex: 0 0 auto; min-width: 0; max-width: 220px; display: flex;
-  align-items: center; gap: 5px; padding: 0 6px 0 10px;
+  flex: 0 0 max(132px, var(--document-tab-width));
+  min-width: 0;
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px 0 10px;
   border: 1px solid transparent; border-bottom: 0; border-radius: 5px 5px 0 0;
   background: #182235; color: #aebbd0;
 }
@@ -213,37 +241,43 @@
   font: 600 11px system-ui, sans-serif; cursor: pointer;
 }
 .document-tab-label {
-  min-width: 0; max-width: 180px; overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .document-tab-close { width: 20px; padding: 0; border-radius: 4px; font-size: 16px; }
 .document-tab-close:hover { background: rgba(255,255,255,.16); }
 .document-tab-dirty { color: #ffd166; font-size: 8px; }
 .document-add-button {
-  min-height: 29px; margin: 3px 7px; padding: 0 10px;
-  border: 1px solid #2863a5; border-radius: 5px;
-  background: #193b65; color: #fff; white-space: nowrap;
+  flex: 0 0 auto;
+  min-height: 25px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid #2863a5;
+  border-radius: 5px;
+  background: #193b65;
+  color: #fff;
+  font: 600 10px system-ui, sans-serif;
+  white-space: nowrap;
 }
 .document-add-button:hover { background: #245486; }
 @media (max-width: 640px) {
   .document-tabs { min-height: 34px; gap: 2px; padding: 2px 5px 0; }
-  .document-tab-label { max-width: 112px; font-size: 10px; }
+  .document-tab { flex-basis: max(112px, var(--document-tab-width)); }
+  .document-tab-label { font-size: 10px; }
   .document-tab-close { min-height: 27px; }
-  .document-add-button { min-height: 27px; margin: 3px 5px; font-size: 10px; }
+  .document-add-button { min-height: 24px; padding: 0 7px; font-size: 9px; }
 }
 
 
 .document-tabbar {
   min-width: 0;
-  display: flex;
-  align-items: stretch;
+  overflow: hidden;
   background: #101725;
-  border-bottom: 1px solid #303b50;
 }
 .document-tabbar .document-tabs {
-  flex: 1 1 auto;
-  border-bottom: 0;
-}
-.document-tabbar .document-add-button {
-  flex: 0 0 auto;
+  width: 100%;
 }
