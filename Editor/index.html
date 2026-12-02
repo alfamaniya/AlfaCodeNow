@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10131d">
   <title>Editor | AlfaCodeNow</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="Editor/editor.css">
+  <link rel="stylesheet" href="Editor/editor.css?v=20261202-2">
   <link rel="stylesheet" href="Header/header.css?v=20261202-1">
   <script type="module" src="Header/header.js?v=20261202-1"></script>
   <script type="module" src="Auth/auth-guard.js?v=20261202-1"></script>
@@ -15,6 +15,24 @@
   <main class="workspace">
     <section class="panel" aria-label="Code editor">
       <div class="panel-title">Editor</div>
+      <div class="editor-toolbar" aria-label="Editor settings">
+        <label class="toolbar-control">
+          <span>Language</span>
+          <select id="editor-language" aria-label="Editor language">
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="javascript">JavaScript</option>
+          </select>
+        </label>
+        <label class="toolbar-control">
+          <span>Theme</span>
+          <select id="editor-theme" aria-label="Editor theme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <span class="toolbar-status" id="editor-toolbar-status" role="status" aria-live="polite"></span>
+      </div>
       <div class="panel-content" id="editor"></div>
     </section>
 
