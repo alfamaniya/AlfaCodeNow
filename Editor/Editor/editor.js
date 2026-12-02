@@ -1,184 +1,296 @@
-(() => {
-  const editorContainer = document.getElementById("editor");
-  const tabsContainer = document.getElementById("document-tabs");
-  const addDocumentButton = document.getElementById("document-add-button");
-  const themeSwitch = document.getElementById("editor-theme-toggle");
-  const toolbarStatus = document.getElementById("editor-toolbar-status");
-  const previewContainer = document.getElementById("preview");
-  const demoContent = window.AlfaCodeNowDemoContent;
-  const documentAPI = window.AlfaCodeNowDocuments;
+#editor {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
 
-  if (!editorContainer || !previewContainer || !tabsContainer || !addDocumentButton) throw new Error("Editor workspace elements were not found.");
-  const engine = window.AlfaCodeNowEditor;
-  if (!engine || !documentAPI) {
-    editorContainer.textContent = "The editor could not be initialized.";
-    console.error("AlfaCodeNow Engine or Document Manager is unavailable.");
-    return;
-  }
-  if (!demoContent) {
-    editorContainer.textContent = "Demo content failed to load.";
-    console.error("AlfaCodeNow demo content is unavailable.");
-    return;
-  }
+#editor .editor-document {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
 
-  const initialDocuments = [
-    { name: "index.html", language: "html", content: demoContent.html },
-    { name: "styles.css", language: "css", content: demoContent.css },
-    { name: "script.js", language: "javascript", content: demoContent.javascript }
-  ];
-  let currentTheme = "dark";
-  let previewTimer = null;
+#editor .editor-document[hidden] {
+  display: none;
+}
 
-  function showToolbarStatus(message) {
-    if (toolbarStatus) toolbarStatus.textContent = message;
-  }
+#editor .cm-editor {
+  height: 100%;
+  font-size: 13px;
+}
 
-  const editorView = engine.createEditor({
-    parent: editorContainer, doc: initialDocuments[0].content,
-    language: initialDocuments[0].language, theme: currentTheme
-  });
-  const documents = documentAPI.createDocumentManager({
-    engine, view: editorView, initialDocuments, onChange: renderTabs
-  });
-  window.alfaCodeNowEditor = editorView;
-  window.alfaCodeNowDocuments = documents;
+#editor .cm-scroller {
+  overflow: auto;
+}
 
-  const previewFrame = document.createElement("iframe");
-  previewFrame.className = "preview-frame";
-  previewFrame.title = "Live code preview";
-  previewFrame.setAttribute("sandbox", "allow-scripts");
-  previewFrame.setAttribute("referrerpolicy", "no-referrer");
-  previewContainer.replaceChildren(previewFrame);
+#preview {
+  min-height: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
 
-  function getContentForLanguage(language) {
-    const item = documents.list().find(document => document.language === language);
-    return item ? item.content : "";
-  }
+#preview .preview-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+}
 
-  function updatePreview() {
-    const html = getContentForLanguage("html");
-    const css = getContentForLanguage("css");
-    const javascript = getContentForLanguage("javascript");
-    const safeJavaScript = JSON.stringify(javascript).replace(/</g, "\\u003c");
-    previewFrame.srcdoc = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>${css}</style>
-</head>
-<body>
-  ${html}
-  <script>
-    try { (0, eval)(${safeJavaScript}); }
-    catch (error) { console.error("Preview script error:", error); }
-  </script>
-</body>
-</html>`;
-  }
+.editor-topbar,
+.editor-bottombar {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: #171e2c;
+  color: #aebbd0;
+}
 
-  function schedulePreview() {
-    window.clearTimeout(previewTimer);
-    previewTimer = window.setTimeout(updatePreview, 180);
-  }
+.editor-topbar {
+  min-height: 34px;
+  border-bottom: 1px solid #293449;
+}
 
-  function renderTabs() {
-    const active = documents.getActive();
-    if (!active) return;
-    tabsContainer.replaceChildren();
-    const openDocuments = documents.list();
-    const tabCount = Math.max(openDocuments.length, 1);
-    tabsContainer.style.setProperty("--document-tab-count", String(tabCount));
-    tabsContainer.style.setProperty("--document-tab-width", `calc((100% - ${(tabCount - 1) * 3}px) / ${tabCount})`);
-    openDocuments.forEach(item => {
-      const tab = document.createElement("div");
-      tab.className = "document-tab" + (item.id === active.id ? " is-active" : "");
-      const label = document.createElement("button");
-      label.className = "document-tab-label";
-      label.type = "button";
-      label.setAttribute("role", "tab");
-      label.setAttribute("aria-selected", String(item.id === active.id));
-      label.textContent = item.name;
-      label.title = "Double-click to rename " + item.name;
-      label.addEventListener("click", () => {
-        try {
-          documents.activate(item.id);
-          editorView.focus();
-        } catch (error) {
-          showToolbarStatus("Could not open document.");
-          console.error("Document activation failed:", error);
-        }
-      });
-      label.addEventListener("dblclick", () => {
-        const nextName = window.prompt("Rename file", item.name);
-        if (nextName === null) return;
-        try { documents.rename(item.id, nextName); }
-        catch (error) { window.alert(error.message); }
-      });
-      const close = document.createElement("button");
-      close.className = "document-tab-close";
-      close.type = "button";
-      close.textContent = "×";
-      close.setAttribute("aria-label", "Close " + item.name);
-      close.addEventListener("click", () => {
-        try {
-          documents.close(item.id, document => window.confirm(document.name + " has unsaved changes. Close it without saving?"));
-        } catch (error) {
-          showToolbarStatus("Could not close document.");
-          console.error("Document close failed:", error);
-        }
-      });
-      if (item.dirty) {
-        const marker = document.createElement("span");
-        marker.className = "document-tab-dirty";
-        marker.setAttribute("aria-label", "Unsaved changes");
-        marker.textContent = "●";
-        tab.append(label, marker, close);
-      } else {
-        tab.append(label, close);
-      }
-      tabsContainer.appendChild(tab);
-    });
-    showToolbarStatus(active.name + (active.dirty ? " · Unsaved" : " · No changes"));
-    schedulePreview();
-  }
+.editor-topbar-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
 
-  addDocumentButton.addEventListener("click", () => {
-    const name = window.prompt("New file name", "untitled.html");
-    if (name === null) return;
-    try {
-      documents.create({ name, content: "" });
-      editorView.focus();
-    } catch (error) { window.alert(error.message); }
-  });
+.editor-bottombar {
+  min-height: 26px;
+  justify-content: flex-end;
+  border-top: 1px solid #293449;
+  background: #141b28;
+}
 
-  editorView.dom.addEventListener("input", schedulePreview);
-  editorView.dom.addEventListener("compositionend", schedulePreview);
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #aebbd0;
+  font: 600 9px system-ui, sans-serif;
+  cursor: pointer;
+  user-select: none;
+}
 
-  if (themeSwitch) {
-    themeSwitch.checked = false;
-    themeSwitch.addEventListener("change", () => {
-      const nextTheme = themeSwitch.checked ? "light" : "dark";
-      try {
-        documents.setTheme(nextTheme);
-        currentTheme = nextTheme;
-        editorContainer.dataset.theme = currentTheme;
-        showToolbarStatus(documents.getActive().name + " · " + currentTheme.toUpperCase());
-        editorView.focus();
-      } catch (error) {
-        themeSwitch.checked = currentTheme === "light";
-        showToolbarStatus("Could not change theme.");
-        console.error("AlfaCodeNow theme change failed:", error);
-      }
-    });
+.theme-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.theme-switch-track {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border: 1px solid #52708f;
+  border-radius: 999px;
+  background: #26364a;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dce8f6;
+  transition: transform 0.15s ease;
+}
+
+.theme-switch input:checked + .theme-switch-track {
+  background: #1769bd;
+  border-color: #4a9bea;
+}
+
+.theme-switch input:checked + .theme-switch-track::after {
+  transform: translateX(14px);
+}
+
+.theme-switch input:focus-visible + .theme-switch-track,
+.language-tab:focus-visible {
+  outline: 2px solid #8fc5ff;
+  outline-offset: 2px;
+}
+
+.language-tabs {
+  min-height: 36px;
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px 7px 0;
+  background: #101725;
+  border-bottom: 1px solid #303b50;
+}
+
+.language-tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: transparent;
+  color: #aebbd0;
+  font: 600 11px system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.language-tab:hover {
+  background: #202b40;
+  color: #f2f4fa;
+}
+
+.language-tab.is-active {
+  background: #1769bd;
+  color: #ffffff;
+  border-color: #4a9bea;
+  box-shadow: inset 0 2px 0 #9bcfff;
+}
+
+@media (max-width: 640px) {
+  .editor-topbar {
+    min-height: 32px;
+    padding: 0 8px;
   }
 
-  window.addEventListener("beforeunload", event => {
-    if (!documents.list().some(item => item.dirty)) return;
-    event.preventDefault();
-    event.returnValue = "";
-  });
+  .editor-topbar-actions {
+    gap: 7px;
+  }
 
-  renderTabs();
-  updatePreview();
-})();
+  .editor-bottombar {
+    min-height: 25px;
+    padding: 0 8px;
+  }
+
+  .language-tabs {
+    min-height: 34px;
+    gap: 2px;
+    padding: 2px 5px 0;
+  }
+
+  .language-tab {
+    min-height: 31px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+}
+
+/* Document tabs */
+.document-tabs {
+  --document-tab-count: 1;
+  --document-tab-width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px 7px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  background: #101725;
+  border-bottom: 1px solid #303b50;
+}
+.document-tab {
+  flex: 0 0 max(132px, var(--document-tab-width));
+  min-width: 0;
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px 0 10px;
+  border: 1px solid transparent; border-bottom: 0; border-radius: 5px 5px 0 0;
+  background: #182235; color: #aebbd0;
+}
+.document-tab.is-active {
+  background: #1769bd; border-color: #4a9bea; color: #fff;
+  box-shadow: inset 0 2px 0 #9bcfff;
+}
+.document-tab-label, .document-tab-close, .document-add-button {
+  min-height: 29px; border: 0; background: transparent; color: inherit;
+  font: 600 11px system-ui, sans-serif; cursor: pointer;
+}
+.document-tab-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.document-tab-close { width: 20px; padding: 0; border-radius: 4px; font-size: 16px; }
+.document-tab-close:hover { background: rgba(255,255,255,.16); }
+.document-tab-dirty { color: #ffd166; font-size: 8px; }
+.document-add-button {
+  flex: 0 0 auto;
+  min-height: 25px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid #2863a5;
+  border-radius: 5px;
+  background: #193b65;
+  color: #fff;
+  font: 600 10px system-ui, sans-serif;
+  white-space: nowrap;
+}
+.document-add-button:hover { background: #245486; }
+@media (max-width: 640px) {
+  .document-tabs { min-height: 34px; gap: 2px; padding: 2px 5px 0; }
+  .document-tab { flex-basis: max(112px, var(--document-tab-width)); }
+  .document-tab-label { font-size: 10px; }
+  .document-tab-close { min-height: 27px; }
+  .document-add-button { min-height: 24px; padding: 0 7px; font-size: 9px; }
+}
+
+
+.document-tabbar {
+  min-width: 0;
+  overflow: hidden;
+  background: #101725;
+}
+.document-tabbar .document-tabs {
+  width: 100%;
+}
+
+/* Active document language selector */
+.language-control {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #aebbd0;
+  font: 600 10px system-ui, sans-serif;
+}
+.language-control select {
+  min-width: 112px;
+  min-height: 25px;
+  padding: 0 24px 0 8px;
+  border: 1px solid #2863a5;
+  border-radius: 5px;
+  background: #193b65;
+  color: #fff;
+  font: 600 10px system-ui, sans-serif;
+  cursor: pointer;
+}
+.language-control select:focus-visible {
+  outline: 2px solid #8fc5ff;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .language-control { gap: 4px; font-size: 9px; }
+  .language-control select { min-width: 92px; min-height: 24px; padding-left: 6px; font-size: 9px; }
+}
