@@ -107,3 +107,19 @@ test("sets language for one document and restores it when switching tabs", () =>
   assert.throws(() => manager.setLanguage("python", html.id), /Unsupported document language/);
   manager.destroy();
 });
+
+
+test("rejects language changes that would collide with another file name", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "<h1>Hi</h1>" },
+    { name: "index.js", language: "javascript", content: "const ready = true;" }
+  ] });
+  const [html] = manager.list();
+
+  assert.throws(() => manager.setLanguage("javascript", html.id), /already exists/);
+  assert.equal(manager.getActive().name, "index.html");
+  assert.equal(manager.getActive().language, "html");
+  assert.equal(fake.view.state.language, "html");
+  manager.destroy();
+});
