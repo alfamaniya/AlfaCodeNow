@@ -1,0 +1,98 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { JSDOM } = require("jsdom");
+
+const dom = new JSDOM(
+  "<!doctype html><html><body><div id=\"editor-one\"></div><div id=\"merge-one\"></div></body></html>",
+  { pretendToBeVisual: true }
+);
+
+global.window = dom.window;
+global.document = dom.window.document;
+global.MutationObserver = dom.window.MutationObserver;
+global.DOMRect = dom.window.DOMRect;
+global.Range = dom.window.Range;
+global.Node = dom.window.Node;
+global.Element = dom.window.Element;
+global.HTMLElement = dom.window.HTMLElement;
+global.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
+global.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
+global.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.window);
+Object.defineProperty(global, "navigator", {
+  configurable: true,
+  value: dom.window.navigator
+});
+
+const engine = require("../dist/codemirror.cjs");
+
+test("selection API round-trips cursor and range selections", () => {
+  const view = engine.createEditor({
+    parent: document.getElementById("editor-one"),
+    doc: "alpha beta"
+  });
+
+  try {
+    engine.setSelection(view, { ranges: [{ anchor: 2, head: 7 }], main: 0 });
+    assert.deepEqual(engine.getSelection(view), {
+      ranges: [{ anchor: 2, head: 7, flags: 0 }],
+      main: 0
+    });
+    engine.setSelection(view, { anchor: 4, head: 4 });
+    assert.equal(engine.getSelection(view).ranges[0].head, 4);
+    assert.throws(() => engine.setSelection(view, { anchor: 99 }), RangeError);
+    assert.throws(() => engine.setSelection(view, null), TypeError);
+  } finally {
+    engine.destroyEditor(view);
+    dom.window.close();
+  }
+});
+
+test("focus, scroll and editor destruction validate lifecycle", () => {
+  const view = engine.createEditor({
+    parent: document.getElementById("editor-one"),
+    doc: "line one\nline two"
+  });
+
+  engine.focusEditor(view);
+  assert.throws(() => engine.scrollToPosition(view, -1), RangeError);
+  assert.throws(() => engine.scrollToPosition(view, 100), RangeError);
+  assert.doesNotThrow(() => engine.scrollToPosition(view, 4));
+  assert.doesNotThrow(() => engine.destroyEditor(view));
+  assert.throws(() => engine.getValue(view), TypeError);
+  assert.throws(() => engine.focusEditor(view), TypeError);
+});
+
+test("change subscriptions remain independent and unsubscribe safely", () => {
+  const view = engine.createEditor({
+    parent: document.getElementById("editor-one"),
+    doc: ""
+  });
+  let firstCalls = 0;
+  let secondCalls = 0;
+  const callback = () => { firstCalls += 1; };
+  const unsubscribeFirst = engine.onChange(view, callback);
+  const unsubscribeSecond = engine.onChange(view, () => { secondCalls += 1; });
+
+  engine.setValue(view, "one");
+  unsubscribeFirst();
+  unsubscribeFirst();
+  engine.setValue(view, "two");
+
+  assert.equal(firstCalls, 1);
+  assert.equal(secondCalls, 2);
+  engine.destroyEditor(view);
+  unsubscribeSecond();
+  assert.throws(() => engine.onChange(view, callback), TypeError);
+});
+
+test("merge views can only be destroyed through their owning Engine", () => {
+  const mergeView = engine.createMergeView({
+    parent: document.getElementById("merge-one"),
+    original: "before",
+    modified: "after"
+  });
+
+  assert.doesNotThrow(() => engine.destroyMergeView(mergeView));
+  assert.throws(() => engine.destroyMergeView(mergeView), TypeError);
+  assert.throws(() => engine.destroyMergeView({ destroy() {} }), TypeError);
+});
