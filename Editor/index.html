@@ -1,198 +1,50 @@
-(() => {
-  const editorContainer = document.getElementById("editor");
-  const tabsContainer = document.getElementById("document-tabs");
-  const addDocumentButton = document.getElementById("document-add-button");
-  const themeSwitch = document.getElementById("editor-theme-toggle");
-  const languageSelect = document.getElementById("editor-language-select");
-  const toolbarStatus = document.getElementById("editor-toolbar-status");
-  const previewContainer = document.getElementById("preview");
-  const demoContent = window.AlfaCodeNowDemoContent;
-  const documentAPI = window.AlfaCodeNowDocuments;
-
-  if (!editorContainer || !previewContainer || !tabsContainer || !addDocumentButton || !languageSelect) throw new Error("Editor workspace elements were not found.");
-  const engine = window.AlfaCodeNowEditor;
-  if (!engine || !documentAPI) {
-    editorContainer.textContent = "The editor could not be initialized.";
-    console.error("AlfaCodeNow Engine or Document Manager is unavailable.");
-    return;
-  }
-  if (!demoContent) {
-    editorContainer.textContent = "Demo content failed to load.";
-    console.error("AlfaCodeNow demo content is unavailable.");
-    return;
-  }
-
-  const initialDocuments = [
-    { name: "index.html", language: "html", content: demoContent.html },
-    { name: "styles.css", language: "css", content: demoContent.css },
-    { name: "script.js", language: "javascript", content: demoContent.javascript }
-  ];
-  let currentTheme = "dark";
-  let previewTimer = null;
-
-  function showToolbarStatus(message) {
-    if (toolbarStatus) toolbarStatus.textContent = message;
-  }
-
-  const editorView = engine.createEditor({
-    parent: editorContainer, doc: initialDocuments[0].content,
-    language: initialDocuments[0].language, theme: currentTheme
-  });
-  const documents = documentAPI.createDocumentManager({
-    engine, view: editorView, initialDocuments, onChange: renderTabs
-  });
-  window.alfaCodeNowEditor = editorView;
-  window.alfaCodeNowDocuments = documents;
-
-  const previewFrame = document.createElement("iframe");
-  previewFrame.className = "preview-frame";
-  previewFrame.title = "Live code preview";
-  previewFrame.setAttribute("sandbox", "allow-scripts");
-  previewFrame.setAttribute("referrerpolicy", "no-referrer");
-  previewContainer.replaceChildren(previewFrame);
-
-  function getContentForLanguage(language) {
-    const item = documents.list().find(document => document.language === language);
-    return item ? item.content : "";
-  }
-
-  function updatePreview() {
-    const html = getContentForLanguage("html");
-    const css = getContentForLanguage("css");
-    const javascript = getContentForLanguage("javascript");
-    const safeJavaScript = JSON.stringify(javascript).replace(/</g, "\\u003c");
-    previewFrame.srcdoc = `<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>${css}</style>
+  <meta name="theme-color" content="#10131d">
+  <title>Editor | AlfaCodeNow</title>
+  <link rel="stylesheet" href="style.css?v=20261202-1">
+  <link rel="stylesheet" href="Editor/editor.css?v=20261202-11">
+  <link rel="stylesheet" href="Header/header.css?v=20261202-1">
+  <script type="module" src="Header/header.js?v=20261202-1"></script>
+  <script type="module" src="Auth/auth-guard.js?v=20261202-4"></script>
 </head>
-<body>
-  ${html}
-  <script>
-    try { (0, eval)(${safeJavaScript}); }
-    catch (error) { console.error("Preview script error:", error); }
-  </script>
+<body hidden>
+  <main class="workspace">
+    <section class="panel" aria-label="Code editor">
+      <div class="editor-topbar" aria-label="Editor top toolbar">
+        <label class="language-control" for="editor-language-select">
+          <span class="language-control-label">Language</span>
+          <select id="editor-language-select" aria-label="Select editor language">
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="javascript">JavaScript</option>
+          </select>
+        </label>
+        <div class="editor-topbar-actions">
+          <button class="document-add-button" id="document-add-button" type="button" aria-label="Create new file">+ New File</button>
+        </div>
+      </div>
+
+      <div class="document-tabbar">
+        <div class="document-tabs" id="document-tabs" role="tablist" aria-label="Open files"></div>
+      </div>
+
+      <div class="editor-bottombar" aria-label="Editor bottom toolbar">
+        <label class="theme-switch" aria-label="Editor color theme"><input id="editor-theme-toggle" type="checkbox" role="switch" aria-label="Use light theme"><span class="theme-switch-track" aria-hidden="true"></span></label>
+      </div>
+
+      <div class="panel-content" id="editor"></div>
+    </section>
+
+    <section class="panel" aria-label="Live preview">
+      <div class="panel-title">Preview</div>
+      <div class="panel-content" id="preview"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">AlfaCodeNow</footer>
 </body>
-</html>`;
-  }
-
-  function schedulePreview() {
-    window.clearTimeout(previewTimer);
-    previewTimer = window.setTimeout(updatePreview, 180);
-  }
-
-  function renderTabs() {
-    const active = documents.getActive();
-    if (!active) return;
-    tabsContainer.replaceChildren();
-    const openDocuments = documents.list();
-    const tabCount = Math.max(openDocuments.length, 1);
-    tabsContainer.style.setProperty("--document-tab-count", String(tabCount));
-    tabsContainer.style.setProperty("--document-tab-width", `calc((100% - ${(tabCount - 1) * 3}px) / ${tabCount})`);
-    openDocuments.forEach(item => {
-      const tab = document.createElement("div");
-      tab.className = "document-tab" + (item.id === active.id ? " is-active" : "");
-      const label = document.createElement("button");
-      label.className = "document-tab-label";
-      label.type = "button";
-      label.setAttribute("role", "tab");
-      label.setAttribute("aria-selected", String(item.id === active.id));
-      label.textContent = item.name;
-      label.title = "Double-click to rename " + item.name;
-      label.addEventListener("click", () => {
-        try {
-          documents.activate(item.id);
-          editorView.focus();
-        } catch (error) {
-          showToolbarStatus("Could not open document.");
-          console.error("Document activation failed:", error);
-        }
-      });
-      label.addEventListener("dblclick", () => {
-        const nextName = window.prompt("Rename file", item.name);
-        if (nextName === null) return;
-        try { documents.rename(item.id, nextName); }
-        catch (error) { window.alert(error.message); }
-      });
-      const close = document.createElement("button");
-      close.className = "document-tab-close";
-      close.type = "button";
-      close.textContent = "×";
-      close.setAttribute("aria-label", "Close " + item.name);
-      close.addEventListener("click", () => {
-        try {
-          documents.close(item.id, document => window.confirm(document.name + " has unsaved changes. Close it without saving?"));
-        } catch (error) {
-          showToolbarStatus("Could not close document.");
-          console.error("Document close failed:", error);
-        }
-      });
-      if (item.dirty) {
-        const marker = document.createElement("span");
-        marker.className = "document-tab-dirty";
-        marker.setAttribute("aria-label", "Unsaved changes");
-        marker.textContent = "●";
-        tab.append(label, marker, close);
-      } else {
-        tab.append(label, close);
-      }
-      tabsContainer.appendChild(tab);
-    });
-    languageSelect.value = active.language;
-    showToolbarStatus(active.name + (active.dirty ? " · Unsaved" : " · No changes"));
-    schedulePreview();
-  }
-
-  languageSelect.addEventListener("change", () => {
-    const active = documents.getActive();
-    try {
-      documents.setLanguage(languageSelect.value, active.id);
-      editorView.focus();
-    } catch (error) {
-      languageSelect.value = active.language;
-      showToolbarStatus("Could not change language.");
-      console.error("AlfaCodeNow language change failed:", error);
-    }
-  });
-
-  addDocumentButton.addEventListener("click", () => {
-    const name = window.prompt("New file name", "untitled.html");
-    if (name === null) return;
-    try {
-      documents.create({ name, content: "" });
-      editorView.focus();
-    } catch (error) { window.alert(error.message); }
-  });
-
-  editorView.dom.addEventListener("input", schedulePreview);
-  editorView.dom.addEventListener("compositionend", schedulePreview);
-
-  if (themeSwitch) {
-    themeSwitch.checked = false;
-    themeSwitch.addEventListener("change", () => {
-      const nextTheme = themeSwitch.checked ? "light" : "dark";
-      try {
-        documents.setTheme(nextTheme);
-        currentTheme = nextTheme;
-        editorContainer.dataset.theme = currentTheme;
-        showToolbarStatus(documents.getActive().name + " · " + currentTheme.toUpperCase());
-        editorView.focus();
-      } catch (error) {
-        themeSwitch.checked = currentTheme === "light";
-        showToolbarStatus("Could not change theme.");
-        console.error("AlfaCodeNow theme change failed:", error);
-      }
-    });
-  }
-
-  window.addEventListener("beforeunload", event => {
-    if (!documents.list().some(item => item.dirty)) return;
-    event.preventDefault();
-    event.returnValue = "";
-  });
-
-  renderTabs();
-  updatePreview();
-})();
+</html>
