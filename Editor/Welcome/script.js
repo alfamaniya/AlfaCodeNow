@@ -1,7 +1,49 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../Login/supabase-config.js";
+
+const supabaseConfigured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_");
+const supabase = supabaseConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
 (() => {
   const toast = document.getElementById('toast');
   const folderInput = document.getElementById('folderInput');
   let toastTimer;
+
+  const authAction = document.getElementById('authAction');
+  const profileName = document.getElementById('profileName');
+  const profileEmail = document.getElementById('profileEmail');
+
+  function updateAccountUI(session) {
+    if (!authAction) return;
+    if (session?.user) {
+      authAction.textContent = 'Log out';
+      authAction.href = '#logout';
+      if (profileName) profileName.textContent = 'Signed in';
+      if (profileEmail) profileEmail.textContent = session.user.email || 'Your account';
+    } else {
+      authAction.textContent = 'Log in';
+      authAction.href = '../Login/index.html';
+      if (profileName) profileName.textContent = 'Developer';
+      if (profileEmail) profileEmail.textContent = 'Personal workspace';
+    }
+  }
+
+  if (supabase) {
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!error) updateAccountUI(data.session);
+    });
+    supabase.auth.onAuthStateChange((_event, session) => updateAccountUI(session));
+    authAction?.addEventListener('click', async (event) => {
+      if (authAction.getAttribute('href') !== '#logout') return;
+      event.preventDefault();
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        notify('Could not sign out. Please try again.');
+        return;
+      }
+      window.location.replace('../Login/index.html');
+    });
+  }
 
   function notify(message) {
     toast.textContent = message;
