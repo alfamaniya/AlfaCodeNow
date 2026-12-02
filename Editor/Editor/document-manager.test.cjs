@@ -93,6 +93,7 @@ test("sets language for one document and restores it when switching tabs", () =>
 
   manager.setLanguage("javascript", html.id);
   assert.equal(manager.getActive().language, "javascript");
+  assert.equal(manager.getActive().name, "index.js");
   assert.equal(fake.view.state.language, "javascript");
 
   manager.activate(css.id);
