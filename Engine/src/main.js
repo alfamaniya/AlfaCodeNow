@@ -303,9 +303,13 @@ function setSelection(view, selection) {
     throw new TypeError("Selection must be an object.");
   }
 
+  const selectionJSON = Number.isInteger(selection.anchor) && Number.isInteger(selection.head)
+    ? { ranges: [{ anchor: selection.anchor, head: selection.head }], main: 0 }
+    : selection;
+
   let parsedSelection;
   try {
-    parsedSelection = EditorSelection.fromJSON(selection);
+    parsedSelection = EditorSelection.fromJSON(selectionJSON);
   } catch (error) {
     throw new TypeError("Selection is invalid.", { cause: error });
   }
@@ -330,6 +334,9 @@ function focusEditor(view) {
 // Scroll a document offset into view without changing the selection.
 function scrollToPosition(view, position, options = {}) {
   getEditorConfiguration(view);
+  if (!options || typeof options !== "object" || Array.isArray(options)) {
+    throw new TypeError("Scroll options must be an object.");
+  }
   if (!Number.isInteger(position) || position < 0 || position > view.state.doc.length) {
     throw new RangeError("Scroll position must be a valid document offset.");
   }
