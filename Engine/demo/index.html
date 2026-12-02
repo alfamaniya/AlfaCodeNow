@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlfaCodeNow Engine Test</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../dist/codemirror.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header>
+    <h1>AlfaCodeNow Engine Test</h1>
+    <p>Standalone CodeMirror 6 browser test</p>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <label>
+        Language
+        <select id="language">
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="javascript">JavaScript</option>
+        </select>
+      </label>
+
+      <label>
+        Theme
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+
+      <button id="showContent">Get Editor Content</button>
+    </section>
+
+    <div id="editor"></div>
+
+    <section class="result">
+      <h2>Engine Status</h2>
+      <p id="status">Loading Engine...</p>
+      <pre id="output"></pre>
+    </section>
+  </main>
+</body>
+</html>
