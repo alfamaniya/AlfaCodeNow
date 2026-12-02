@@ -68,3 +68,16 @@ test("keeps a dirty document open when close is cancelled", () => {
   assert.equal(manager.list().length, 1);
   manager.destroy();
 });
+
+test("closing the final document creates a clean replacement tab", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "only.html", language: "html", content: "" }
+  ] });
+  const only = manager.getActive();
+  assert.equal(manager.close(only.id), true);
+  assert.equal(manager.list().length, 1);
+  assert.equal(manager.getActive().name, "untitled.html");
+  assert.equal(fake.engine.getValue(fake.view), "");
+  manager.destroy();
+});
