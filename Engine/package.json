@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.cjs ../Editor/Editor/*.test.cjs",
     "build": "node build.js"
   },
   "keywords": [],
