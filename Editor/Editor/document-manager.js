@@ -164,10 +164,18 @@
       }
       const item = documents.get(id);
       if (!item) throw new Error("Document not found.");
+      const extensionByLanguage = { html: "html", css: "css", javascript: "js" };
+      const lastDot = item.name.lastIndexOf(".");
+      const baseName = lastDot > 0 ? item.name.slice(0, lastDot) : item.name;
+      const nextName = baseName + "." + extensionByLanguage[language];
+      if ([...documents.values()].some(other => other.id !== id && other.name.toLowerCase() === nextName.toLowerCase())) {
+        throw new Error("A document with this name already exists.");
+      }
       const previousId = activeId;
       if (activeId !== id) activate(id);
       engine.setLanguage(view, language);
       item.language = language;
+      item.name = nextName;
       item.state = engine.getDocumentState(view);
       item.updatedAt = Date.now();
       if (previousId !== id) activate(previousId);
