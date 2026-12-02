@@ -366,7 +366,7 @@
 -------------
 تاریخ | شرح کار | فایل‌های مرتبط | شناسه Commit | نتیجه بررسی
 -----|---------|---------------|--------------|-------------
-۱۴۰۵/۰۹/۱۱ | تکمیل مدل سند و مدیریت تب‌ها | Editor/Editor/document-manager.js، Editor/Editor/editor.js، Editor/Editor/editor.css، Editor/index.html، Editor/Auth/auth-guard.js، Editor/Editor/document-manager.test.cjs، Engine/package.json، .github/workflows/engine-build.yml | 0192b492e4dc78059b7ba7839cb8b52c1cd14c99 | ساخت و آزمون خودکار موفق؛ آزمایش دستی کامل مرورگر در گزارش قبلی تأیید نشده است.
+۱۴۰۵/۰۹/۱۱ | تکمیل مدل سند و مدیریت تب‌ها | Editor/Editor/document-manager.js، Editor/Editor/editor.js، Editor/Editor/editor.css، Editor/index.html، Editor/Auth/auth-guard.js، Editor/Editor/document-manager.test.cjs، Engine/package.json، .github/workflows/engine-build.yml | f35cd068 و c74390b7 | ساخت و آزمون خودکار موفق؛ آزمایش دستی کامل مرورگر در گزارش قبلی تأیید نشده است.
 ۱۴۰۵/۰۹/۱۱ | انتقال دکمه ایجاد فایل و تنظیم عرض و پیمایش تب‌ها | Editor/index.html، Editor/Editor/editor.css، Editor/Editor/editor.js | 81851dba8bb25fd8013189dba38f06f8fb81d9db | تغییرات در مخزن ثبت شد.
 ۱۴۰۵/۰۹/۱۱ | انتقال کنترل تم به نوار پایینی و حذف متن‌های اضافی هدرها | Editor/index.html، Editor/Editor/editor.css | 69c265de71bc8064aad44f3a8f728131762da872 | ساخت موتور در GitHub Actions موفق؛ تغییرات ظاهری توسط کاربر تأیید شد.
 ۱۴۰۵/۰۹/۱۱ | بازنویسی و فارسی‌سازی README | README.md | aed6f9043eb97cfdbf7e9990897169c76fd4b7bd | فایل نهایی از GitHub دریافت و بررسی شد.
