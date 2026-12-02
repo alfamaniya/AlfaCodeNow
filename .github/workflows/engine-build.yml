@@ -1,0 +1,53 @@
+name: Build CodeMirror Engine
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Engine/src/**"
+      - "Engine/build.js"
+      - "Engine/package.json"
+      - "Engine/package-lock.json"
+      - ".github/workflows/engine-build.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: engine-build-main
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Engine/package-lock.json
+
+      - name: Install locked dependencies
+        working-directory: Engine
+        run: npm ci
+
+      - name: Build Engine bundles
+        working-directory: Engine
+        run: npm run build
+
+      - name: Commit generated bundles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Engine/dist/codemirror.js Engine/dist/codemirror.cjs
+          if git diff --cached --quiet; then
+            echo "Engine bundles are already up to date."
+          else
+            git commit -m "Build CodeMirror Engine bundles"
+            git push
+          fi
