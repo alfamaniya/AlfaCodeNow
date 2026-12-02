@@ -1,375 +1,354 @@
-ALFACODENOW — EDITOR DEVELOPMENT ROADMAP
-========================================
+ALFACODENOW — EDITOR DEVELOPMENT ROADMAP (v2)
+=============================================
 
 Purpose
 -------
-This document is the master checklist for completing the AlfaCodeNow editor.
-It records what already exists, what must be connected, what must be designed,
-what must be implemented, and how each feature must be verified.
-
+Master checklist for completing the AlfaCodeNow editor: what exists, what must be
+connected, designed and implemented, and how each feature is verified.
 This is a planning document, not a claim that unchecked features are complete.
-Update this file whenever a task is implemented and verified. Do not mark a
-feature complete merely because its button or visual layout exists.
-
-Project rules
--------------
-- Keep all visible application UI text in English.
-- Keep each section's HTML, CSS, and JavaScript in that section's own folder.
-- Keep structure in HTML, appearance in CSS, and behavior in separate JS files.
-- Reuse the existing architecture and Engine API wherever practical.
-- Preserve authentication, session validation, and existing working behavior.
-- Never expose Supabase service-role keys or other secrets in browser code.
-- Make the smallest safe change and inspect current files and SHA before editing.
-- Do not delete or relocate files without explicit approval.
-- Test each feature before marking it complete.
-- Maintain responsive layouts for desktop and mobile.
-- Follow the established red, blue, green, and yellow project palette.
-- Do not add duplicate files or unnecessary folders.
-
-CURRENT BASELINE — VERIFIED FROM THE CURRENT SOURCE
----------------------------------------------------
-Workspace and authentication:
-- [x] The root entry point redirects to the Welcome section.
-- [x] Welcome and Login sections are present.
-- [x] Supabase authentication/session handling is integrated.
-- [x] The Editor page is protected by the authentication guard.
-- [x] Log out works and returns the user to Login (confirmed by the user).
-- [x] Back to Welcome works (confirmed by the user).
-- [x] The Editor workspace currently has Editor and Preview panels.
-- [x] The CodeMirror Engine is loaded by the authenticated Editor flow.
-
-CodeMirror Engine:
-- [x] CodeMirror 6 is integrated.
-- [x] HTML, CSS, and JavaScript language support is present.
-- [x] Dark and light themes are available through the Engine API.
-- [x] Basic editor setup is enabled.
-- [x] Line numbers, editor gutters, history/undo-redo, search facilities,
-      and basic editor key bindings are supplied by CodeMirror basicSetup.
-- [x] Engine API can create an editor and change its language and theme.
-- [x] Engine API can read and replace editor content.
-- [x] Diagnostics can be set, cleared, counted, and read through the API.
-- [x] A MergeView can be created through the Engine API.
-- [x] Collaboration extension and update-payload helpers exist on the client.
-- [x] The standalone Engine demo has previously been tested by the user.
-
-Important limitations of the current baseline:
-- The main Editor currently creates one empty HTML editor with a dark theme.
-- The main Editor has no completed toolbar for changing language or theme.
-- The Preview panel is currently a layout container; live preview behavior
-  must still be implemented and tested.
-- Import, Export, Clear All Tabs, and Factory Reset currently have buttons
-  only; their application behavior has not been implemented.
-- There is no completed tab/file manager in the main Editor.
-- Engine diagnostics infrastructure exists, but real HTML/CSS/JavaScript
-  linting and a user-facing diagnostics panel are not yet implemented.
-- Collaboration helpers do not provide a complete network/server sync system.
-- MergeView exists as an Engine capability but has no completed user workflow.
-- Do not assume formatting, project storage, deployment, or a terminal exists.
-
-1. EDITOR WORKSPACE AND LAYOUT
-------------------------------
-- [ ] Define the final workspace layout and its responsive behavior.
-- [ ] Keep the Editor and Preview panels visually consistent.
-- [ ] Decide how the workspace behaves on narrow screens:
-      stacked panels, switchable panels, or another clear mobile arrangement.
-- [ ] Add a clear active-panel/active-section visual state where needed.
-- [ ] Ensure panels can scroll without making the whole page unusable.
-- [ ] Define minimum usable editor and preview sizes.
-- [ ] Check keyboard navigation and visible focus states.
-- [ ] Check that header, workspace, and footer do not overlap at mobile sizes.
-
-2. EDITOR TOOLBAR — DESIGN AND CONNECTION
------------------------------------------
-Create a toolbar dedicated to editor controls. Keep its markup, stylesheet,
-and JavaScript in the existing Editor section folder unless inspection shows
-a more appropriate existing section.
-
-Language selector:
-- [ ] Add a language selector with HTML, CSS, and JavaScript options.
-- [ ] Connect selection to Engine setLanguage(editorView, language).
-- [ ] Keep the selected language synchronized with the active file/tab.
-- [ ] Use the correct language when a file is opened or created.
-- [ ] Define behavior for unsupported or unknown file extensions.
-- [ ] Verify syntax highlighting changes without losing editor content.
-
-Theme selector:
-- [ ] Add a Dark/Light theme control.
-- [ ] Connect it to Engine setTheme(editorView, theme).
-- [ ] Keep the selected theme visible in the control.
-- [ ] Decide whether the theme is global or remembered per user/workspace.
-- [ ] Persist the preference only after choosing and testing a safe storage method.
-- [ ] Verify the theme change does not reset the document or cursor unexpectedly.
-
-Editor display controls:
-- [ ] Decide whether font-size controls are needed.
-- [ ] If approved, add increase/decrease/reset font-size actions.
-- [ ] Decide whether line wrapping should be user-configurable.
-- [ ] Decide whether minimap is in scope; do not add it by assumption.
-- [ ] Keep toolbar controls compact and consistent.
-
-3. EDITOR CORE EXPERIENCE
--------------------------
-- [ ] Verify line numbers and active-line highlighting in the main Editor.
-- [ ] Verify bracket matching and automatic closing behavior.
-- [ ] Verify indentation and tab behavior for HTML, CSS, and JavaScript.
-- [ ] Verify undo and redo.
-- [ ] Verify keyboard shortcuts and document them in a shortcuts/help panel.
-- [ ] Verify selection, copy, paste, and multi-line editing.
-- [ ] Verify search and replace supplied by the existing basic setup.
-- [ ] Provide a visible way to open search/replace if the default shortcut is
-      not discoverable enough.
-- [ ] Verify autocomplete behavior for each supported language.
-- [ ] Decide whether additional completion sources are needed.
-- [ ] Decide whether code folding controls are needed and verify availability.
-- [ ] Provide useful empty-state guidance without placing application logic
-      inside HTML markup.
-
-4. FILES, TABS, AND DOCUMENT STATE
-----------------------------------
-Design and implement a reliable file/tab model before wiring destructive
-header actions.
-
-- [ ] Define what a document/file means inside AlfaCodeNow.
-- [ ] Define the data held by each open document:
-      stable ID, name, language, content, saved state, and optional location.
-- [ ] Add a tab strip for open documents.
-- [ ] Add a clear active-tab state.
-- [ ] Allow creating a new document.
-- [ ] Allow switching between open documents without losing content.
-- [ ] Allow renaming a document.
-- [ ] Allow closing one tab.
-- [ ] Warn before closing a tab with unsaved changes.
-- [ ] Define behavior when the final tab is closed.
-- [ ] Track dirty/unsaved state accurately.
-- [ ] Ensure language selection follows the active tab.
-- [ ] Ensure Preview follows the intended active document/project.
-- [ ] Decide whether a file explorer/sidebar is required.
-- [ ] If a file explorer is approved, support a clear file/folder hierarchy.
-- [ ] Define duplicate-name and invalid-name behavior.
-- [ ] Define how document state is restored after refresh or logout/login.
-- [ ] Do not claim cloud project storage until a secure persistence design exists.
-
-5. HEADER ACTIONS — REQUIRED BEHAVIOR
--------------------------------------
-The following buttons already exist visually in Editor/Header/header.js.
-Their behavior must be implemented in the correct section and connected to
-the document/tab model.
-
-Import:
-- [ ] Define supported import types and size limits.
-- [ ] Open a file picker from a real user action.
-- [ ] Read the selected file safely.
-- [ ] Determine language from the file extension where possible.
-- [ ] Create a new tab or ask how to handle an already-open matching file.
-- [ ] Handle unsupported files, read errors, and cancellation.
-- [ ] Never silently overwrite an open document.
-
-Export:
-- [ ] Define whether Export means the active file or all project files.
-- [ ] Provide a clear choice if both single-file and project export are supported.
-- [ ] Preserve the correct file extension and content.
-- [ ] Handle empty documents and download errors.
-- [ ] Verify exported content by importing it again.
-
-Clear All Tabs:
-- [ ] Close all open tabs only after explicit confirmation.
-- [ ] Warn if any tab contains unsaved changes.
-- [ ] Define whether a clean starter tab is opened afterward.
-- [ ] Ensure no data is deleted before the user confirms.
-- [ ] Verify that the Preview and active editor state are reset consistently.
-
-Factory Reset:
-- [ ] Precisely define what is reset before implementing this action.
-- [ ] Separate editor preferences from user account/authentication data.
-- [ ] Never delete Supabase accounts, credentials, or remote user data.
-- [ ] Show a strong confirmation that describes the exact local data affected.
-- [ ] Preserve any data that the user has not explicitly agreed to remove.
-- [ ] Implement only the approved reset scope.
-- [ ] Verify the reset and subsequent sign-in/workspace behavior.
-
-6. LIVE PREVIEW
----------------
-- [ ] Define the preview input model: active HTML document plus related CSS/JS.
-- [ ] Decide how CSS and JavaScript files are associated with an HTML document.
-- [ ] Render HTML in the Preview panel.
-- [ ] Update the preview when relevant source changes.
-- [ ] Decide whether updates are immediate or use a short debounce.
-- [ ] Provide a manual Refresh/Run action if useful.
-- [ ] Provide a clear empty state when no previewable HTML exists.
-- [ ] Display runtime errors in a user-friendly way.
-- [ ] Prevent preview code from accessing the parent application or session.
-- [ ] Use an appropriately sandboxed iframe and a carefully defined message
-      boundary; do not weaken isolation for convenience.
-- [ ] Define how external resources are handled.
-- [ ] Verify HTML, CSS, and JavaScript together.
-- [ ] Verify malformed or unsafe preview input does not break the workspace.
-- [ ] Verify preview resizing on desktop and mobile.
-
-7. DIAGNOSTICS AND ERROR PANEL
-------------------------------
-- [ ] Select and integrate real HTML diagnostics.
-- [ ] Select and integrate real CSS diagnostics.
-- [ ] Select and integrate real JavaScript diagnostics.
-- [ ] Keep linting separate from the editor UI and expose results through the
-      Engine diagnostics API where appropriate.
-- [ ] Add a Diagnostics/Problems panel.
-- [ ] Show severity, message, file, and line/column when available.
-- [ ] Clicking a diagnostic should navigate to the correct document position.
-- [ ] Clear or update stale diagnostics after edits.
-- [ ] Show an accurate problem count.
-- [ ] Distinguish editor/linter diagnostics from Preview runtime errors.
-- [ ] Handle parser/linter failures without crashing the editor.
-- [ ] Test valid code, syntax errors, warnings, and empty documents.
-
-8. SEARCH AND NAVIGATION
-------------------------
-- [ ] Verify current-document search and replace.
-- [ ] Decide whether project-wide search is required.
-- [ ] If project-wide search is approved, search across open/saved project files.
-- [ ] Show matching file names and line references.
-- [ ] Clicking a result should open the correct file and location.
-- [ ] Add a Go to Line action if not sufficiently accessible through shortcuts.
-- [ ] Add a keyboard-shortcuts reference panel.
-- [ ] Keep search results synchronized after edits and file renames.
-
-9. CODE FORMATTING AND QUALITY OF LIFE
---------------------------------------
-- [ ] Decide whether automatic formatting is in scope.
-- [ ] If approved, choose and integrate appropriate formatters for HTML, CSS,
-      and JavaScript.
-- [ ] Add Format Document action only after formatter integration.
-- [ ] Define behavior when formatting fails.
-- [ ] Preserve cursor/selection as reasonably as possible after formatting.
-- [ ] Decide whether snippets/templates are needed.
-- [ ] If approved, add a small set of useful starter snippets.
-- [ ] Do not advertise a feature before its implementation and tests exist.
-
-10. MERGE / CODE COMPARISON
----------------------------
-- [ ] Design a user workflow for comparing two versions of a document.
-- [ ] Choose how the original and modified documents are selected.
-- [ ] Add a comparison screen/panel using Engine createMergeView.
-- [ ] Define whether comparison is read-only or allows controlled reversion.
-- [ ] Handle closing the comparison view and returning to the editor.
-- [ ] Verify both sides use the intended language and theme.
-- [ ] Test comparison with additions, deletions, and changed lines.
-
-11. COLLABORATION — FUTURE, NOT YET COMPLETE
---------------------------------------------
-The Engine currently exposes client-side collaboration helpers only. Real
-collaboration requires a trusted synchronization service and a defined
-persistence/authorization model.
-
-- [ ] Decide whether multi-user real-time collaboration is in project scope.
-- [ ] Design the server/transport protocol before implementing UI controls.
-- [ ] Define authentication and document-level authorization.
-- [ ] Define version handling, reconnect behavior, and conflict recovery.
-- [ ] Define presence/cursor-sharing requirements, if any.
-- [ ] Define offline behavior and unsent-update handling.
-- [ ] Never trust client-supplied user identity or permissions.
-- [ ] Never expose service-role secrets in browser code.
-- [ ] Add collaboration UI only after the backend design is approved.
-- [ ] Test multiple clients, disconnects, reconnects, and unauthorized access.
-
-12. SETTINGS AND PREFERENCES
-----------------------------
-- [ ] Decide which preferences are necessary.
-- [ ] Potential settings: theme, font size, tab size, line wrapping, and preview
-      update behavior.
-- [ ] Define defaults and reset behavior.
-- [ ] Decide which settings are local and which, if any, are account-synced.
-- [ ] Keep settings UI separate from editor functionality.
-- [ ] Ensure settings do not overwrite source files.
-- [ ] Test persistence and reset behavior.
-
-13. ACCESSIBILITY, RESPONSIVENESS, AND CONSISTENCY
---------------------------------------------------
-- [ ] Use semantic controls and accessible names.
-- [ ] Ensure all controls are keyboard reachable.
-- [ ] Provide visible focus indicators.
-- [ ] Do not communicate status by color alone.
-- [ ] Check text contrast in both themes.
-- [ ] Keep button sizes, spacing, borders, and typography consistent.
-- [ ] Use the project palette purposefully.
-- [ ] Test the complete workspace on desktop and mobile widths.
-- [ ] Check long file names, many tabs, narrow toolbars, and overflow.
-- [ ] Check that dialogs and confirmation prompts are usable on mobile.
-
-14. SECURITY AND DATA SAFETY
-----------------------------
-- [ ] Preserve the existing authentication guard and session checks.
-- [ ] Treat imported files and editor content as untrusted input.
-- [ ] Isolate preview execution from the parent application.
-- [ ] Avoid unsafe HTML injection into the application interface.
-- [ ] Do not store secrets in local storage, source files, or exported settings.
-- [ ] Do not put Supabase service-role credentials in browser code.
-- [ ] Define safe limits for imported file size and number of open documents.
-- [ ] Confirm destructive actions before changing or deleting user content.
-- [ ] Handle storage quota and read/write failures explicitly.
-
-15. TESTING AND RELEASE CHECKLIST
----------------------------------
-For every feature:
-- [ ] Inspect the latest relevant files and their GitHub blob SHAs first.
-- [ ] Read complete relevant files before editing.
-- [ ] Identify the smallest required change.
-- [ ] Keep files in their correct section folders.
-- [ ] Verify the final file contents after saving.
-- [ ] Confirm the GitHub commit succeeded and record its SHA.
-- [ ] Test the feature in the deployed application.
-- [ ] Test normal, empty, invalid, and failure cases where applicable.
-- [ ] Test that existing Login, Logout, Back to Welcome, and Auth guard behavior
-      remains intact.
-- [ ] Ask the user to verify browser behavior when direct verification is not
-      available.
-- [ ] Mark an item [x] only after the relevant behavior has actually been tested.
-
-RECOMMENDED IMPLEMENTATION ORDER
---------------------------------
-Phase 1 — Editor controls:
-1. Design the Editor toolbar.
-2. Add and connect the language selector.
-3. Add and connect the theme selector.
-4. Verify core CodeMirror editing behavior.
-
-Phase 2 — Documents:
-5. Define the document/tab data model.
-6. Implement tabs and active-document switching.
-7. Implement new, rename, close, and unsaved-change handling.
-8. Connect Import and Export to the document model.
-
-Phase 3 — Preview:
-9. Define HTML/CSS/JavaScript project association.
-10. Implement sandboxed live preview.
-11. Add refresh and runtime-error handling.
-
-Phase 4 — Diagnostics and navigation:
-12. Integrate HTML/CSS/JavaScript linting.
-13. Build the Diagnostics panel.
-14. Complete search/navigation workflows.
-
-Phase 5 — Remaining workspace actions:
-15. Implement Clear All Tabs with safe confirmation.
-16. Define and implement the approved Factory Reset scope.
-17. Add settings and quality-of-life features that are approved.
-
-Phase 6 — Advanced capabilities:
-18. Build the Merge/Compare workflow.
-19. Design collaboration backend and security before collaboration UI.
-20. Complete responsive, accessibility, security, and regression testing.
-
-CURRENT NEXT TASK
------------------
-Start with Phase 1, Task 1: design the Editor toolbar.
-Before implementation, inspect the latest repository state and identify the
-exact files to create or modify. Present that file plan and obtain approval
-where required. Do not begin unrelated features while a test is pending.
+Update it whenever a task is implemented and verified. A visible button or layout
+alone never counts as complete.
 
 STATUS KEY
 ----------
 [x] Implemented and verified.
-[ ] Not implemented, not connected, not yet verified, or awaiting a decision.
+[ ] Not implemented, not connected, not verified, or awaiting a decision.
 [!] Requires a design/security decision before implementation.
+
+PROJECT RULES
+-------------
+- Keep all visible application UI text in English.
+- Keep each section's HTML, CSS, and JavaScript in that section's own folder.
+- Structure in HTML, appearance in CSS, behavior in separate JS files.
+- Reuse the existing architecture and Engine API wherever practical.
+- Preserve authentication, session validation, and working behavior.
+- Never expose Supabase service-role keys or other secrets in browser code.
+- Make the smallest safe change; inspect current files and SHA before editing.
+- Do not delete or relocate files without explicit approval.
+- Test each feature before marking it complete.
+- Maintain responsive desktop and mobile layouts.
+- Follow the red, blue, green, and yellow project palette.
+- Do not add duplicate files or unnecessary folders.
+- UI code uses CodeMirror through the Engine API; extend the API when needed.
+- Pin dependency versions. Load only one instance of @codemirror/state and
+  @codemirror/view (duplicates break extensions).
+
+CURRENT BASELINE
+----------------
+Workspace and authentication:
+- [x] Root entry point redirects to Welcome.
+- [x] Welcome and Login sections are present.
+- [x] Supabase authentication/session handling is integrated.
+- [x] Editor page is protected by the authentication guard.
+- [x] Log out returns to Login (confirmed by the user).
+- [x] Back to Welcome works (confirmed by the user).
+- [x] Editor workspace has Editor and Preview panels.
+- [x] CodeMirror Engine is loaded by the authenticated Editor flow.
+
+CodeMirror Engine:
+- [x] CodeMirror 6 is integrated.
+- [x] HTML, CSS, and JavaScript language support.
+- [x] Dark and light themes through the Engine API.
+- [x] Basic editor setup is enabled.
+- [x] Line numbers, gutters, undo/redo, search, basic key bindings (basicSetup).
+- [x] Engine API creates an editor and changes language and theme.
+- [x] Engine API reads and replaces content.
+- [x] Diagnostics can be set, cleared, counted, and read.
+- [x] MergeView can be created.
+- [x] Client collaboration extension and update-payload helpers exist.
+- [x] Standalone Engine demo was tested by the user.
+
+Limitations:
+- Main Editor creates only one empty HTML editor with the dark theme.
+- No completed language/theme toolbar.
+- Preview is only a layout container.
+- Import, Export, Clear All Tabs, Factory Reset are buttons only.
+- No completed tab/file manager.
+- No real linting and no diagnostics panel.
+- Collaboration helpers are not a network/server sync system.
+- MergeView has no user workflow.
+- Do not assume formatting, project storage, deployment, or a terminal exists.
+
+0. ENGINE API CONTRACT
+----------------------
+- [ ] Document every existing Engine function: name, arguments, return value, errors.
+- [ ] Confirm language and theme use Compartments (reconfigure, not recreate).
+- [ ] Add (if missing) a change listener for dirty state, preview and diagnostics.
+- [ ] Add (if missing) per-document EditorState create/get/swap functions.
+- [ ] Add (if missing) focus, cursor/selection get/set, scroll-to-position.
+- [ ] Add (if missing) destroy functions for EditorView and MergeView.
+- [ ] Verify repeated create/destroy leaves no duplicate editors or listeners.
+- [ ] Handle Engine load failure with a visible English message and retry.
+
+1. EDITOR WORKSPACE AND LAYOUT
+------------------------------
+- [ ] Define final layout and responsive behavior.
+- [ ] Keep Editor and Preview panels visually consistent.
+- [!] Choose narrow-screen layout: stacked, switchable, or other.
+- [ ] Add clear active-panel state where needed.
+- [ ] Panels scroll internally; the page stays usable.
+- [ ] Define minimum editor and preview sizes.
+- [ ] Decide whether the panel divider is resizable.
+- [ ] Check keyboard navigation and focus states.
+- [ ] Header, workspace, footer never overlap on mobile.
+- [ ] Editor stays usable when the mobile keyboard is open.
+
+2. EDITOR TOOLBAR
+-----------------
+Keep its markup, stylesheet and JavaScript in the existing Editor section folder
+unless inspection shows a better existing section.
+
+Language selector:
+- [ ] HTML, CSS, JavaScript options.
+- [ ] Connect to setLanguage(editorView, language).
+- [ ] Sync with the active file/tab (completed in Phase 2).
+- [ ] Correct language when a file is opened or created (Phase 2).
+- [!] Define unknown-extension behavior (e.g. plain text or reject).
+- [ ] Highlighting changes without losing content, cursor or undo history.
+
+Theme selector:
+- [ ] Dark/Light control connected to setTheme(editorView, theme).
+- [ ] Current theme visible in the control.
+- [!] Decide global vs per-user/workspace theme.
+- [ ] Persist only after a safe storage method is chosen and tested.
+- [ ] Theme change keeps document and cursor.
+- [ ] Theme applies to all documents and MergeView.
+
+Display controls:
+- [!] Font size controls (increase/decrease/reset).
+- [!] Line wrapping toggle (EditorView.lineWrapping; not in basicSetup).
+- [!] Minimap scope; do not add by assumption.
+- [ ] Compact, consistent controls.
+- [ ] Visible Undo, Redo, Search buttons for touch devices (decide and test).
+
+3. EDITOR CORE EXPERIENCE
+-------------------------
+- [ ] Verify line numbers and active-line highlight in the main Editor.
+- [ ] Verify bracket matching and auto-closing.
+- [ ] Verify auto-closing HTML tags.
+- [ ] Verify indentation for all three languages.
+- [!] Tab key: indentWithTab is not in basicSetup. If added, keep a keyboard
+      escape (Escape then Tab) and document it.
+- [ ] Verify undo/redo.
+- [ ] Verify shortcuts and document them in a help panel.
+- [ ] Verify selection, copy, paste, multi-cursor editing.
+- [ ] Verify search and replace; provide a visible way to open it.
+- [ ] Verify autocomplete per language.
+- [ ] Decide on extra completion sources.
+- [ ] Verify code folding (fold gutter is part of basicSetup).
+- [ ] Verify mobile typing, selection and autocorrect behavior.
+- [ ] Verify mixed Persian/English text display and cursor movement.
+- [ ] Test a large file for typing lag.
+- [ ] Empty-state guidance, with no application logic in HTML.
+
+4. FILES, TABS, AND DOCUMENT STATE
+----------------------------------
+Complete before wiring destructive header actions.
+- [ ] Define a document/file.
+- [ ] Data model: id, name, language, content, savedContent (or version),
+      dirty state, updatedAt, optional path.
+- [ ] Keep a separate EditorState per document (own undo history, selection);
+      store scroll position separately.
+- [ ] Reapply current theme/settings after swapping states.
+- [ ] Tab strip with clear active tab.
+- [ ] New, switch, rename, close; no content loss.
+- [ ] Renaming the extension updates the language.
+- [ ] Warn before closing unsaved tabs.
+- [ ] Warn on page refresh/leave with unsaved work (beforeunload).
+- [!] Behavior after the final tab closes.
+- [ ] Accurate dirty state.
+- [!] Define what "Save" means (local, cloud, or export) and Ctrl/Cmd+S.
+- [ ] Language follows the active tab.
+- [ ] Preview follows the intended document/project.
+- [!] File explorer/sidebar; if approved, clear folder hierarchy.
+- [!] Duplicate and invalid names.
+- [!] Restore after refresh and logout/login (e.g. IndexedDB), with schema version.
+- [ ] Scope local data by user ID so another account on the device cannot load it
+      in the app.
+- [ ] No cloud storage claims until a secure design exists (including Supabase
+      Row Level Security).
+
+5. HEADER ACTIONS
+-----------------
+Buttons exist visually in Editor/Header/header.js.
+
+Import:
+- [!] Supported types and size limit.
+- [ ] File picker opened by a real user action.
+- [ ] Read safely as text (UTF-8); reject binary content.
+- [ ] Detect language from extension.
+- [ ] New tab, or ask when a name already exists.
+- [ ] Handle unsupported files, read errors, cancel.
+- [ ] Re-importing the same file works (reset the input value).
+- [ ] Never silently overwrite.
+
+Export:
+- [!] Active file, whole project (ZIP), or a clear choice.
+- [ ] Preserve extension, content and UTF-8.
+- [ ] Handle empty documents and errors; release object URLs.
+- [ ] Verify by importing the export again.
+
+Clear All Tabs:
+- [ ] Explicit confirmation; warn about unsaved tabs.
+- [!] Whether a starter tab opens afterward.
+- [ ] Nothing removed before confirmation.
+- [ ] Editor, Preview, diagnostics and stored session reset consistently.
+
+Factory Reset:
+- [!] Define exact reset scope.
+- [ ] Separate editor preferences from account/auth data.
+- [ ] Never delete Supabase accounts, credentials, or remote data.
+- [ ] Remove only the app's own keys; never blanket localStorage.clear().
+- [ ] Strong confirmation listing affected local data.
+- [ ] Preserve anything not explicitly approved for removal.
+- [ ] Verify reset and later sign-in/workspace behavior.
+
+6. LIVE PREVIEW
+---------------
+- [!] Input model: active HTML plus related CSS/JS.
+- [!] How CSS/JS files are associated with HTML.
+- [ ] Render in the Preview panel.
+- [ ] Update on relevant changes, with debounce.
+- [ ] Manual Run/Refresh and optional auto-run toggle.
+- [ ] Clear empty state.
+- [ ] Sandboxed iframe (srcdoc) with allow-scripts and WITHOUT allow-same-origin.
+- [ ] postMessage: check event.source equals the preview window, validate message
+      shape, treat all data as untrusted (sandbox origin is "null").
+- [ ] Verify preview cannot read parent DOM, storage or session.
+- [!] External resources and network access (CSP; srcdoc inherits parent CSP).
+- [!] Infinite loops may freeze the app: choose loop protection or a separate
+      preview origin; provide Stop/disable auto-run recovery.
+- [ ] Show runtime errors, console output and unhandled rejections as text.
+- [!] Popups, forms, modals, top navigation permissions (off by default).
+- [ ] Test HTML, CSS, JS together; malformed input; resizing.
+
+7. DIAGNOSTICS AND ERROR PANEL
+------------------------------
+- [!] HTML linter (candidate: HTMLHint).
+- [!] CSS linter (candidate: css-tree based; check browser compatibility).
+- [!] JavaScript linter (candidate: eslint-linter-browserify).
+- [ ] Verify license, size and browser support of each candidate.
+- [ ] Keep linting separate from UI; publish through the Engine diagnostics API.
+- [ ] Show lint gutter/underlines.
+- [ ] Debounce; use a Web Worker if typing lags.
+- [ ] Ignore stale results from older versions or other tabs.
+- [ ] Problems panel: severity, message, file, line/column.
+- [ ] Click navigates to the position.
+- [ ] Accurate count; clear stale diagnostics.
+- [ ] Separate lint errors from Preview runtime errors.
+- [ ] Linter failure never crashes the editor.
+- [ ] Test valid code, errors, warnings, empty documents.
+
+8. SEARCH AND NAVIGATION
+------------------------
+- [ ] Verify search/replace, case, regexp, whole word, replace all.
+- [!] Project-wide search; if approved, search open/saved files.
+- [ ] Results show file and line; click opens the location.
+- [ ] Results stay synced after edits and renames.
+- [ ] Go to Line action.
+- [ ] Keyboard shortcuts reference panel.
+
+9. FORMATTING AND QUALITY OF LIFE
+---------------------------------
+- [!] Automatic formatting scope (candidate: Prettier standalone).
+- [ ] Format Document only after real integration.
+- [ ] On failure keep original content and show the error.
+- [ ] Format is one undo step; preserve cursor reasonably.
+- [!] Snippets/templates; if approved, a small useful set.
+- [ ] Do not advertise untested features.
+
+10. MERGE / CODE COMPARISON
+---------------------------
+- [ ] Design the comparison workflow.
+- [!] How original and modified versions are chosen.
+- [ ] Panel using createMergeView.
+- [!] Read-only or controlled reversion.
+- [ ] Close returns to the editor; destroy the MergeView.
+- [ ] Correct language and theme on both sides.
+- [ ] Narrow-screen layout (consider unified view).
+- [ ] Test additions, deletions, changes, identical and large files.
+
+11. COLLABORATION — FUTURE
+--------------------------
+- [!] Whether real-time collaboration is in scope.
+- [!] Server/transport protocol with one authority ordering versioned updates
+      (required by @codemirror/collab).
+- [!] Authentication and per-document authorization enforced server-side (RLS).
+- [ ] Versions, reconnect, rebasing, conflict recovery, update history limits.
+- [ ] Presence/cursor requirements.
+- [ ] Offline and unsent updates.
+- [ ] Never trust client identity or permissions.
+- [ ] UI only after backend approval.
+- [ ] Test multiple clients, disconnects, unauthorized access.
+
+12. SETTINGS AND PREFERENCES
+----------------------------
+- [!] Necessary settings: theme, font size, tab size, wrapping, preview mode.
+- [ ] Defaults and reset behavior.
+- [!] Local vs account-synced.
+- [ ] Validate stored values; fall back to defaults.
+- [ ] Settings UI separate from editor logic; never overwrite source files.
+- [ ] Test persistence and reset.
+
+13. ACCESSIBILITY, RESPONSIVENESS, CONSISTENCY
+----------------------------------------------
+- [ ] Semantic controls, accessible names, keyboard reachable.
+- [ ] Visible focus; status not by color alone.
+- [ ] Contrast in both themes.
+- [ ] Consistent sizes, spacing, borders, typography, palette.
+- [ ] Desktop and mobile widths; long names, many tabs, overflow.
+- [ ] Dialogs usable on mobile, with focus trap, Escape, focus return.
+
+14. SECURITY AND DATA SAFETY
+----------------------------
+- [ ] Preserve auth guard and session checks.
+- [ ] Client guard is not data protection: enforce RLS on any remote data.
+- [ ] Imported files, names and content are untrusted; render names as text.
+- [ ] Isolate preview; avoid unsafe HTML injection in the app.
+- [ ] No secrets or GitHub tokens in browser code, storage, files or exports.
+- [ ] Limits for file size and open documents.
+- [ ] Confirm destructive actions.
+- [ ] Handle storage quota and read/write failures.
+
+15. PER-FEATURE TEST AND RELEASE PROCEDURE
+------------------------------------------
+Reusable procedure: repeat for every feature; do not tick it permanently.
+1. Inspect latest relevant files and GitHub blob SHAs.
+2. Read complete files before editing.
+3. Identify the smallest change; keep files in correct folders.
+4. Verify saved contents; confirm the commit and record its SHA.
+5. Test in the deployed app: normal, empty, invalid, failure cases.
+6. Regression: Login, Logout, Back to Welcome, Auth guard.
+7. Check desktop, mobile, keyboard, and browser console errors.
+8. Ask the user to verify when direct testing is unavailable.
+9. Mark [x] only after actual testing; add a log entry.
+
+IMPLEMENTATION ORDER
+--------------------
+Phase 0 — Foundation: 1) Inspect repository. 2) Section 0 API contract.
+Phase 1 — Controls: 3) Toolbar design. 4) Language selector. 5) Theme selector.
+          6) Verify core editing.
+Phase 2 — Documents: 7) Data model and storage decision. 8) Tabs.
+          9) New/rename/close/unsaved. 10) Restore. 11) Import/Export.
+Phase 3 — Preview: 12) File association. 13) Sandbox preview.
+          14) Run, errors, loop recovery.
+Phase 4 — Diagnostics: 15) Linting. 16) Problems panel. 17) Search/navigation.
+Phase 5 — Workspace: 18) Clear All Tabs. 19) Factory Reset.
+          20) Settings, formatting, approved extras.
+Phase 6 — Advanced: 21) Merge/Compare. 22) Collaboration design.
+          23) Final regression, accessibility, security.
+Accessibility, mobile and security checks apply in every phase.
+
+CURRENT NEXT TASK
+-----------------
+Phase 0: inspect the latest repository state, document the Engine API, then list
+the exact files for the Phase 1 toolbar and obtain approval where required.
+Do not start unrelated features while a test is pending.
+
+CHANGE LOG
+----------
+Date | Task | Files | Commit SHA | Test result
+-----|------|-------|------------|------------
 
 
 ============================================================
@@ -378,367 +357,352 @@ STATUS KEY
 
 هدف
 ----
-این سند، فهرست اصلی برنامه‌ریزی برای تکمیل ویرایشگر AlfaCodeNow است.
-مشخص می‌کند چه چیزهایی اکنون وجود دارند، چه قابلیت‌هایی باید طراحی،
-پیاده‌سازی یا به رابط کاربری متصل شوند و هر مورد چگونه باید آزمایش شود.
+فهرست اصلی تکمیل ویرایشگر AlfaCodeNow: موجودی‌ها، موارد طراحی، پیاده‌سازی و
+اتصال و روش آزمایش هر قابلیت.
+این سند برنامه‌ریزی است و تیک‌نخوردن یک مورد به معنی تکمیل آن نیست.
+ساخته‌شدن ظاهر یک دکمه یا چیدمان به‌تنهایی به معنی تکمیل قابلیت نیست.
 
-این سند فقط برنامه‌ریزی است؛ تیک‌نخوردن یک مورد به معنی انجام‌نشدن یا
-تأییدنشدن آن است. هیچ موردی را صرفاً به‌دلیل ساخته‌شدن ظاهر یک دکمه،
-انجام‌شده علامت نزنید.
+راهنمای وضعیت
+-------------
+[x] پیاده‌سازی و آزمایش شده.
+[ ] پیاده‌سازی نشده، متصل نشده، آزمایش نشده یا منتظر تصمیم است.
+[!] پیش از پیاده‌سازی به تصمیم طراحی یا امنیتی نیاز دارد.
 
 قوانین پروژه
 ------------
 - تمام متن‌های قابل مشاهده در رابط کاربری برنامه باید انگلیسی باشند.
-- فایل‌های HTML، CSS و JavaScript هر بخش باید در پوشه همان بخش قرار بگیرند.
-- HTML برای ساختار، CSS برای ظاهر و JavaScript جداگانه برای منطق استفاده شود.
-- تا حد امکان از معماری فعلی و API موجود Engine استفاده شود.
-- احراز هویت، اعتبارسنجی نشست و قابلیت‌های سالم فعلی حفظ شوند.
-- کلید محرمانه Supabase از جمله service-role هرگز در کد مرورگر قرار نگیرد.
-- پیش از هر ویرایش، آخرین نسخه فایل‌ها و SHA آن‌ها بررسی شود.
+- فایل‌های HTML، CSS و JavaScript هر بخش در پوشه همان بخش قرار بگیرند.
+- HTML برای ساختار، CSS برای ظاهر و JavaScript جداگانه برای منطق باشد.
+- تا حد امکان از معماری موجود و API موتور استفاده شود.
+- احراز هویت، اعتبارسنجی نشست و قابلیت‌های سالم حفظ شوند.
+- کلید service-role سوپابیس و سایر اطلاعات محرمانه در کد مرورگر قرار نگیرند.
+- پیش از ویرایش، آخرین فایل‌ها و SHA آن‌ها بررسی شود.
 - بدون اجازه صریح، هیچ فایلی حذف یا جابه‌جا نشود.
-- هر قابلیت پیش از علامت‌گذاری به‌عنوان تکمیل‌شده باید آزمایش شود.
+- هر قابلیت پیش از علامت‌گذاری به‌عنوان تکمیل‌شده آزمایش شود.
 - چیدمان دسکتاپ و موبایل پشتیبانی شود.
-- رنگ‌های قرمز، آبی، سبز و زرد مطابق هویت بصری پروژه استفاده شوند.
+- پالت قرمز، آبی، سبز و زرد پروژه رعایت شود.
 - فایل تکراری یا پوشه غیرضروری ساخته نشود.
+- رابط کاربری از طریق API موتور با CodeMirror کار کند؛ در صورت نیاز API گسترش یابد.
+- نسخه وابستگی‌ها ثابت باشد. فقط یک نمونه از @codemirror/state و
+  @codemirror/view بارگذاری شود؛ نمونه‌های تکراری باعث اختلال افزونه‌ها می‌شوند.
 
-وضعیت فعلی — بر اساس کد موجود
-------------------------------
+وضعیت فعلی
+----------
 محیط کاری و احراز هویت:
-- [x] فایل ورودی ریشه، کاربر را به بخش Welcome هدایت می‌کند.
+- [x] فایل ورودی ریشه به Welcome هدایت می‌کند.
 - [x] بخش‌های Welcome و Login وجود دارند.
-- [x] احراز هویت و بررسی نشست با Supabase یکپارچه شده است.
+- [x] احراز هویت و بررسی نشست Supabase یکپارچه است.
 - [x] صفحه Editor توسط Auth Guard محافظت می‌شود.
 - [x] خروج از حساب و بازگشت به Login کار می‌کند (تأیید کاربر).
 - [x] دکمه Back to Welcome کار می‌کند (تأیید کاربر).
-- [x] محیط Editor در حال حاضر دو پنل Editor و Preview دارد.
-- [x] Engine پس از تأیید احراز هویت در Editor بارگذاری می‌شود.
+- [x] محیط Editor دارای پنل‌های Editor و Preview است.
+- [x] Engine پس از احراز هویت در جریان Editor بارگذاری می‌شود.
 
 موتور CodeMirror:
-- [x] کتابخانه CodeMirror 6 یکپارچه شده است.
-- [x] پشتیبانی زبان‌های HTML، CSS و JavaScript وجود دارد.
-- [x] تم روشن و تیره از طریق API موتور در دسترس است.
+- [x] CodeMirror 6 یکپارچه شده است.
+- [x] زبان‌های HTML، CSS و JavaScript پشتیبانی می‌شوند.
+- [x] تم روشن و تیره از طریق API موتور وجود دارد.
 - [x] تنظیمات پایه ویرایشگر فعال است.
-- [x] شماره خطوط، حاشیه ویرایشگر، تاریخچه ویرایش/Undo و Redo،
-      امکانات جست‌وجو و میانبرهای پایه از basicSetup تأمین می‌شوند.
-- [x] API موتور امکان ساخت و تغییر زبان و تم ویرایشگر را دارد.
-- [x] API موتور امکان خواندن و جایگزینی محتوای ویرایشگر را دارد.
-- [x] API تشخیص خطا امکان ثبت، پاک‌کردن، شمارش و خواندن خطاها را دارد.
-- [x] امکان ساخت MergeView از طریق API موتور وجود دارد.
-- [x] ابزارهای سمت کلاینت برای همکاری و آماده‌سازی بسته تغییرات وجود دارند.
-- [x] دموی مستقل Engine قبلاً توسط کاربر آزمایش شده است.
+- [x] شماره خطوط، حاشیه‌ها، Undo/Redo، جست‌وجو و میانبرهای پایه از basicSetup می‌آیند.
+- [x] API موتور ویرایشگر را می‌سازد و زبان و تم را تغییر می‌دهد.
+- [x] API موتور محتوا را می‌خواند و جایگزین می‌کند.
+- [x] Diagnostics از طریق API ثبت، پاک، شمارش و خوانده می‌شود.
+- [x] امکان ساخت MergeView وجود دارد.
+- [x] افزونه همکاری سمت کلاینت و ابزارهای ساخت payload تغییرات وجود دارند.
+- [x] دموی مستقل Engine توسط کاربر آزمایش شده است.
 
-محدودیت‌های مهم وضعیت فعلی:
-- ویرایشگر اصلی فعلاً فقط یک سند HTML خالی با تم تیره ایجاد می‌کند.
-- نوار ابزار کامل برای تغییر زبان یا تم در Editor اصلی وجود ندارد.
-- پنل Preview فعلاً فقط ظرف چیدمان است و پیش‌نمایش زنده هنوز پیاده‌سازی
-  و آزمایش نشده است.
-- دکمه‌های Import، Export، Clear All Tabs و Factory Reset فقط ظاهر دارند
-  و منطق عملکردی آن‌ها هنوز ساخته نشده است.
-- مدیریت کامل فایل و تب در Editor اصلی وجود ندارد.
-- زیرساخت Diagnostics در Engine موجود است، اما خطایابی واقعی HTML/CSS/JS
-  و پنل نمایشی خطاها هنوز ساخته نشده‌اند.
-- ابزارهای Collaboration به‌تنهایی سامانه همگام‌سازی شبکه‌ای/سروری کامل نیستند.
-- MergeView در Engine موجود است، اما گردش کار قابل استفاده آن طراحی نشده است.
-- وجود قابلیت قالب‌بندی کد، ذخیره‌سازی پروژه، انتشار یا ترمینال را فرض نکنید.
+محدودیت‌ها:
+- Editor اصلی فقط یک سند HTML خالی با تم تیره می‌سازد.
+- نوار ابزار کامل زبان و تم وجود ندارد.
+- Preview فقط یک ظرف چیدمان است.
+- دکمه‌های Import، Export، Clear All Tabs و Factory Reset فقط ظاهر دارند.
+- مدیریت کامل فایل و تب وجود ندارد.
+- Linter واقعی و پنل Diagnostics وجود ندارد.
+- ابزار همکاری، سامانه همگام‌سازی شبکه‌ای/سروری نیست.
+- MergeView گردش کار کاربری ندارد.
+- وجود قالب‌بندی، ذخیره پروژه، انتشار یا ترمینال را فرض نکنید.
 
-۱. محیط کاری و چیدمان ویرایشگر
-------------------------------
-- [ ] چیدمان نهایی محیط کار و رفتار واکنش‌گرای آن مشخص شود.
+۰. قرارداد API موتور
+--------------------
+- [ ] همه توابع موجود Engine مستند شوند: نام، ورودی‌ها، خروجی‌ها و خطاها.
+- [ ] تأیید شود تغییر زبان و تم با Compartment و reconfigure انجام می‌شود، نه ساخت مجدد.
+- [ ] در صورت نبود، شنونده تغییرات برای وضعیت ذخیره، Preview و Diagnostics اضافه شود.
+- [ ] در صورت نبود، توابع ساخت/دریافت/تعویض EditorState جداگانه هر سند اضافه شوند.
+- [ ] در صورت نبود، فوکوس، خواندن/تنظیم مکان‌نما و انتخاب متن و پرش به موقعیت اضافه شوند.
+- [ ] در صورت نبود، توابع نابودسازی EditorView و MergeView اضافه شوند.
+- [ ] ساخت و نابودسازی مکرر نباید Editor یا شنونده تکراری باقی بگذارد.
+- [ ] خطای بارگذاری Engine با پیام انگلیسی و امکان تلاش مجدد نمایش داده شود.
+
+۱. محیط کاری و چیدمان
+---------------------
+- [ ] چیدمان نهایی و رفتار واکنش‌گرا مشخص شود.
 - [ ] ظاهر پنل‌های Editor و Preview هماهنگ باشد.
-- [ ] رفتار صفحه در نمایشگر باریک مشخص شود: پنل‌های زیر هم، جابه‌جایی بین پنل‌ها
-      یا روش روشن و قابل فهم دیگر.
-- [ ] در صورت نیاز، وضعیت پنل/بخش فعال به‌وضوح نمایش داده شود.
-- [ ] پیمایش داخل پنل‌ها باعث از کار افتادن پیمایش کل صفحه نشود.
-- [ ] حداقل اندازه قابل استفاده برای Editor و Preview مشخص شود.
-- [ ] پیمایش با صفحه‌کلید و نشانگر فوکوس بررسی شود.
-- [ ] در موبایل، Header و محیط کاری و Footer روی هم نیفتند.
+- [!] چیدمان نمایشگر باریک انتخاب شود: پنل‌ها زیر هم، جابه‌جایی بین آن‌ها یا روش دیگر.
+- [ ] وضعیت پنل فعال در صورت نیاز روشن باشد.
+- [ ] پنل‌ها پیمایش داخلی داشته باشند و صفحه قابل استفاده بماند.
+- [ ] حداقل اندازه پنل Editor و Preview مشخص شود.
+- [ ] درباره قابل تغییر بودن جداکننده پنل‌ها تصمیم گرفته شود.
+- [ ] پیمایش صفحه‌کلید و وضعیت فوکوس بررسی شود.
+- [ ] Header، محیط کار و Footer در موبایل روی هم نیفتند.
+- [ ] هنگام باز بودن صفحه‌کلید موبایل، Editor قابل استفاده بماند.
 
-۲. نوار ابزار ویرایشگر — طراحی و اتصال
---------------------------------------
-یک نوار ابزار مخصوص کنترل‌های ویرایشگر طراحی شود. مگر اینکه بررسی ساختار،
-پوشه مناسب‌تری را نشان دهد، فایل‌های مربوط به آن در پوشه فعلی Editor قرار بگیرند.
+۲. نوار ابزار ویرایشگر
+---------------------
+فایل‌های HTML، CSS و JavaScript نوار ابزار در پوشه موجود Editor باشند،
+مگر اینکه بررسی ساختار، بخش مناسب‌تری را نشان دهد.
 
 انتخاب‌گر زبان:
-- [ ] انتخاب‌گر زبان با گزینه‌های HTML، CSS و JavaScript ساخته شود.
-- [ ] انتخاب زبان به Engine setLanguage(editorView, language) متصل شود.
-- [ ] زبان انتخاب‌شده با فایل/تب فعال هماهنگ بماند.
-- [ ] هنگام باز یا ایجاد فایل، زبان صحیح انتخاب شود.
-- [ ] رفتار پسوندهای ناشناخته یا پشتیبانی‌نشده مشخص شود.
-- [ ] تغییر رنگ‌آمیزی دستوری بدون از دست رفتن محتوای فایل آزمایش شود.
+- [ ] گزینه‌های HTML، CSS و JavaScript داشته باشد.
+- [ ] به setLanguage(editorView, language) متصل شود.
+- [ ] با فایل/تب فعال هماهنگ شود (تکمیل در فاز ۲).
+- [ ] هنگام باز یا ایجاد فایل، زبان صحیح انتخاب شود (فاز ۲).
+- [!] رفتار پسوند ناشناخته مشخص شود؛ مثلاً متن ساده یا رد فایل.
+- [ ] تغییر رنگ‌آمیزی دستوری، محتوا، مکان‌نما و تاریخچه Undo را حفظ کند.
 
 انتخاب‌گر تم:
-- [ ] کنترل تغییر تم Dark/Light ساخته شود.
-- [ ] به Engine setTheme(editorView, theme) متصل شود.
+- [ ] کنترل Dark/Light به setTheme(editorView, theme) متصل شود.
 - [ ] تم فعال در کنترل مشخص باشد.
-- [ ] مشخص شود تم برای کل محیط است یا برای هر کاربر/فضای کاری جداگانه.
-- [ ] ذخیره ترجیح کاربر فقط پس از انتخاب و آزمایش روش امن انجام شود.
-- [ ] تغییر تم بدون بازنشانی ناخواسته سند یا مکان‌نما آزمایش شود.
+- [!] مشخص شود تم سراسری است یا برای هر کاربر/فضای کاری.
+- [ ] ذخیره تنظیم فقط پس از انتخاب و آزمایش روش امن انجام شود.
+- [ ] تغییر تم سند و مکان‌نما را حفظ کند.
+- [ ] تم روی همه اسناد و MergeView اعمال شود.
 
-کنترل‌های نمایشی ویرایشگر:
-- [ ] نیاز به کنترل اندازه قلم بررسی شود.
-- [ ] در صورت تأیید، دکمه‌های افزایش/کاهش/بازنشانی اندازه قلم اضافه شوند.
-- [ ] نیاز به امکان روشن/خاموش کردن Line Wrapping بررسی شود.
-- [ ] نیاز به Minimap بررسی شود؛ بدون تصمیم، آن را اضافه نکنید.
-- [ ] کنترل‌های نوار ابزار جمع‌وجور و هماهنگ باشند.
+کنترل‌های نمایشی:
+- [!] کنترل اندازه قلم: افزایش، کاهش و بازنشانی.
+- [!] کلید روشن/خاموش Line Wrapping؛ این قابلیت جزو basicSetup نیست.
+- [!] محدوده Minimap مشخص شود؛ بدون تصمیم اضافه نشود.
+- [ ] کنترل‌ها جمع‌وجور و هماهنگ باشند.
+- [ ] دکمه‌های Undo، Redo و Search برای دستگاه لمسی بررسی و آزمایش شوند.
 
 ۳. تجربه اصلی کدنویسی
 ---------------------
 - [ ] شماره خطوط و برجسته‌سازی خط فعال در Editor اصلی بررسی شود.
 - [ ] تطبیق پرانتزها و بسته‌شدن خودکار آن‌ها بررسی شود.
-- [ ] تورفتگی و رفتار کلید Tab در هر سه زبان بررسی شود.
+- [ ] بسته‌شدن خودکار تگ‌های HTML بررسی شود.
+- [ ] تورفتگی هر سه زبان آزمایش شود.
+- [!] کلید Tab: indentWithTab جزو basicSetup نیست. در صورت افزودن، راه خروج
+      صفحه‌کلید (Escape و سپس Tab) حفظ و مستند شود.
 - [ ] Undo و Redo آزمایش شوند.
-- [ ] میانبرهای صفحه‌کلید آزمایش و در بخش راهنما مستند شوند.
-- [ ] انتخاب، کپی، جای‌گذاری و ویرایش چندخطی بررسی شوند.
-- [ ] جست‌وجو و جایگزینی موجود در basicSetup آزمایش شوند.
-- [ ] اگر میانبرها به‌اندازه کافی قابل کشف نیستند، راه دسترسی آشکار به Search/Replace
-      در رابط کاربری قرار گیرد.
-- [ ] تکمیل خودکار کد برای هر زبان آزمایش شود.
+- [ ] میانبرها آزمایش و در پنل راهنما مستند شوند.
+- [ ] انتخاب، کپی، جای‌گذاری و ویرایش چندمکانه‌نما بررسی شوند.
+- [ ] Search و Replace آزمایش و راه آشکار بازکردن آن فراهم شود.
+- [ ] تکمیل خودکار هر زبان آزمایش شود.
 - [ ] نیاز به منابع تکمیل کد بیشتر بررسی شود.
-- [ ] نیاز به جمع‌کردن بلوک‌های کد (Code Folding) بررسی و موجودبودن آن آزمایش شود.
-- [ ] برای ویرایشگر خالی راهنمای مناسب نمایش داده شود؛ منطق برنامه داخل HTML قرار نگیرد.
+- [ ] Code Folding آزمایش شود (fold gutter جزو basicSetup است).
+- [ ] تایپ، انتخاب و تصحیح خودکار در موبایل بررسی شود.
+- [ ] نمایش متن ترکیبی فارسی/انگلیسی و حرکت مکان‌نما آزمایش شود.
+- [ ] کندی تایپ با فایل بزرگ آزمایش شود.
+- [ ] راهنمای حالت خالی بدون منطق برنامه در HTML نمایش داده شود.
 
 ۴. فایل‌ها، تب‌ها و وضعیت اسناد
 -------------------------------
-پیش از اتصال دکمه‌های مخرب Header، مدل مطمئن فایل و تب طراحی و پیاده‌سازی شود.
-
-- [ ] تعریف شود که سند/فایل در AlfaCodeNow دقیقاً چیست.
-- [ ] اطلاعات هر سند مشخص شود: شناسه ثابت، نام، زبان، محتوا، وضعیت ذخیره و
-      در صورت نیاز مسیر یا محل فایل.
-- [ ] نوار تب‌های فایل‌های باز اضافه شود.
-- [ ] تب فعال به‌وضوح مشخص باشد.
-- [ ] امکان ایجاد سند جدید فراهم شود.
-- [ ] جابه‌جایی بین تب‌ها بدون از دست رفتن محتوا انجام شود.
-- [ ] امکان تغییر نام سند فراهم شود.
-- [ ] امکان بستن یک تب فراهم شود.
-- [ ] پیش از بستن سند دارای تغییرات ذخیره‌نشده هشدار نمایش داده شود.
-- [ ] رفتار بسته‌شدن آخرین تب مشخص شود.
-- [ ] وضعیت تغییرات ذخیره‌نشده به‌درستی پیگیری شود.
-- [ ] انتخاب زبان با تب فعال هماهنگ باشد.
-- [ ] مشخص شود Preview از کدام سند/پروژه پیروی می‌کند.
-- [ ] نیاز به File Explorer یا نوار کناری بررسی شود.
-- [ ] در صورت تأیید File Explorer، ساختار فایل/پوشه روشن و قابل فهم باشد.
-- [ ] رفتار نام تکراری و نام نامعتبر مشخص شود.
-- [ ] نحوه بازیابی وضعیت اسناد پس از Refresh یا ورود مجدد مشخص شود.
-- [ ] تا پیش از طراحی امن ذخیره‌سازی، ادعای ذخیره‌سازی ابری پروژه مطرح نشود.
+پیش از اتصال عملیات مخرب Header تکمیل شود.
+- [ ] تعریف سند/فایل مشخص شود.
+- [ ] مدل داده: id، name، language، content، savedContent یا version،
+      وضعیت dirty، زمان updatedAt و path اختیاری.
+- [ ] برای هر سند EditorState جداگانه با تاریخچه Undo و انتخاب مستقل نگهداری شود؛
+      موقعیت پیمایش جداگانه ذخیره شود.
+- [ ] پس از تعویض State، تم و تنظیمات فعلی دوباره اعمال شوند.
+- [ ] نوار تب با تب فعال مشخص ساخته شود.
+- [ ] ایجاد، جابه‌جایی، تغییر نام و بستن تب بدون از دست رفتن محتوا انجام شود.
+- [ ] تغییر پسوند نام فایل، زبان را به‌روز کند.
+- [ ] پیش از بستن تب ذخیره‌نشده هشدار داده شود.
+- [ ] هنگام Refresh یا ترک صفحه برای کار ذخیره‌نشده هشدار داده شود (beforeunload).
+- [!] رفتار پس از بسته‌شدن آخرین تب مشخص شود.
+- [ ] وضعیت dirty دقیق باشد.
+- [!] معنی Save مشخص شود: ذخیره محلی، ابری یا Export؛ همچنین Ctrl/Cmd+S.
+- [ ] زبان از تب فعال پیروی کند.
+- [ ] Preview از سند/پروژه موردنظر پیروی کند.
+- [!] نیاز به File Explorer/Sidebar؛ در صورت تأیید، ساختار پوشه روشن باشد.
+- [!] نام تکراری و نامعتبر تعیین تکلیف شود.
+- [!] بازیابی پس از Refresh و ورود/خروج (مثلاً IndexedDB) با نسخه‌بندی ساختار داده.
+- [ ] داده محلی بر اساس شناسه کاربر تفکیک شود تا حساب دیگر به آن دسترسی برنامه‌ای نداشته باشد.
+- [ ] بدون طراحی امن، از جمله Supabase RLS، ادعای ذخیره‌سازی ابری نشود.
 
 ۵. عملکرد دکمه‌های Header
 -------------------------
-دکمه‌های زیر هم‌اکنون از نظر ظاهری در Editor/Header/header.js وجود دارند.
-عملکرد آن‌ها باید در بخش درست پیاده‌سازی و به مدل فایل/تب متصل شود.
+دکمه‌ها از نظر ظاهری در Editor/Header/header.js وجود دارند.
 
 Import:
-- [ ] نوع فایل‌های قابل ورود و محدودیت حجم مشخص شود.
+- [!] انواع فایل و محدودیت حجم مشخص شوند.
 - [ ] انتخاب‌گر فایل با اقدام واقعی کاربر باز شود.
-- [ ] فایل انتخاب‌شده به‌شکل امن خوانده شود.
-- [ ] در صورت امکان، زبان از پسوند فایل تشخیص داده شود.
-- [ ] فایل به‌صورت تب جدید باز شود یا در صورت وجود فایل هم‌نام، روش برخورد پرسیده شود.
-- [ ] فایل پشتیبانی‌نشده، خطای خواندن و لغو عملیات مدیریت شوند.
-- [ ] هیچ فایل بازی بدون اطلاع کاربر بی‌صدا بازنویسی نشود.
+- [ ] فایل به‌صورت متن UTF-8 امن خوانده و فایل باینری رد شود.
+- [ ] زبان از پسوند تشخیص داده شود.
+- [ ] تب جدید ساخته شود یا درباره نام تکراری سؤال شود.
+- [ ] فایل پشتیبانی‌نشده، خطای خواندن و لغو مدیریت شوند.
+- [ ] ورود دوباره همان فایل کار کند (مقدار input بازنشانی شود).
+- [ ] هیچ فایلی بی‌صدا بازنویسی نشود.
 
 Export:
-- [ ] مشخص شود Export برای فایل فعال است یا تمام فایل‌های پروژه.
-- [ ] اگر هر دو حالت پشتیبانی می‌شوند، انتخاب روشن در اختیار کاربر باشد.
-- [ ] پسوند و محتوای فایل خروجی حفظ شوند.
-- [ ] سند خالی و خطاهای دانلود مدیریت شوند.
-- [ ] محتوای خروجی با واردکردن مجدد آن آزمایش شود.
+- [!] فایل فعال، کل پروژه به‌صورت ZIP یا انتخاب روشن کاربر مشخص شود.
+- [ ] پسوند، محتوا و UTF-8 حفظ شوند.
+- [ ] سند خالی و خطاها مدیریت و object URL آزاد شود.
+- [ ] خروجی با واردکردن مجدد آزمایش شود.
 
 Clear All Tabs:
-- [ ] بستن همه تب‌ها فقط پس از تأیید صریح انجام شود.
-- [ ] اگر تبی تغییر ذخیره‌نشده دارد، هشدار داده شود.
-- [ ] مشخص شود پس از پاک‌سازی یک تب خالی باز می‌شود یا خیر.
-- [ ] پیش از تأیید کاربر هیچ داده‌ای حذف نشود.
-- [ ] بازنشانی Preview و وضعیت Editor آزمایش شود.
+- [ ] تأیید صریح و هشدار تب‌های ذخیره‌نشده نمایش داده شود.
+- [!] مشخص شود پس از پاک‌سازی تب اولیه باز شود یا خیر.
+- [ ] پیش از تأیید هیچ چیزی حذف نشود.
+- [ ] Editor، Preview، Diagnostics و نشست ذخیره‌شده هماهنگ بازنشانی شوند.
 
 Factory Reset:
-- [ ] پیش از پیاده‌سازی دقیقاً مشخص شود چه مواردی بازنشانی می‌شوند.
-- [ ] تنظیمات ویرایشگر از اطلاعات حساب و احراز هویت جدا باشند.
-- [ ] حساب Supabase، اطلاعات ورود یا داده‌های راه دور هرگز حذف نشوند.
-- [ ] تأییدیه قوی با توضیح دقیق داده‌های محلی تحت تأثیر نمایش داده شود.
-- [ ] داده‌ای که کاربر حذف آن را تأیید نکرده، حفظ شود.
-- [ ] فقط محدوده بازنشانی تأییدشده پیاده‌سازی شود.
-- [ ] نتیجه بازنشانی و رفتار ورود مجدد آزمایش شود.
+- [!] محدوده دقیق بازنشانی تعریف شود.
+- [ ] تنظیمات ویرایشگر از داده حساب و احراز هویت جدا باشند.
+- [ ] حساب‌ها، اعتبارنامه‌ها و داده‌های راه دور Supabase حذف نشوند.
+- [ ] فقط کلیدهای متعلق به خود برنامه حذف شوند؛ هرگز localStorage.clear() کلی اجرا نشود.
+- [ ] تأیید قوی همراه فهرست داده‌های محلی تحت تأثیر نمایش داده شود.
+- [ ] داده‌ای که صریحاً تأیید نشده حفظ شود.
+- [ ] بازنشانی و رفتار ورود مجدد/فضای کاری آزمایش شود.
 
-۶. پیش‌نمایش زنده (Live Preview)
---------------------------------
-- [ ] مدل ورودی Preview مشخص شود: سند HTML فعال به‌همراه CSS/JS مرتبط.
-- [ ] روش اتصال فایل‌های CSS و JavaScript به سند HTML تعیین شود.
-- [ ] HTML در پنل Preview اجرا/نمایش داده شود.
-- [ ] پس از تغییر کدهای مرتبط، Preview به‌روزرسانی شود.
-- [ ] مشخص شود به‌روزرسانی فوری است یا با تأخیر کوتاه کنترل‌شده.
-- [ ] در صورت نیاز، دکمه Refresh/Run دستی اضافه شود.
-- [ ] وقتی HTML قابل پیش‌نمایش وجود ندارد، وضعیت خالی روشن نمایش داده شود.
-- [ ] خطاهای زمان اجرای کد به‌شکل قابل فهم نمایش داده شوند.
-- [ ] کد Preview نباید به برنامه اصلی یا نشست کاربر دسترسی پیدا کند.
-- [ ] از iframe با sandbox مناسب و مرز ارتباطی دقیق استفاده شود؛ برای راحتی،
-      ایزوله‌سازی امنیتی ضعیف نشود.
-- [ ] رفتار منابع خارجی مشخص شود.
-- [ ] اجرای HTML، CSS و JavaScript در کنار هم آزمایش شود.
-- [ ] ورودی ناقص یا ناامن باعث خرابی محیط کاری نشود.
-- [ ] تغییر اندازه Preview در دسکتاپ و موبایل آزمایش شود.
+۶. پیش‌نمایش زنده
+-----------------
+- [!] مدل ورودی: HTML فعال به‌همراه CSS/JS مرتبط.
+- [!] روش ارتباط فایل‌های CSS/JS با HTML تعیین شود.
+- [ ] محتوا در پنل Preview نمایش داده شود.
+- [ ] با تغییرات مرتبط و Debounce به‌روز شود.
+- [ ] Run/Refresh دستی و گزینه اجرای خودکار در نظر گرفته شود.
+- [ ] حالت خالی روشن باشد.
+- [ ] iframe ایزوله با srcdoc و allow-scripts و بدون allow-same-origin استفاده شود.
+- [ ] در postMessage، برابر بودن event.source با پنجره Preview و ساختار پیام بررسی شود؛
+      تمام داده‌ها غیرقابل اعتمادند و origin سند sandbox برابر null است.
+- [ ] عدم دسترسی Preview به DOM، storage و نشست برنامه اصلی آزمایش شود.
+- [!] منابع خارجی و دسترسی شبکه بررسی شوند (CSP؛ srcdoc سیاست CSP والد را به ارث می‌برد).
+- [!] حلقه بی‌نهایت ممکن است برنامه را قفل کند؛ محافظ حلقه یا origin جدا بررسی شود
+      و راه توقف/غیرفعال‌کردن اجرای خودکار فراهم باشد.
+- [ ] خطاهای زمان اجرا، خروجی console و rejectionهای مدیریت‌نشده به‌صورت متن نمایش داده شوند.
+- [!] مجوز Popup، فرم، Modal و ناوبری بالای صفحه پیش‌فرض خاموش باشد.
+- [ ] HTML/CSS/JS، ورودی ناقص و تغییر اندازه آزمایش شوند.
 
 ۷. خطایابی و پنل مشکلات
 -----------------------
-- [ ] ابزار خطایابی واقعی HTML انتخاب و یکپارچه شود.
-- [ ] ابزار خطایابی واقعی CSS انتخاب و یکپارچه شود.
-- [ ] ابزار خطایابی واقعی JavaScript انتخاب و یکپارچه شود.
-- [ ] خطایابی از رابط کاربری جدا بماند و در صورت تناسب از API تشخیص خطای Engine
-      استفاده کند.
-- [ ] پنل Diagnostics/Problems ساخته شود.
-- [ ] در صورت وجود اطلاعات، شدت، پیام، نام فایل و شماره خط/ستون نمایش داده شود.
-- [ ] با انتخاب یک خطا، مکان‌نما به محل درست در سند برود.
-- [ ] خطاهای قدیمی پس از ویرایش پاک یا به‌روزرسانی شوند.
-- [ ] تعداد مشکلات دقیق نمایش داده شود.
-- [ ] خطاهای Linter از خطاهای زمان اجرای Preview تفکیک شوند.
-- [ ] خطای خود ابزار خطایابی باعث توقف ویرایشگر نشود.
-- [ ] کد سالم، خطای نحوی، هشدار و سند خالی آزمایش شوند.
+- [!] Linter مربوط به HTML (گزینه احتمالی: HTMLHint).
+- [!] Linter مربوط به CSS (گزینه مبتنی بر css-tree؛ سازگاری مرورگر بررسی شود).
+- [!] Linter مربوط به JavaScript (گزینه eslint-linter-browserify).
+- [ ] مجوز، حجم و پشتیبانی مرورگر هر گزینه بررسی شود.
+- [ ] خطایابی از رابط جدا و از طریق Engine diagnostics API منتشر شود.
+- [ ] خطاها در gutter/زیرخط نمایش داده شوند.
+- [ ] Debounce استفاده شود؛ در صورت کندی، Web Worker بررسی شود.
+- [ ] نتایج قدیمی یا متعلق به تب دیگر نادیده گرفته شوند.
+- [ ] پنل Problems شامل شدت، پیام، فایل و خط/ستون باشد.
+- [ ] کلیک روی مشکل به محل آن برود.
+- [ ] شمارش دقیق و پاک‌سازی خطاهای قدیمی انجام شود.
+- [ ] خطاهای Linter از خطاهای زمان اجرای Preview جدا باشند.
+- [ ] شکست Linter باعث توقف Editor نشود.
+- [ ] کد سالم، خطا، هشدار و سند خالی آزمایش شوند.
 
 ۸. جست‌وجو و پیمایش
 -------------------
-- [ ] جست‌وجو و جایگزینی در سند فعلی آزمایش شود.
-- [ ] نیاز به جست‌وجو در کل پروژه بررسی شود.
-- [ ] در صورت تأیید، فایل‌های باز/ذخیره‌شده پروژه جست‌وجو شوند.
-- [ ] نام فایل و شماره خط نتایج نمایش داده شود.
-- [ ] با انتخاب نتیجه، فایل و محل درست باز شود.
-- [ ] اگر میانبر کافی نیست، فرمان Go to Line اضافه شود.
-- [ ] پنل مرجع میانبرهای صفحه‌کلید اضافه شود.
-- [ ] نتایج جست‌وجو پس از ویرایش یا تغییر نام فایل هماهنگ شوند.
+- [ ] Search/Replace، حساسیت حروف، RegExp، کل کلمه و Replace All آزمایش شوند.
+- [!] جست‌وجوی کل پروژه؛ در صورت تأیید، فایل‌های باز/ذخیره‌شده جست‌وجو شوند.
+- [ ] نتایج نام فایل و خط را نشان دهند و با کلیک محل باز شود.
+- [ ] نتایج پس از ویرایش و تغییر نام هماهنگ بمانند.
+- [ ] فرمان Go to Line اضافه شود.
+- [ ] پنل مرجع میانبرهای صفحه‌کلید ساخته شود.
 
-۹. قالب‌بندی کد و امکانات کمکی
-------------------------------
-- [ ] نیاز به قالب‌بندی خودکار کد بررسی شود.
-- [ ] در صورت تأیید، ابزار مناسب برای HTML، CSS و JavaScript انتخاب و اضافه شود.
-- [ ] دکمه Format Document فقط پس از یکپارچه‌سازی واقعی ابزار قالب‌بندی اضافه شود.
-- [ ] رفتار هنگام شکست قالب‌بندی مشخص شود.
-- [ ] تا حد امکان مکان‌نما و انتخاب متن پس از قالب‌بندی حفظ شوند.
-- [ ] نیاز به Snippet یا قالب‌های آماده بررسی شود.
-- [ ] در صورت تأیید، تعداد محدودی Snippet کاربردی اضافه شود.
-- [ ] تا پیش از پیاده‌سازی و آزمایش، قابلیتی به‌عنوان آماده معرفی نشود.
+۹. قالب‌بندی و امکانات کمکی
+--------------------------
+- [!] محدوده قالب‌بندی خودکار (گزینه احتمالی: Prettier standalone).
+- [ ] Format Document فقط پس از یکپارچه‌سازی واقعی اضافه شود.
+- [ ] در صورت شکست، محتوای اصلی حفظ و خطا نمایش داده شود.
+- [ ] قالب‌بندی یک مرحله Undo باشد و مکان‌نما تا حد امکان حفظ شود.
+- [!] Snippet/قالب‌ها؛ در صورت تأیید، مجموعه‌ای کوچک و کاربردی.
+- [ ] قابلیت آزمایش‌نشده معرفی نشود.
 
-۱۰. مقایسه کد (Merge / Code Comparison)
----------------------------------------
-- [ ] روند کار کاربر برای مقایسه دو نسخه سند طراحی شود.
-- [ ] روش انتخاب نسخه اصلی و نسخه تغییر‌یافته مشخص شود.
-- [ ] صفحه/پنل مقایسه با استفاده از Engine createMergeView ساخته شود.
-- [ ] مشخص شود مقایسه فقط‌خواندنی است یا امکان بازگردانی کنترل‌شده دارد.
-- [ ] بستن پنل مقایسه و بازگشت به ویرایشگر مدیریت شود.
-- [ ] زبان و تم درست در هر دو سمت مقایسه بررسی شود.
-- [ ] حالت‌های اضافه‌شدن، حذف‌شدن و تغییر خطوط آزمایش شوند.
+۱۰. مقایسه کد (Merge)
+---------------------
+- [ ] گردش کار مقایسه طراحی شود.
+- [!] روش انتخاب نسخه اصلی و تغییر‌یافته مشخص شود.
+- [ ] پنل با createMergeView ساخته شود.
+- [!] فقط‌خواندنی بودن یا بازگردانی کنترل‌شده تعیین شود.
+- [ ] بستن پنل به Editor برگردد و MergeView نابود شود.
+- [ ] زبان و تم هر دو سمت درست باشد.
+- [ ] چیدمان نمایشگر باریک بررسی شود (از جمله Unified View).
+- [ ] افزودن، حذف، تغییر، فایل یکسان و فایل بزرگ آزمایش شوند.
 
-۱۱. همکاری هم‌زمان — قابلیت آینده، هنوز تکمیل نشده
---------------------------------------------------
-Engine فعلاً فقط ابزارهای سمت کلاینت برای همکاری دارد. همکاری واقعی به
-سرویس همگام‌سازی قابل اعتماد و مدل مشخص ذخیره‌سازی و مجوزها نیاز دارد.
-
-- [ ] مشخص شود همکاری هم‌زمان چند کاربر جزو محدوده پروژه هست یا خیر.
-- [ ] پیش از ساخت کنترل‌های رابط کاربری، پروتکل سرور/انتقال داده طراحی شود.
-- [ ] احراز هویت و مجوز دسترسی به هر سند تعریف شود.
-- [ ] نسخه‌بندی، اتصال مجدد و بازیابی تعارض‌ها تعریف شوند.
-- [ ] نیاز به نمایش حضور کاربران/مکان‌نمای آن‌ها بررسی شود.
-- [ ] رفتار آفلاین و تغییرات ارسال‌نشده مشخص شود.
-- [ ] هویت یا مجوز ارسالی از سمت کلاینت قابل اعتماد فرض نشود.
-- [ ] کلید service-role هرگز در کد مرورگر قرار نگیرد.
-- [ ] رابط همکاری فقط پس از تأیید طراحی Backend ساخته شود.
-- [ ] چند کلاینت، قطع و وصل شبکه و دسترسی غیرمجاز آزمایش شوند.
+۱۱. همکاری هم‌زمان — آینده
+---------------------------
+- [!] مشخص شود همکاری هم‌زمان در محدوده پروژه هست یا خیر.
+- [!] پروتکل سرور/انتقال داده با یک مرجع مرکزی برای ترتیب‌دهی تغییرات نسخه‌دار
+      طراحی شود (الزام @codemirror/collab).
+- [!] احراز هویت و مجوز هر سند در سرور و با RLS اعمال شود.
+- [ ] نسخه‌ها، اتصال مجدد، rebase، بازیابی تعارض و محدودیت تاریخچه تعریف شوند.
+- [ ] نیاز به حضور کاربران و مکان‌نما مشخص شود.
+- [ ] رفتار آفلاین و تغییرات ارسال‌نشده تعیین شود.
+- [ ] به هویت یا مجوز کلاینت اعتماد نشود.
+- [ ] رابط کاربری فقط پس از تأیید Backend ساخته شود.
+- [ ] چند کلاینت، قطع اتصال و دسترسی غیرمجاز آزمایش شوند.
 
 ۱۲. تنظیمات و ترجیحات
 ---------------------
-- [ ] تنظیمات ضروری مشخص شوند.
-- [ ] گزینه‌های احتمالی: تم، اندازه قلم، اندازه Tab، شکستن خطوط و رفتار به‌روزرسانی Preview.
-- [ ] مقادیر پیش‌فرض و رفتار بازنشانی تعریف شوند.
-- [ ] مشخص شود کدام تنظیمات محلی و کدام‌یک در صورت نیاز همگام با حساب هستند.
-- [ ] رابط تنظیمات از منطق اصلی ویرایشگر جدا باشد.
-- [ ] تنظیمات نباید فایل‌های کد را بازنویسی کنند.
-- [ ] ذخیره و بازنشانی تنظیمات آزمایش شود.
+- [!] تنظیمات ضروری: تم، اندازه قلم، اندازه Tab، شکستن خطوط و حالت Preview.
+- [ ] مقادیر پیش‌فرض و رفتار بازنشانی تعیین شوند.
+- [!] ذخیره محلی یا همگام با حساب مشخص شود.
+- [ ] مقادیر ذخیره‌شده اعتبارسنجی و در صورت خطا به پیش‌فرض برگردند.
+- [ ] رابط تنظیمات از منطق Editor جدا باشد و فایل‌های کد را بازنویسی نکند.
+- [ ] ذخیره و بازنشانی آزمایش شود.
 
-۱۳. دسترس‌پذیری، واکنش‌گرایی و هماهنگی ظاهری
---------------------------------------------
-- [ ] کنترل‌های معنایی و نام قابل دسترس داشته باشند.
-- [ ] تمام کنترل‌ها با صفحه‌کلید قابل دسترسی باشند.
-- [ ] نشانگر فوکوس واضح باشد.
-- [ ] وضعیت‌ها فقط با رنگ منتقل نشوند.
-- [ ] کنتراست متن در هر دو تم بررسی شود.
-- [ ] اندازه دکمه‌ها، فاصله‌ها، حاشیه‌ها و تایپوگرافی هماهنگ باشند.
-- [ ] پالت رنگ پروژه هدفمند استفاده شود.
-- [ ] کل محیط در اندازه‌های دسکتاپ و موبایل آزمایش شود.
-- [ ] نام فایل طولانی، تعداد زیاد تب، نوار ابزار باریک و سرریز صفحه بررسی شوند.
-- [ ] پنجره‌های تأیید و محاوره‌ای در موبایل قابل استفاده باشند.
+۱۳. دسترس‌پذیری، واکنش‌گرایی و هماهنگی
+--------------------------------------
+- [ ] کنترل‌های معنایی، نام قابل دسترس و دسترسی با صفحه‌کلید داشته باشند.
+- [ ] فوکوس واضح باشد و وضعیت فقط با رنگ منتقل نشود.
+- [ ] کنتراست هر دو تم بررسی شود.
+- [ ] اندازه‌ها، فاصله‌ها، حاشیه‌ها، تایپوگرافی و پالت هماهنگ باشند.
+- [ ] عرض دسکتاپ و موبایل، نام طولانی، تب‌های زیاد و سرریز بررسی شوند.
+- [ ] پنجره‌های محاوره‌ای موبایل با حبس فوکوس، Escape و بازگشت فوکوس کار کنند.
 
 ۱۴. امنیت و حفاظت از داده
 -------------------------
-- [ ] Auth Guard و بررسی نشست فعلی حفظ شوند.
-- [ ] فایل‌های واردشده و محتوای ویرایشگر ورودی غیرقابل اعتماد محسوب شوند.
-- [ ] اجرای Preview از برنامه اصلی ایزوله شود.
-- [ ] از تزریق ناامن HTML در رابط خود برنامه جلوگیری شود.
-- [ ] رمزها و کلیدها در localStorage، فایل‌های پروژه یا خروجی تنظیمات ذخیره نشوند.
-- [ ] اطلاعات محرمانه service-role در کد مرورگر قرار نگیرد.
-- [ ] محدودیت امن حجم فایل واردشده و تعداد اسناد باز تعریف شود.
-- [ ] عملیات مخرب پیش از تغییر یا حذف محتوای کاربر تأیید بگیرند.
-- [ ] خطاهای سهمیه ذخیره‌سازی و خواندن/نوشتن مدیریت شوند.
+- [ ] Auth Guard و بررسی نشست حفظ شوند.
+- [ ] Guard سمت کلاینت حفاظت داده نیست؛ برای داده راه دور RLS اعمال شود.
+- [ ] فایل‌ها، نام‌ها و محتوا غیرقابل اعتماد باشند؛ نام‌ها به‌صورت متن نمایش داده شوند.
+- [ ] Preview ایزوله و از تزریق ناامن HTML در برنامه جلوگیری شود.
+- [ ] هیچ Secret یا GitHub Token در کد مرورگر، storage، فایل یا خروجی نباشد.
+- [ ] محدودیت حجم فایل و تعداد اسناد باز تعیین شود.
+- [ ] عملیات مخرب تأیید صریح بگیرند.
+- [ ] خطای سهمیه ذخیره‌سازی و خواندن/نوشتن مدیریت شود.
 
-۱۵. فهرست آزمایش و انتشار
--------------------------
-برای هر قابلیت:
-- [ ] ابتدا آخرین فایل‌های مرتبط و SHA آن‌ها از GitHub بررسی شوند.
-- [ ] فایل‌های مرتبط پیش از ویرایش به‌طور کامل خوانده شوند.
-- [ ] کوچک‌ترین تغییر لازم مشخص شود.
-- [ ] هر فایل در پوشه صحیح بخش خودش قرار بگیرد.
-- [ ] محتوای نهایی فایل پس از ثبت دوباره بررسی شود.
-- [ ] موفقیت Commit در GitHub تأیید و SHA آن ثبت شود.
-- [ ] قابلیت در نسخه منتشرشده برنامه آزمایش شود.
-- [ ] حالت عادی، خالی، نامعتبر و خطا در صورت ارتباط آزمایش شوند.
-- [ ] رفتار Login، Logout، Back to Welcome و Auth Guard دوباره بررسی شود.
-- [ ] اگر امکان آزمایش مستقیم مرورگر وجود ندارد، از کاربر درخواست آزمایش شود.
-- [ ] فقط پس از آزمایش واقعی، مورد به [x] تغییر کند.
+۱۵. روال آزمایش و انتشار هر قابلیت
+----------------------------------
+این روال برای هر قابلیت تکرار می‌شود و تیک دائمی نیست.
+۱. آخرین فایل‌های مرتبط و SHA آن‌ها بررسی شود.
+۲. فایل‌های کامل پیش از ویرایش خوانده شوند.
+۳. کوچک‌ترین تغییر مشخص و فایل‌ها در پوشه درست نگهداری شوند.
+۴. محتوای ذخیره‌شده بررسی و Commit و SHA ثبت شود.
+۵. نسخه منتشرشده در حالت عادی، خالی، نامعتبر و خطا آزمایش شود.
+۶. Login، Logout، Back to Welcome و Auth Guard دوباره بررسی شوند.
+۷. دسکتاپ، موبایل، صفحه‌کلید و خطاهای Console بررسی شوند.
+۸. اگر آزمایش مستقیم ممکن نیست، از کاربر درخواست آزمایش شود.
+۹. فقط پس از آزمایش واقعی [x] شود و گزارش ثبت شود.
 
-ترتیب پیشنهادی پیاده‌سازی
--------------------------
-فاز ۱ — کنترل‌های ویرایشگر:
-۱. طراحی نوار ابزار Editor.
-۲. افزودن انتخاب‌گر زبان و اتصال آن.
-۳. افزودن انتخاب‌گر تم و اتصال آن.
-۴. آزمایش قابلیت‌های اصلی ویرایش CodeMirror.
-
-فاز ۲ — اسناد و فایل‌ها:
-۵. تعریف مدل داده سند و تب.
-۶. پیاده‌سازی تب‌ها و جابه‌جایی بین اسناد فعال.
-۷. پیاده‌سازی ایجاد، تغییر نام، بستن و مدیریت تغییرات ذخیره‌نشده.
-۸. اتصال Import و Export به مدل اسناد.
-
-فاز ۳ — پیش‌نمایش:
-۹. تعریف ارتباط فایل‌های HTML/CSS/JavaScript.
-۱۰. پیاده‌سازی Preview ایزوله و امن.
-۱۱. افزودن Refresh و مدیریت خطاهای زمان اجرا.
-
-فاز ۴ — خطایابی و پیمایش:
-۱۲. یکپارچه‌سازی خطایابی HTML/CSS/JavaScript.
-۱۳. ساخت پنل Diagnostics.
-۱۴. تکمیل جست‌وجو و پیمایش.
-
-فاز ۵ — سایر عملیات محیط کار:
-۱۵. پیاده‌سازی Clear All Tabs با تأیید امن.
-۱۶. تعریف و پیاده‌سازی محدوده Factory Reset پس از تأیید.
-۱۷. افزودن تنظیمات و امکانات کمکی مورد تأیید.
-
-فاز ۶ — قابلیت‌های پیشرفته:
-۱۸. ساخت روند کار Merge/Compare.
-۱۹. طراحی Backend و امنیت همکاری پیش از ساخت رابط آن.
-۲۰. تکمیل آزمایش‌های واکنش‌گرایی، دسترس‌پذیری، امنیت و عدم اختلال در قابلیت‌های قبلی.
+ترتیب پیاده‌سازی
+----------------
+فاز ۰ — پایه: ۱) بررسی مخزن. ۲) قرارداد API بخش ۰.
+فاز ۱ — کنترل‌ها: ۳) طراحی Toolbar. ۴) انتخاب‌گر زبان. ۵) انتخاب‌گر تم.
+          ۶) آزمایش ویرایش اصلی.
+فاز ۲ — اسناد: ۷) مدل داده و تصمیم ذخیره‌سازی. ۸) تب‌ها.
+          ۹) ایجاد/تغییر نام/بستن/تغییرات ذخیره‌نشده. ۱۰) بازیابی. ۱۱) Import/Export.
+فاز ۳ — Preview: ۱۲) ارتباط فایل‌ها. ۱۳) Preview ایزوله.
+          ۱۴) اجرا، خطاها و بازیابی از حلقه.
+فاز ۴ — Diagnostics: ۱۵) Linting. ۱۶) پنل Problems. ۱۷) Search/Navigation.
+فاز ۵ — محیط کار: ۱۸) Clear All Tabs. ۱۹) Factory Reset.
+          ۲۰) تنظیمات، قالب‌بندی و امکانات تأییدشده.
+فاز ۶ — پیشرفته: ۲۱) Merge/Compare. ۲۲) طراحی Collaboration.
+          ۲۳) آزمایش نهایی، دسترس‌پذیری و امنیت.
+دسترس‌پذیری، موبایل و امنیت در تمام فازها بررسی شوند.
 
 کار بعدی
----------
-از فاز ۱، کار ۱ شروع شود: طراحی نوار ابزار Editor.
-پیش از پیاده‌سازی، آخرین وضعیت مخزن بررسی و فهرست دقیق فایل‌هایی که قرار است
-ایجاد یا اصلاح شوند مشخص شود. در موارد لازم ابتدا تأیید کاربر گرفته شود.
-تا زمان روشن‌شدن نتیجه آزمایش هر مرحله، قابلیت نامرتبط دیگری آغاز نشود.
+--------
+فاز ۰: بررسی آخرین وضعیت مخزن، مستندسازی API موتور، سپس ارائه فهرست دقیق
+فایل‌های فاز ۱ برای نوار ابزار و دریافت تأیید در موارد لازم.
+تا زمان روشن‌شدن نتیجه آزمایش، قابلیت نامرتبط آغاز نشود.
 
-راهنمای وضعیت
+گزارش تغییرات
 -------------
-[x] پیاده‌سازی شده و آزمایش آن تأیید شده است.
-[ ] پیاده‌سازی نشده، متصل نشده، آزمایش نشده یا منتظر تصمیم است.
-[!] پیش از پیاده‌سازی به تصمیم طراحی/امنیتی نیاز دارد.
+تاریخ | کار | فایل‌ها | SHA کامیت | نتیجه آزمایش
+-----|-----|--------|-----------|------------
 
-یادآوری مهم
------------
-این فایل مستند برنامه‌ریزی پروژه است و می‌تواند فارسی و انگلیسی باشد.
-اما تمام متن‌هایی که کاربر در خود برنامه می‌بیند — از جمله دکمه‌ها،
-منوها، پیام‌ها، عنوان‌ها و راهنماهای داخل رابط کاربری — باید فقط انگلیسی باشند.
+
+یادآوری
+-------
+این سند می‌تواند دوزبانه باشد، اما تمام متن‌های قابل مشاهده در رابط کاربری
+خود برنامه — دکمه‌ها، منوها، پیام‌ها، عنوان‌ها و راهنماها — باید فقط انگلیسی باشند.
