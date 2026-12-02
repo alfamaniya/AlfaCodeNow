@@ -86,7 +86,11 @@
     const active = documents.getActive();
     if (!active) return;
     tabsContainer.replaceChildren();
-    documents.list().forEach(item => {
+    const openDocuments = documents.list();
+    const tabCount = Math.max(openDocuments.length, 1);
+    tabsContainer.style.setProperty("--document-tab-count", String(tabCount));
+    tabsContainer.style.setProperty("--document-tab-width", `calc((100% - ${(tabCount - 1) * 3}px) / ${tabCount})`);
+    openDocuments.forEach(item => {
       const tab = document.createElement("div");
       tab.className = "document-tab" + (item.id === active.id ? " is-active" : "");
       const label = document.createElement("button");
