@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10131d">
   <title>Editor | AlfaCodeNow</title>
   <link rel="stylesheet" href="style.css?v=20261202-1">
-  <link rel="stylesheet" href="Editor/editor.css?v=20261202-9">
+  <link rel="stylesheet" href="Editor/editor.css?v=20261202-10">
   <link rel="stylesheet" href="Header/header.css?v=20261202-1">
   <script type="module" src="Header/header.js?v=20261202-1"></script>
   <script type="module" src="Auth/auth-guard.js?v=20261202-3"></script>
@@ -15,10 +15,8 @@
   <main class="workspace">
     <section class="panel" aria-label="Code editor">
       <div class="editor-topbar" aria-label="Editor top toolbar">
-        <span class="editor-toolbar-label">EDITOR</span>
         <div class="editor-topbar-actions">
           <button class="document-add-button" id="document-add-button" type="button" aria-label="Create new file">+ New File</button>
-          <label class="theme-switch" aria-label="Editor color theme"><span class="theme-switch-label">Dark</span><input id="editor-theme-toggle" type="checkbox" role="switch" aria-label="Use light theme"><span class="theme-switch-track" aria-hidden="true"></span><span class="theme-switch-label">Light</span></label>
         </div>
       </div>
 
@@ -27,8 +25,7 @@
       </div>
 
       <div class="editor-bottombar" aria-label="Editor bottom toolbar">
-        <span class="editor-mode-label">Code</span>
-        <span class="toolbar-status" id="editor-toolbar-status" role="status" aria-live="polite">HTML ready</span>
+        <label class="theme-switch" aria-label="Editor color theme"><input id="editor-theme-toggle" type="checkbox" role="switch" aria-label="Use light theme"><span class="theme-switch-track" aria-hidden="true"></span></label>
       </div>
 
       <div class="panel-content" id="editor"></div>
