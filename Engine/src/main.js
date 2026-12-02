@@ -1,5 +1,5 @@
 import { basicSetup, EditorView } from "codemirror";
-import { Compartment, ChangeSet } from "@codemirror/state";
+import { EditorState, Compartment, ChangeSet } from "@codemirror/state";
 
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
@@ -75,8 +75,51 @@ function themeExtension(theme) {
   return theme === "light" ? lightTheme : oneDark;
 }
 
-// Store editor configurations
+// Store editor and document-state configurations
 const editorConfigurations = new WeakMap();
+const documentStateConfigurations = new WeakMap();
+
+function createConfiguredDocumentState({
+  view,
+  doc,
+  language,
+  theme,
+  extensions
+}) {
+  const languageConfig = new Compartment();
+  const themeConfig = new Compartment();
+  const state = EditorState.create({
+    doc,
+    extensions: [
+      basicSetup,
+      languageConfig.of(languageExtension(language)),
+      themeConfig.of(themeExtension(theme)),
+      EditorView.lineWrapping,
+      EditorView.updateListener.of(update => {
+        if (!update.docChanged) return;
+
+        for (const listener of [...editorConfigurations.get(view).changeListeners]) {
+          try {
+            listener(update.state.doc.toString(), view, update);
+          } catch (error) {
+            console.error("Engine onChange callback failed:", error);
+          }
+        }
+      }),
+      ...extensions
+    ]
+  });
+
+  documentStateConfigurations.set(state, {
+    owner: view,
+    languageConfig,
+    themeConfig,
+    language,
+    theme
+  });
+
+  return state;
+}
 
 // Create editor
 function createEditor({
@@ -90,70 +133,109 @@ function createEditor({
     throw new Error("An editor parent element is required.");
   }
 
-  const languageConfig = new Compartment();
-  const themeConfig = new Compartment();
-  const changeListeners = new Set();
-
-  const view = new EditorView({
-    parent,
-    doc,
-    extensions: [
-      basicSetup,
-      languageConfig.of(languageExtension(language)),
-      themeConfig.of(themeExtension(theme)),
-      EditorView.lineWrapping,
-      EditorView.updateListener.of(update => {
-        if (!update.docChanged) return;
-
-        for (const listener of [...changeListeners]) {
-          try {
-            listener(update.state.doc.toString(), view, update);
-          } catch (error) {
-            console.error("Engine onChange callback failed:", error);
-          }
-        }
-      }),
-      ...extensions
-    ]
-  });
-
+  const view = new EditorView({ parent });
   editorConfigurations.set(view, {
-    languageConfig,
-    themeConfig,
-    changeListeners
+    changeListeners: new Set(),
+    extensions
   });
+
+  const state = createConfiguredDocumentState({
+    view,
+    doc,
+    language,
+    theme,
+    extensions
+  });
+  view.setState(state);
 
   return view;
 }
 
-// Change editor language
-function setLanguage(view, language) {
+// Create an independent document state for an Engine editor
+function createDocumentState(view, {
+  doc = "",
+  language,
+  theme
+} = {}) {
   const config = editorConfigurations.get(view);
 
   if (!config) {
     throw new Error("Editor configuration not found.");
   }
 
+  const currentStateConfig = documentStateConfigurations.get(view.state);
+  if (!currentStateConfig || currentStateConfig.owner !== view) {
+    throw new Error("Current document state does not belong to this editor.");
+  }
+
+  return createConfiguredDocumentState({
+    view,
+    doc: String(doc ?? ""),
+    language: language ?? currentStateConfig.language,
+    theme: theme ?? currentStateConfig.theme,
+    extensions: config.extensions
+  });
+}
+
+// Get the active document state
+function getDocumentState(view) {
+  if (!editorConfigurations.has(view)) {
+    throw new Error("Editor configuration not found.");
+  }
+
+  return view.state;
+}
+
+// Switch the editor to a previously created document state
+function setDocumentState(view, state) {
+  if (!editorConfigurations.has(view)) {
+    throw new Error("Editor configuration not found.");
+  }
+
+  const stateConfig = documentStateConfigurations.get(state);
+  if (!stateConfig || stateConfig.owner !== view) {
+    throw new Error("Document state was not created for this editor.");
+  }
+
+  view.setState(state);
+}
+
+// Change editor language
+function setLanguage(view, language) {
+  if (!editorConfigurations.has(view)) {
+    throw new Error("Editor configuration not found.");
+  }
+
+  const stateConfig = documentStateConfigurations.get(view.state);
+  if (!stateConfig) {
+    throw new Error("Document state configuration not found.");
+  }
+
   view.dispatch({
-    effects: config.languageConfig.reconfigure(
+    effects: stateConfig.languageConfig.reconfigure(
       languageExtension(language)
     )
   });
+  stateConfig.language = language;
 }
 
 // Change editor theme
 function setTheme(view, theme) {
-  const config = editorConfigurations.get(view);
-
-  if (!config) {
+  if (!editorConfigurations.has(view)) {
     throw new Error("Editor configuration not found.");
   }
 
+  const stateConfig = documentStateConfigurations.get(view.state);
+  if (!stateConfig) {
+    throw new Error("Document state configuration not found.");
+  }
+
   view.dispatch({
-    effects: config.themeConfig.reconfigure(
+    effects: stateConfig.themeConfig.reconfigure(
       themeExtension(theme)
     )
   });
+  stateConfig.theme = theme;
 }
 
 // Subscribe to document changes
@@ -304,6 +386,9 @@ function getCollabClientID(view) {
 // Public API
 export {
   createEditor,
+  createDocumentState,
+  getDocumentState,
+  setDocumentState,
   setLanguage,
   setTheme,
   onChange,
