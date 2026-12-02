@@ -231,3 +231,19 @@
   .document-tab-close { min-height: 27px; }
   .document-add-button { min-height: 27px; margin: 3px 5px; font-size: 10px; }
 }
+
+
+.document-tabbar {
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  background: #101725;
+  border-bottom: 1px solid #303b50;
+}
+.document-tabbar .document-tabs {
+  flex: 1 1 auto;
+  border-bottom: 0;
+}
+.document-tabbar .document-add-button {
+  flex: 0 0 auto;
+}
