@@ -5,6 +5,9 @@ on:
     branches:
       - main
     paths:
+      - "Editor/Editor/**"
+      - "Editor/index.html"
+      - "Editor/Auth/auth-guard.js"
       - "Engine/src/**"
       - "Engine/test/**"
       - "Engine/build.js"
