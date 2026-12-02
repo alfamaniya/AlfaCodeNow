@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10131d">
   <title>Editor | AlfaCodeNow</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="Editor/editor.css?v=20261202-4">
+  <link rel="stylesheet" href="Editor/editor.css?v=20261202-5">
   <link rel="stylesheet" href="Header/header.css?v=20261202-1">
   <script type="module" src="Header/header.js?v=20261202-1"></script>
   <script type="module" src="Auth/auth-guard.js?v=20261202-1"></script>
@@ -16,7 +16,7 @@
     <section class="panel" aria-label="Code editor">
       <div class="editor-topbar" aria-label="Editor top toolbar">
         <span class="editor-toolbar-label">EDITOR</span>
-        <button class="theme-toggle" id="editor-theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">Light mode</button>
+        <label class="theme-switch" aria-label="Editor color theme"><span class="theme-switch-label">Dark</span><input id="editor-theme-toggle" type="checkbox" role="switch" aria-label="Use light theme"><span class="theme-switch-track" aria-hidden="true"></span><span class="theme-switch-label">Light</span></label>
       </div>
 
       <div class="language-tabs" role="tablist" aria-label="Editor language">
