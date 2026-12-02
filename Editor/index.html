@@ -5,82 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10131d">
   <title>Editor | AlfaCodeNow</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { width: 100%; min-height: 100%; margin: 0; }
-    body {
-      min-height: 100vh;
-      display: grid;
-      grid-template-rows: 56px minmax(0, 1fr) 40px;
-      background: #10131d;
-      color: #e8ebf5;
-      font-family: system-ui, sans-serif;
-    }
-    .app-header, .app-footer {
-      display: flex;
-      align-items: center;
-      padding: 0 18px;
-      background: #171c29;
-      border-color: #2a3040;
-    }
-    .app-header {
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid #2a3040;
-    }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .header-button {
-      min-height: 32px;
-      padding: 0 11px;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      color: #f7f8fc;
-      font: 600 11px system-ui, sans-serif;
-      white-space: nowrap;
-      cursor: default;
-    }
-    .button-import { background: #193b65; border-color: #2863a5; }
-    .button-export { background: #174b3a; border-color: #267653; }
-    .button-clear { background: #5a292f; border-color: #94414b; }
-    .button-reset { background: #5a4a20; border-color: #9b7c2d; color: #fff3c4; }
-    .app-footer {
-      justify-content: center;
-      border-top: 1px solid #2a3040;
-      color: #8791a8;
-      font-size: 12px;
-    }
-    .workspace {
-      min-height: 0;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-    .panel {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      background: #121723;
-    }
-    .panel + .panel { border-left: 1px solid #2a3040; }
-    .panel-title {
-      min-height: 42px;
-      display: flex;
-      align-items: center;
-      padding: 0 14px;
-      background: #191f2d;
-      border-bottom: 1px solid #2a3040;
-      color: #b9c1d3;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .panel-content { flex: 1; }
-    @media (max-width: 640px) {
-      body { grid-template-rows: 52px minmax(0, 1fr) 36px; }
-      .panel-title { padding: 0 9px; font-size: 11px; }
-      .app-header { padding: 0 9px; }
-      .header-actions { gap: 4px; }
-      .header-button { min-height: 29px; padding: 0 6px; font-size: 9px; }
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="Editor/editor.css">
+  <script defer src="../Engine/dist/codemirror.js"></script>
+  <script defer src="Editor/editor.js"></script>
 </head>
 <body>
   <header class="app-header">
