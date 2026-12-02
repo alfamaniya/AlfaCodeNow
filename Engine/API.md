@@ -186,15 +186,11 @@ These functions provide CodeMirror collaboration primitives only. They do not cr
 The following capabilities are **not currently exported**:
 قابلیت‌های زیر در حال حاضر از API صادر نشده‌اند:
 
-- Focus, cursor/selection get/set, and scroll-to-position helpers.
-- Explicit EditorView or MergeView destroy helpers.
 - A guarded retry mechanism for Engine loading.
-- API-level validation for most view arguments and collaboration payloads.
+- Full schema validation and automatic recovery for collaboration state are not provided.
 
-- توابع کمکی برای فوکوس، خواندن/تنظیم مکان‌نما و انتخاب متن و پیمایش به موقعیت.
-- توابع صریح برای نابودسازی EditorView یا MergeView.
 - سازوکار کنترل‌شده برای تلاش دوباره هنگام شکست بارگذاری Engine.
-- اعتبارسنجی سطح API برای بیشتر ورودی‌های view و پیام‌های همکاری.
+- اعتبارسنجی کامل طرح پیام‌ها و بازیابی خودکار وضعیت همکاری هنوز وجود ندارد.
 
 ## 7. Dependency note
 ## ۷. نکتهٔ وابستگی‌ها
