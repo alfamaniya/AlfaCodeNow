@@ -72,6 +72,9 @@ const lightTheme = EditorView.theme({
 
 // Theme extension
 function themeExtension(theme) {
+  if (theme !== "light" && theme !== "dark") {
+    throw new Error(`Unsupported theme: ${theme}`);
+  }
   return theme === "light" ? lightTheme : oneDark;
 }
 
@@ -147,6 +150,13 @@ function createEditor({
   if (!parent) {
     throw new Error("An editor parent element is required.");
   }
+  if (!Array.isArray(extensions)) {
+    throw new TypeError("Editor extensions must be an array.");
+  }
+
+  // Validate configuration before allocating an EditorView.
+  languageExtension(language);
+  themeExtension(theme);
 
   const view = new EditorView({ parent });
   editorConfigurations.set(view, {
@@ -210,9 +220,7 @@ function setDocumentState(view, state) {
 
 // Change editor language
 function setLanguage(view, language) {
-  if (!editorConfigurations.has(view)) {
-    throw new Error("Editor configuration not found.");
-  }
+  getEditorConfiguration(view);
 
   const stateConfig = documentStateConfigurations.get(view.state);
   if (!stateConfig) {
@@ -229,9 +237,7 @@ function setLanguage(view, language) {
 
 // Change editor theme
 function setTheme(view, theme) {
-  if (!editorConfigurations.has(view)) {
-    throw new Error("Editor configuration not found.");
-  }
+  getEditorConfiguration(view);
 
   const stateConfig = documentStateConfigurations.get(view.state);
   if (!stateConfig) {
