@@ -131,6 +131,7 @@ function createConfiguredDocumentState({
     language,
     theme
   });
+  editorConfigurations.get(view).documentStates.add(state);
 
   return state;
 }
@@ -150,6 +151,7 @@ function createEditor({
   const view = new EditorView({ parent });
   editorConfigurations.set(view, {
     changeListeners: new Set(),
+    documentStates: new Set(),
     extensions
   });
 
@@ -196,9 +198,7 @@ function getDocumentState(view) {
 
 // Switch the editor to a previously created document state
 function setDocumentState(view, state) {
-  if (!editorConfigurations.has(view)) {
-    throw new Error("Editor configuration not found.");
-  }
+  getEditorConfiguration(view);
 
   const stateConfig = documentStateConfigurations.get(state);
   if (!stateConfig || stateConfig.owner !== view) {
@@ -352,6 +352,10 @@ function scrollToPosition(view, position, options = {}) {
 function destroyEditor(view) {
   const config = getEditorConfiguration(view);
   config.changeListeners.clear();
+  for (const state of config.documentStates) {
+    documentStateConfigurations.delete(state);
+  }
+  config.documentStates.clear();
   editorConfigurations.delete(view);
   view.destroy();
 }
@@ -436,6 +440,9 @@ function createMergeView({
 
 // Collaboration extension
 function createCollabExtension(startVersion = 0) {
+  if (!Number.isInteger(startVersion) || startVersion < 0) {
+    throw new RangeError("Collaboration start version must be a non-negative integer.");
+  }
   return collab({ startVersion });
 }
 
@@ -460,12 +467,24 @@ function applyRemoteUpdates(view, updates = []) {
   if (!Array.isArray(updates)) {
     throw new TypeError("Collaboration updates must be an array.");
   }
-  const normalizedUpdates = updates.map(update => ({
-    ...update,
-    changes: Array.isArray(update.changes)
-      ? ChangeSet.fromJSON(update.changes)
-      : update.changes
-  }));
+  const normalizedUpdates = updates.map(update => {
+    if (!update || typeof update !== "object" ||
+        typeof update.clientID !== "string" ||
+        (!Array.isArray(update.changes) && !(update.changes instanceof ChangeSet))) {
+      throw new TypeError("Each collaboration update must include a clientID and valid changes.");
+    }
+
+    let changes = update.changes;
+    if (Array.isArray(changes)) {
+      try {
+        changes = ChangeSet.fromJSON(changes);
+      } catch (error) {
+        throw new TypeError("Collaboration update changes are invalid.", { cause: error });
+      }
+    }
+
+    return { ...update, changes };
+  });
 
   view.dispatch(
     receiveUpdates(view.state, normalizedUpdates)
