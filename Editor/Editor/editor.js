@@ -72,7 +72,7 @@
   <script>
     try { (0, eval)(${safeJavaScript}); }
     catch (error) { console.error("Preview script error:", error); }
-  <\\/script>
+  </script>
 </body>
 </html>`;
   }
@@ -136,6 +136,7 @@
       tabsContainer.appendChild(tab);
     });
     showToolbarStatus(active.name + (active.dirty ? " · Unsaved" : " · Saved"));
+    schedulePreview();
   }
 
   addDocumentButton.addEventListener("click", () => {
@@ -155,7 +156,7 @@
     themeSwitch.addEventListener("change", () => {
       const nextTheme = themeSwitch.checked ? "light" : "dark";
       try {
-        engine.setTheme(editorView, nextTheme);
+        documents.setTheme(nextTheme);
         currentTheme = nextTheme;
         editorContainer.dataset.theme = currentTheme;
         showToolbarStatus(documents.getActive().name + " · " + currentTheme.toUpperCase());
