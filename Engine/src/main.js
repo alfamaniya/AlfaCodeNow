@@ -1,5 +1,5 @@
 import { basicSetup, EditorView } from "codemirror";
-import { EditorState, Compartment, ChangeSet } from "@codemirror/state";
+import { EditorState, EditorSelection, Compartment, ChangeSet } from "@codemirror/state";
 
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
@@ -78,6 +78,15 @@ function themeExtension(theme) {
 // Store editor and document-state configurations
 const editorConfigurations = new WeakMap();
 const documentStateConfigurations = new WeakMap();
+const mergeViewInstances = new WeakSet();
+
+function getEditorConfiguration(view) {
+  const config = editorConfigurations.get(view);
+  if (!config) {
+    throw new TypeError("Expected an active EditorView created by this Engine.");
+  }
+  return config;
+}
 
 function createConfiguredDocumentState({
   view,
@@ -162,11 +171,7 @@ function createDocumentState(view, {
   language,
   theme
 } = {}) {
-  const config = editorConfigurations.get(view);
-
-  if (!config) {
-    throw new Error("Editor configuration not found.");
-  }
+  const config = getEditorConfiguration(view);
 
   const currentStateConfig = documentStateConfigurations.get(view.state);
   if (!currentStateConfig || currentStateConfig.owner !== view) {
@@ -184,9 +189,7 @@ function createDocumentState(view, {
 
 // Get the active document state
 function getDocumentState(view) {
-  if (!editorConfigurations.has(view)) {
-    throw new Error("Editor configuration not found.");
-  }
+  getEditorConfiguration(view);
 
   return view.state;
 }
@@ -245,11 +248,7 @@ function setTheme(view, theme) {
 
 // Subscribe to document changes
 function onChange(view, callback) {
-  const config = editorConfigurations.get(view);
-
-  if (!config) {
-    throw new Error("Editor configuration not found.");
-  }
+  const config = getEditorConfiguration(view);
 
   if (typeof callback !== "function") {
     throw new TypeError("onChange callback must be a function.");
@@ -272,11 +271,13 @@ function onChange(view, callback) {
 
 // Read editor content
 function getValue(view) {
+  getEditorConfiguration(view);
   return view.state.doc.toString();
 }
 
 // Replace editor content
 function setValue(view, value) {
+  getEditorConfiguration(view);
   const content = String(value ?? "");
 
   view.dispatch({
@@ -288,8 +289,81 @@ function setValue(view, value) {
   });
 }
 
+
+// Read the current primary selection as a JSON-serializable value.
+function getSelection(view) {
+  getEditorConfiguration(view);
+  return view.state.selection.toJSON();
+}
+
+// Restore a selection previously returned by getSelection, or set a cursor/range.
+function setSelection(view, selection) {
+  getEditorConfiguration(view);
+  if (!selection || typeof selection !== "object") {
+    throw new TypeError("Selection must be an object.");
+  }
+
+  let parsedSelection;
+  try {
+    parsedSelection = EditorSelection.fromJSON(selection);
+  } catch (error) {
+    throw new TypeError("Selection is invalid.", { cause: error });
+  }
+
+  const documentLength = view.state.doc.length;
+  for (const range of parsedSelection.ranges) {
+    if (range.anchor < 0 || range.anchor > documentLength ||
+        range.head < 0 || range.head > documentLength) {
+      throw new RangeError("Selection position is outside the document.");
+    }
+  }
+
+  view.dispatch({ selection: parsedSelection });
+}
+
+// Move keyboard focus into the editor.
+function focusEditor(view) {
+  getEditorConfiguration(view);
+  view.focus();
+}
+
+// Scroll a document offset into view without changing the selection.
+function scrollToPosition(view, position, options = {}) {
+  getEditorConfiguration(view);
+  if (!Number.isInteger(position) || position < 0 || position > view.state.doc.length) {
+    throw new RangeError("Scroll position must be a valid document offset.");
+  }
+  view.dispatch({
+    effects: EditorView.scrollIntoView(position, {
+      y: options.y === "start" || options.y === "end" ? options.y : "center",
+      x: options.x === "start" || options.x === "end" ? options.x : "nearest"
+    })
+  });
+}
+
+// Release an Engine-owned editor and its subscriptions. Safe to call once only.
+function destroyEditor(view) {
+  const config = getEditorConfiguration(view);
+  config.changeListeners.clear();
+  editorConfigurations.delete(view);
+  view.destroy();
+}
+
+// Release an Engine-owned comparison view.
+function destroyMergeView(mergeView) {
+  if (!mergeViewInstances.has(mergeView)) {
+    throw new TypeError("Expected a MergeView created by this Engine.");
+  }
+  mergeViewInstances.delete(mergeView);
+  mergeView.destroy();
+}
+
 // Apply diagnostics
 function setEditorDiagnostics(view, diagnostics = []) {
+  getEditorConfiguration(view);
+  if (!Array.isArray(diagnostics)) {
+    throw new TypeError("Diagnostics must be an array.");
+  }
   view.dispatch(
     applyDiagnostics(view.state, diagnostics)
   );
@@ -297,16 +371,19 @@ function setEditorDiagnostics(view, diagnostics = []) {
 
 // Clear diagnostics
 function clearDiagnostics(view) {
+  getEditorConfiguration(view);
   view.dispatch(
     applyDiagnostics(view.state, [])
   );
 }
 
 function getDiagnosticCount(view) {
+  getEditorConfiguration(view);
   return diagnosticCount(view.state);
 }
 
 function getEditorDiagnostics(view) {
+  getEditorConfiguration(view);
   const diagnostics = [];
   forEachDiagnostic(view.state, diagnostic => {
     diagnostics.push(diagnostic);
@@ -326,7 +403,7 @@ function createMergeView({
     throw new Error("A merge view parent element is required.");
   }
 
-  return new MergeView({
+  const mergeView = new MergeView({
     a: {
       doc: original,
       extensions: [
@@ -346,6 +423,8 @@ function createMergeView({
     parent,
     revertControls: true
   });
+  mergeViewInstances.add(mergeView);
+  return mergeView;
 }
 
 // Collaboration extension
@@ -354,6 +433,7 @@ function createCollabExtension(startVersion = 0) {
 }
 
 function getSendableUpdates(view) {
+  getEditorConfiguration(view);
   return sendableUpdates(view.state).map(({ clientID, changes }) => ({
     clientID,
     changes: changes.toJSON()
@@ -361,6 +441,7 @@ function getSendableUpdates(view) {
 }
 
 function getCollabPayload(view) {
+  getEditorConfiguration(view);
   return {
     version: getSyncedVersion(view.state),
     updates: getSendableUpdates(view)
@@ -368,6 +449,10 @@ function getCollabPayload(view) {
 }
 
 function applyRemoteUpdates(view, updates = []) {
+  getEditorConfiguration(view);
+  if (!Array.isArray(updates)) {
+    throw new TypeError("Collaboration updates must be an array.");
+  }
   const normalizedUpdates = updates.map(update => ({
     ...update,
     changes: Array.isArray(update.changes)
@@ -381,10 +466,12 @@ function applyRemoteUpdates(view, updates = []) {
 }
 
 function getCollabVersion(view) {
+  getEditorConfiguration(view);
   return getSyncedVersion(view.state);
 }
 
 function getCollabClientID(view) {
+  getEditorConfiguration(view);
   return getClientID(view.state);
 }
 
@@ -397,6 +484,12 @@ export {
   setLanguage,
   setTheme,
   onChange,
+  getSelection,
+  setSelection,
+  focusEditor,
+  scrollToPosition,
+  destroyEditor,
+  destroyMergeView,
   getValue,
   setValue,
   setEditorDiagnostics,
