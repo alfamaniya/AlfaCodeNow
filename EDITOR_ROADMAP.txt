@@ -144,17 +144,16 @@ Display controls:
 4. FILES, TABS, AND DOCUMENT STATE
 ----------------------------------
 Complete before wiring destructive header actions.
-- [ ] Define a document/file.
-- [ ] Data model: id, name, language, content, savedContent (or version),
-      dirty state, updatedAt, optional path.
-- [ ] Keep a separate EditorState per document (own undo history, selection);
-      store scroll position separately.
-- [ ] Reapply current theme/settings after swapping states.
-- [ ] Tab strip with clear active tab.
-- [ ] New, switch, rename, close; no content loss.
-- [ ] Renaming the extension updates the language.
-- [ ] Warn before closing unsaved tabs.
-- [ ] Warn on page refresh/leave with unsaved work (beforeunload).
+- [x] Define a document/file model with id, name, language, content,
+      savedContent baseline, dirty state, updatedAt, EditorState and scroll position.
+- [x] Keep a separate Engine EditorState per document (undo history and selection).
+- [x] Tab strip with a clear active file and independent document switching.
+- [x] Create, switch, rename and close documents.
+- [x] Renaming supported extensions updates the document language.
+- [x] Warn before closing a document with unsaved changes.
+- [x] Warn before page refresh/leave when any open document is dirty.
+- [ ] Verify cursor/scroll restoration and repeated switching in deployed browsers.
+- [!] Define a real Save destination; savedContent is only an in-memory baseline.
 - [!] Behavior after the final tab closes.
 - [ ] Accurate dirty state.
 - [!] Define what "Save" means (local, cloud, or export) and Ctrl/Cmd+S.
@@ -349,6 +348,7 @@ storage separate until their save and security decisions are defined.
 CHANGE LOG
 ----------
 Date | Task | Files | Commit SHA | Test result
+2026-12-02 | Document Model and in-memory file tabs | Editor/Editor/document-manager.js; Editor/Editor/editor.js; Editor/Editor/editor.css; Editor/index.html; Editor/Auth/auth-guard.js; Editor/Editor/document-manager.test.cjs; .github/workflows/engine-build.yml; Engine/package.json | pending | Automated tests pending; browser verification required
 -----|------|-------|------------|------------
 
 
