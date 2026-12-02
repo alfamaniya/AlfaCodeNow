@@ -66,7 +66,10 @@ async function startEditor() {
     await loadScript("../Engine/dist/codemirror.js?v=20261202-1");
     if (redirecting) return;
 
-    await loadScript("./Editor/editor.js?v=20261202-5");
+    await loadScript("./Demo/demo-content.js?v=20261202-1");
+    if (redirecting) return;
+
+    await loadScript("./Editor/editor.js?v=20261202-6");
     if (redirecting) return;
 
     body.hidden = false;
