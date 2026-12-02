@@ -9,7 +9,7 @@
 
   function createDocumentManager({ engine, view, initialDocuments = [], onChange = () => {} }) {
     if (!engine || !view) throw new TypeError("An Engine API and editor view are required.");
-    for (const method of ["createDocumentState", "getDocumentState", "setDocumentState", "getValue", "onChange", "setLanguage"]) {
+    for (const method of ["createDocumentState", "getDocumentState", "setDocumentState", "getValue", "onChange", "setLanguage", "setTheme"]) {
       if (typeof engine[method] !== "function") throw new Error("Missing Engine API: " + method);
     }
     if (!Array.isArray(initialDocuments) || initialDocuments.length === 0) throw new TypeError("At least one initial document is required.");
@@ -158,9 +158,20 @@
       return true;
     }
 
+    function setTheme(theme) {
+      const restoreId = activeId;
+      for (const id of documents.keys()) {
+        if (activeId !== id) activate(id);
+        engine.setTheme(view, theme);
+        captureActive();
+      }
+      if (restoreId && activeId !== restoreId) activate(restoreId);
+      return true;
+    }
+
     const unsubscribe = engine.onChange(view, value => updateActiveContent(value));
     return {
-      list, getActive, create, activate, rename, close, markSaved,
+      list, getActive, create, activate, rename, close, markSaved, setTheme,
       destroy() { unsubscribe(); }
     };
   }
