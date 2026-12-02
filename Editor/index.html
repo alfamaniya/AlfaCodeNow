@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10131d">
   <title>Editor | AlfaCodeNow</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="Editor/editor.css?v=20261202-2">
+  <link rel="stylesheet" href="Editor/editor.css?v=20261202-3">
   <link rel="stylesheet" href="Header/header.css?v=20261202-1">
   <script type="module" src="Header/header.js?v=20261202-1"></script>
   <script type="module" src="Auth/auth-guard.js?v=20261202-1"></script>
@@ -16,14 +16,11 @@
     <section class="panel" aria-label="Code editor">
       <div class="panel-title">Editor</div>
       <div class="editor-toolbar" aria-label="Editor settings">
-        <label class="toolbar-control">
-          <span>Language</span>
-          <select id="editor-language" aria-label="Editor language">
-            <option value="html">HTML</option>
-            <option value="css">CSS</option>
-            <option value="javascript">JavaScript</option>
-          </select>
-        </label>
+        <div class="language-tabs" role="tablist" aria-label="Editor language">
+          <button class="language-tab is-active" type="button" role="tab" id="editor-tab-html" data-editor-language="html" aria-selected="true" aria-controls="editor" tabindex="0">HTML</button>
+          <button class="language-tab" type="button" role="tab" id="editor-tab-css" data-editor-language="css" aria-selected="false" aria-controls="editor" tabindex="-1">CSS</button>
+          <button class="language-tab" type="button" role="tab" id="editor-tab-javascript" data-editor-language="javascript" aria-selected="false" aria-controls="editor" tabindex="-1">JavaScript</button>
+        </div>
         <label class="toolbar-control">
           <span>Theme</span>
           <select id="editor-theme" aria-label="Editor theme">
