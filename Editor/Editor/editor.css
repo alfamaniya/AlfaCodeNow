@@ -4,6 +4,48 @@
   overflow: hidden;
 }
 
+.editor-toolbar {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 6px 12px;
+  background: #151b28;
+  border-bottom: 1px solid #2a3040;
+}
+
+.toolbar-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #b9c1d3;
+  font: 600 11px system-ui, sans-serif;
+}
+
+.toolbar-control select {
+  min-width: 105px;
+  min-height: 30px;
+  padding: 0 25px 0 9px;
+  border: 1px solid #39445a;
+  border-radius: 6px;
+  background: #20283a;
+  color: #f2f4fa;
+  font: 500 11px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.toolbar-control select:focus-visible {
+  outline: 2px solid #4388d6;
+  outline-offset: 2px;
+}
+
+.toolbar-status {
+  min-width: 0;
+  color: #e6a3a8;
+  font: 11px system-ui, sans-serif;
+}
+
 #editor .cm-editor {
   height: 100%;
   font-size: 13px;
@@ -11,4 +53,27 @@
 
 #editor .cm-scroller {
   overflow: auto;
+}
+
+@media (max-width: 640px) {
+  .editor-toolbar {
+    min-height: 44px;
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  .toolbar-control {
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .toolbar-control select {
+    min-width: 92px;
+    min-height: 29px;
+    font-size: 10px;
+  }
+
+  .toolbar-status {
+    flex-basis: 100%;
+  }
 }
