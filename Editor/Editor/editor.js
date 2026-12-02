@@ -1,7 +1,7 @@
 (() => {
   const editorContainer = document.getElementById("editor");
   const languageTabs = document.querySelectorAll("[data-editor-language]");
-  const themeControl = document.getElementById("editor-theme");
+  const themeToggle = document.getElementById("editor-theme-toggle");
   const toolbarStatus = document.getElementById("editor-toolbar-status");
 
   if (!editorContainer) {
@@ -25,7 +25,9 @@
 
   window.alfaCodeNowEditor = editorView;
 
-  function showToolbarError(message) {
+  let currentTheme = "dark";
+
+  function showToolbarStatus(message) {
     if (toolbarStatus) toolbarStatus.textContent = message;
   }
 
@@ -36,33 +38,42 @@
       tab.setAttribute("aria-selected", String(isActive));
       tab.tabIndex = isActive ? 0 : -1;
     });
+
+    showToolbarStatus(activeTab.dataset.editorLanguage.toUpperCase() + " ready");
   }
 
   languageTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      const language = tab.dataset.editorLanguage;
-
       try {
-        engine.setLanguage(editorView, language);
+        engine.setLanguage(editorView, tab.dataset.editorLanguage);
         selectLanguageTab(tab);
-        showToolbarError("");
         editorView.focus();
       } catch (error) {
-        showToolbarError("Could not change language.");
+        showToolbarStatus("Could not change language.");
         console.error("AlfaCodeNow language change failed:", error);
       }
     });
   });
 
-  if (themeControl) {
-    themeControl.addEventListener("change", () => {
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
       try {
-        engine.setTheme(editorView, themeControl.value);
-        showToolbarError("");
+        engine.setTheme(editorView, nextTheme);
+        currentTheme = nextTheme;
+
+        const nextLabel = currentTheme === "dark" ? "Light mode" : "Dark mode";
+        const nextAction = currentTheme === "dark" ? "light" : "dark";
+        themeToggle.textContent = nextLabel;
+        themeToggle.setAttribute("aria-label", "Switch to " + nextAction + " theme");
+        themeToggle.title = "Switch to " + nextAction + " theme";
+
+        const activeTab = document.querySelector('[data-editor-language][aria-selected="true"]');
+        showToolbarStatus((activeTab.dataset.editorLanguage.toUpperCase()) + " ready");
         editorView.focus();
       } catch (error) {
-        themeControl.value = "dark";
-        showToolbarError("Could not change theme.");
+        showToolbarStatus("Could not change theme.");
         console.error("AlfaCodeNow theme change failed:", error);
       }
     });
