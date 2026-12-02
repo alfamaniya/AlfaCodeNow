@@ -1,0 +1,14 @@
+#editor {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+#editor .cm-editor {
+  height: 100%;
+  font-size: 13px;
+}
+
+#editor .cm-scroller {
+  overflow: auto;
+}
