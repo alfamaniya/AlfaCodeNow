@@ -1,32 +1,31 @@
 (() => {
   const editorContainer = document.getElementById("editor");
-  const languageTabs = document.querySelectorAll("[data-editor-language]");
+  const tabsContainer = document.getElementById("document-tabs");
+  const addDocumentButton = document.getElementById("document-add-button");
   const themeSwitch = document.getElementById("editor-theme-toggle");
   const toolbarStatus = document.getElementById("editor-toolbar-status");
   const previewContainer = document.getElementById("preview");
   const demoContent = window.AlfaCodeNowDemoContent;
+  const documentAPI = window.AlfaCodeNowDocuments;
 
-  if (!editorContainer || !previewContainer) {
-    throw new Error("Editor or preview container was not found.");
-  }
-
+  if (!editorContainer || !previewContainer || !tabsContainer || !addDocumentButton) throw new Error("Editor workspace elements were not found.");
   const engine = window.AlfaCodeNowEditor;
-
-  if (!engine) {
-    editorContainer.textContent = "CodeMirror Engine failed to load.";
-    console.error("AlfaCodeNow Engine API is unavailable.");
+  if (!engine || !documentAPI) {
+    editorContainer.textContent = "The editor could not be initialized.";
+    console.error("AlfaCodeNow Engine or Document Manager is unavailable.");
     return;
   }
-
   if (!demoContent) {
     editorContainer.textContent = "Demo content failed to load.";
     console.error("AlfaCodeNow demo content is unavailable.");
     return;
   }
 
-  const languages = ["html", "css", "javascript"];
-  const editors = {};
-  let activeLanguage = "html";
+  const initialDocuments = [
+    { name: "index.html", language: "html", content: demoContent.html },
+    { name: "styles.css", language: "css", content: demoContent.css },
+    { name: "script.js", language: "javascript", content: demoContent.javascript }
+  ];
   let currentTheme = "dark";
   let previewTimer = null;
 
@@ -34,27 +33,15 @@
     if (toolbarStatus) toolbarStatus.textContent = message;
   }
 
-  languages.forEach((language) => {
-    const documentPanel = document.createElement("div");
-    documentPanel.className = "editor-document";
-    documentPanel.id = "editor-document-" + language;
-    documentPanel.setAttribute("role", "tabpanel");
-    documentPanel.setAttribute("aria-labelledby", "editor-tab-" + language);
-    documentPanel.hidden = language !== activeLanguage;
-    editorContainer.appendChild(documentPanel);
-
-    editors[language] = {
-      panel: documentPanel,
-      view: engine.createEditor({
-        parent: documentPanel,
-        doc: demoContent[language] || "",
-        language,
-        theme: currentTheme
-      })
-    };
+  const editorView = engine.createEditor({
+    parent: editorContainer, doc: initialDocuments[0].content,
+    language: initialDocuments[0].language, theme: currentTheme
   });
-
-  window.alfaCodeNowEditor = editors.html.view;
+  const documents = documentAPI.createDocumentManager({
+    engine, view: editorView, initialDocuments, onChange: renderTabs
+  });
+  window.alfaCodeNowEditor = editorView;
+  window.alfaCodeNowDocuments = documents;
 
   const previewFrame = document.createElement("iframe");
   previewFrame.className = "preview-frame";
@@ -63,12 +50,16 @@
   previewFrame.setAttribute("referrerpolicy", "no-referrer");
   previewContainer.replaceChildren(previewFrame);
 
-  function updatePreview() {
-    const html = engine.getValue(editors.html.view);
-    const css = engine.getValue(editors.css.view);
-    const javascript = engine.getValue(editors.javascript.view);
-    const safeJavaScript = JSON.stringify(javascript).replace(/</g, "\\u003c");
+  function getContentForLanguage(language) {
+    const item = documents.list().find(document => document.language === language);
+    return item ? item.content : "";
+  }
 
+  function updatePreview() {
+    const html = getContentForLanguage("html");
+    const css = getContentForLanguage("css");
+    const javascript = getContentForLanguage("javascript");
+    const safeJavaScript = JSON.stringify(javascript).replace(/</g, "\\u003c");
     previewFrame.srcdoc = `<!doctype html>
 <html lang="en">
 <head>
@@ -79,12 +70,9 @@
 <body>
   ${html}
   <script>
-    try {
-      (0, eval)(${safeJavaScript});
-    } catch (error) {
-      console.error("Preview script error:", error);
-    }
-  <\/script>
+    try { (0, eval)(${safeJavaScript}); }
+    catch (error) { console.error("Preview script error:", error); }
+  <\\/script>
 </body>
 </html>`;
   }
@@ -94,64 +82,84 @@
     previewTimer = window.setTimeout(updatePreview, 180);
   }
 
-  function selectLanguageTab(activeTab) {
-    activeLanguage = activeTab.dataset.editorLanguage;
-
-    languageTabs.forEach((tab) => {
-      const isActive = tab === activeTab;
-      tab.classList.toggle("is-active", isActive);
-      tab.setAttribute("aria-selected", String(isActive));
-      tab.tabIndex = isActive ? 0 : -1;
+  function renderTabs() {
+    const active = documents.getActive();
+    if (!active) return;
+    tabsContainer.replaceChildren();
+    documents.list().forEach(item => {
+      const tab = document.createElement("div");
+      tab.className = "document-tab" + (item.id === active.id ? " is-active" : "");
+      const label = document.createElement("button");
+      label.className = "document-tab-label";
+      label.type = "button";
+      label.setAttribute("role", "tab");
+      label.setAttribute("aria-selected", String(item.id === active.id));
+      label.textContent = item.name;
+      label.title = "Double-click to rename " + item.name;
+      label.addEventListener("click", () => {
+        try {
+          documents.activate(item.id);
+          editorView.focus();
+        } catch (error) {
+          showToolbarStatus("Could not open document.");
+          console.error("Document activation failed:", error);
+        }
+      });
+      label.addEventListener("dblclick", () => {
+        const nextName = window.prompt("Rename file", item.name);
+        if (nextName === null) return;
+        try { documents.rename(item.id, nextName); }
+        catch (error) { window.alert(error.message); }
+      });
+      const close = document.createElement("button");
+      close.className = "document-tab-close";
+      close.type = "button";
+      close.textContent = "×";
+      close.setAttribute("aria-label", "Close " + item.name);
+      close.addEventListener("click", () => {
+        try {
+          documents.close(item.id, document => window.confirm(document.name + " has unsaved changes. Close it without saving?"));
+        } catch (error) {
+          showToolbarStatus("Could not close document.");
+          console.error("Document close failed:", error);
+        }
+      });
+      if (item.dirty) {
+        const marker = document.createElement("span");
+        marker.className = "document-tab-dirty";
+        marker.setAttribute("aria-label", "Unsaved changes");
+        marker.textContent = "●";
+        tab.append(label, marker, close);
+      } else {
+        tab.append(label, close);
+      }
+      tabsContainer.appendChild(tab);
     });
-
-    languages.forEach((language) => {
-      editors[language].panel.hidden = language !== activeLanguage;
-    });
-
-    const activeEditor = editors[activeLanguage].view;
-    activeEditor.requestMeasure();
-    window.alfaCodeNowEditor = activeEditor;
-    showToolbarStatus(activeLanguage.toUpperCase() + " ready");
-    activeEditor.focus();
+    showToolbarStatus(active.name + (active.dirty ? " · Unsaved" : " · Saved"));
   }
 
-  languageTabs.forEach((tab) => {
-    tab.setAttribute("aria-controls", "editor-document-" + tab.dataset.editorLanguage);
-    tab.addEventListener("click", () => {
-      try {
-        selectLanguageTab(tab);
-      } catch (error) {
-        showToolbarStatus("Could not change language.");
-        console.error("AlfaCodeNow language change failed:", error);
-      }
-    });
+  addDocumentButton.addEventListener("click", () => {
+    const name = window.prompt("New file name", "untitled.html");
+    if (name === null) return;
+    try {
+      documents.create({ name, content: "" });
+      editorView.focus();
+    } catch (error) { window.alert(error.message); }
   });
 
-  editorContainer.addEventListener("input", () => {
-    showToolbarStatus(activeLanguage.toUpperCase() + " · Editing");
-    schedulePreview();
-  });
-  editorContainer.addEventListener("compositionend", schedulePreview);
+  editorView.dom.addEventListener("input", schedulePreview);
+  editorView.dom.addEventListener("compositionend", schedulePreview);
 
   if (themeSwitch) {
     themeSwitch.checked = false;
-
     themeSwitch.addEventListener("change", () => {
       const nextTheme = themeSwitch.checked ? "light" : "dark";
-
       try {
-        if (typeof engine.setTheme !== "function") {
-          throw new Error("Engine theme API is unavailable.");
-        }
-
-        languages.forEach((language) => {
-          engine.setTheme(editors[language].view, nextTheme);
-        });
-
+        engine.setTheme(editorView, nextTheme);
         currentTheme = nextTheme;
         editorContainer.dataset.theme = currentTheme;
-        showToolbarStatus(activeLanguage.toUpperCase() + " · " + currentTheme.toUpperCase());
-        editors[activeLanguage].view.focus();
+        showToolbarStatus(documents.getActive().name + " · " + currentTheme.toUpperCase());
+        editorView.focus();
       } catch (error) {
         themeSwitch.checked = currentTheme === "light";
         showToolbarStatus("Could not change theme.");
@@ -160,5 +168,12 @@
     });
   }
 
+  window.addEventListener("beforeunload", event => {
+    if (!documents.list().some(item => item.dirty)) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+
+  renderTabs();
   updatePreview();
 })();
