@@ -37,22 +37,60 @@
   letter-spacing: 0;
 }
 
-.theme-toggle {
-  min-height: 23px;
-  padding: 0 9px;
-  border: 1px solid #3b6594;
-  border-radius: 5px;
-  background: #1d4169;
-  color: #f3f7ff;
-  font: 600 10px system-ui, sans-serif;
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #aebbd0;
+  font: 600 9px system-ui, sans-serif;
   cursor: pointer;
+  user-select: none;
 }
 
-.theme-toggle:hover {
-  background: #285987;
+.theme-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
-.theme-toggle:focus-visible,
+.theme-switch-track {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border: 1px solid #52708f;
+  border-radius: 999px;
+  background: #26364a;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dce8f6;
+  transition: transform 0.15s ease;
+}
+
+.theme-switch input:checked + .theme-switch-track {
+  background: #1769bd;
+  border-color: #4a9bea;
+}
+
+.theme-switch input:checked + .theme-switch-track::after {
+  transform: translateX(14px);
+}
+
+.theme-switch input:focus-visible + .theme-switch-track {
+  outline: 2px solid #8fc5ff;
+  outline-offset: 2px;
+}
+
+.theme-switch input:focus-visible + .theme-switch-track,
 .language-tab:focus-visible {
   outline: 2px solid #8fc5ff;
   outline-offset: 2px;
@@ -134,9 +172,4 @@
     font-size: 10px;
   }
 
-  .theme-toggle {
-    min-height: 22px;
-    padding: 0 8px;
-    font-size: 9px;
-  }
 }
