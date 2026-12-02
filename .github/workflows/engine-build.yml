@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "Engine/src/**"
+      - "Engine/test/**"
       - "Engine/build.js"
       - "Engine/package.json"
       - "Engine/package-lock.json"
@@ -39,6 +40,10 @@ jobs:
       - name: Build Engine bundles
         working-directory: Engine
         run: npm run build
+
+      - name: Run Engine tests
+        working-directory: Engine
+        run: npm test
 
       - name: Commit generated bundles
         run: |
