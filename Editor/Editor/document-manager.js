@@ -1,182 +1,107 @@
-(() => {
-  function languageFromName(name, fallback = "javascript") {
-    const extension = String(name).toLowerCase().split(".").pop();
-    if (extension === "html" || extension === "htm") return "html";
-    if (extension === "css") return "css";
-    if (extension === "js" || extension === "mjs" || extension === "cjs") return "javascript";
-    return fallback;
-  }
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createDocumentManager, languageFromName } = require("./document-manager.js");
 
-  function createDocumentManager({ engine, view, initialDocuments = [], onChange = () => {} }) {
-    if (!engine || !view) throw new TypeError("An Engine API and editor view are required.");
-    for (const method of ["createDocumentState", "getDocumentState", "setDocumentState", "getValue", "onChange", "setLanguage", "setTheme"]) {
-      if (typeof engine[method] !== "function") throw new Error("Missing Engine API: " + method);
-    }
-    if (!Array.isArray(initialDocuments) || initialDocuments.length === 0) throw new TypeError("At least one initial document is required.");
+function createFakeEngine() {
+  const view = { state: null, scrollDOM: { scrollTop: 0 } };
+  const listeners = new Set();
+  const engine = {
+    getDocumentState(target) { return target.state; },
+    createDocumentState(target, { doc = "", language = "html" } = {}) { return { doc, language, history: [] }; },
+    setDocumentState(target, state) { target.state = state; },
+    setLanguage(target, language) { target.state = { ...target.state, language }; },
+    setTheme(target, theme) { target.state = { ...target.state, theme }; },
+    getValue(target) { return target.state.doc; },
+    onChange(target, callback) { listeners.add(callback); return () => listeners.delete(callback); },
+    emit(value) { view.state.doc = value; for (const listener of [...listeners]) listener(value, view, {}); }
+  };
+  view.state = { doc: "<h1>Hi</h1>", language: "html", history: [] };
+  return { engine, view, emit: value => engine.emit(value) };
+}
 
-    const documents = new Map();
-    let activeId = null;
-    let nextId = 1;
+test("detects language from supported extensions", () => {
+  assert.equal(languageFromName("page.html"), "html");
+  assert.equal(languageFromName("site.css"), "css");
+  assert.equal(languageFromName("app.js"), "javascript");
+});
 
-    function notify(type, document) {
-      onChange({ type, document: document || null, activeDocument: getActive(), documents: list() });
-    }
+test("documents preserve independent content when switching", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "<h1>Hi</h1>" },
+    { name: "styles.css", language: "css", content: "body { color: red; }" }
+  ] });
+  const [html, css] = manager.list();
+  fake.emit("<h1>Changed</h1>");
+  manager.activate(css.id);
+  assert.equal(fake.engine.getValue(fake.view), "body { color: red; }");
+  manager.activate(html.id);
+  assert.equal(fake.engine.getValue(fake.view), "<h1>Changed</h1>");
+  assert.equal(manager.getActive().dirty, true);
+  manager.destroy();
+});
 
-    function makeDocument({ id, name, language, content = "", savedContent, state }) {
-      const normalizedName = String(name || "").trim();
-      if (!normalizedName) throw new Error("Document name cannot be empty.");
-      if ([...documents.values()].some(item => item.name.toLowerCase() === normalizedName.toLowerCase())) throw new Error("A document with this name already exists.");
-      const text = String(content ?? "");
-      const baseline = savedContent === undefined ? text : String(savedContent);
-      const model = {
-        id: id || "document-" + nextId++,
-        name: normalizedName,
-        language: language || languageFromName(normalizedName),
-        content: text,
-        savedContent: baseline,
-        dirty: text !== baseline,
-        updatedAt: Date.now(),
-        state,
-        scrollTop: 0
-      };
-      documents.set(model.id, model);
-      return model;
-    }
+test("creates, renames and closes documents", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "" }
+  ] });
+  const created = manager.create({ name: "theme.css", content: "body{}" });
+  assert.equal(created.language, "css");
+  assert.equal(created.dirty, true);
+  manager.rename(created.id, "theme.js");
+  assert.equal(manager.getActive().language, "javascript");
+  manager.setTheme("light");
+  assert.equal(fake.view.state.theme, "light");
+  assert.equal(manager.close(created.id), true);
+  assert.equal(manager.getActive().name, "index.html");
+  manager.destroy();
+});
 
-    const first = initialDocuments[0];
-    makeDocument({ ...first, state: engine.getDocumentState(view) });
-    for (const item of initialDocuments.slice(1)) {
-      const language = item.language || languageFromName(item.name);
-      const state = engine.createDocumentState(view, { doc: item.content || "", language, theme: item.theme || "dark" });
-      makeDocument({ ...item, language, state });
-    }
-    activeId = documents.keys().next().value;
+test("keeps a dirty document open when close is cancelled", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "" }
+  ] });
+  fake.emit("unsaved");
+  assert.equal(manager.close(manager.getActive().id, () => false), false);
+  assert.equal(manager.list().length, 1);
+  manager.destroy();
+});
 
-    function getActive() {
-      const item = documents.get(activeId);
-      return item ? { ...item, state: undefined } : null;
-    }
+test("closing the final document creates a clean replacement tab", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "only.html", language: "html", content: "" }
+  ] });
+  const only = manager.getActive();
+  assert.equal(manager.close(only.id), true);
+  assert.equal(manager.list().length, 1);
+  assert.equal(manager.getActive().name, "untitled.html");
+  assert.equal(fake.engine.getValue(fake.view), "");
+  manager.destroy();
+});
 
-    function list() {
-      return [...documents.values()].map(item => ({ ...item, state: undefined }));
-    }
+test("sets language for one document and restores it when switching tabs", () => {
+  const fake = createFakeEngine();
+  const manager = createDocumentManager({ engine: fake.engine, view: fake.view, initialDocuments: [
+    { name: "index.html", language: "html", content: "<h1>Hi</h1>" },
+    { name: "styles.css", language: "css", content: "body { color: red; }" }
+  ] });
+  const [html, css] = manager.list();
 
-    function captureActive() {
-      const active = documents.get(activeId);
-      if (!active) return;
-      active.content = engine.getValue(view);
-      active.dirty = active.content !== active.savedContent;
-      active.state = engine.getDocumentState(view);
-      if (view.scrollDOM) active.scrollTop = view.scrollDOM.scrollTop;
-    }
+  manager.setLanguage("javascript", html.id);
+  assert.equal(manager.getActive().language, "javascript");
+  assert.equal(fake.view.state.language, "javascript");
 
-    function activate(id) {
-      const target = documents.get(id);
-      if (!target) throw new Error("Document not found.");
-      if (id === activeId) return getActive();
-      captureActive();
-      engine.setDocumentState(view, target.state);
-      activeId = id;
-      if (view.scrollDOM) view.scrollDOM.scrollTop = target.scrollTop;
-      notify("activate", target);
-      return getActive();
-    }
+  manager.activate(css.id);
+  assert.equal(manager.getActive().language, "css");
+  assert.equal(fake.view.state.language, "css");
 
-    function create({ name, content = "", language } = {}) {
-      const normalizedName = String(name || "").trim();
-      const selectedLanguage = language || languageFromName(normalizedName);
-      const state = engine.createDocumentState(view, { doc: String(content ?? ""), language: selectedLanguage });
-      const item = makeDocument({ name: normalizedName, language: selectedLanguage, content, savedContent: "", state });
-      activate(item.id);
-      notify("create", item);
-      return getActive();
-    }
+  manager.activate(html.id);
+  assert.equal(manager.getActive().language, "javascript");
+  assert.equal(fake.view.state.language, "javascript");
 
-    function rename(id, nextName) {
-      const item = documents.get(id);
-      if (!item) throw new Error("Document not found.");
-      const normalizedName = String(nextName || "").trim();
-      if (!normalizedName) throw new Error("Document name cannot be empty.");
-      if ([...documents.values()].some(other => other.id !== id && other.name.toLowerCase() === normalizedName.toLowerCase())) throw new Error("A document with this name already exists.");
-      const nextLanguage = languageFromName(normalizedName, item.language);
-      if (nextLanguage !== item.language) {
-        const previousId = activeId;
-        if (activeId !== id) activate(id);
-        engine.setLanguage(view, nextLanguage);
-        item.state = engine.getDocumentState(view);
-        item.language = nextLanguage;
-        if (previousId !== id) activate(previousId);
-      }
-      item.name = normalizedName;
-      item.updatedAt = Date.now();
-      notify("rename", item);
-      return { ...item, state: undefined };
-    }
-
-    function close(id, confirmClose = () => true) {
-      const item = documents.get(id);
-      if (!item) return false;
-      if (activeId === id) captureActive();
-      if (item.dirty && !confirmClose({ ...item, state: undefined })) return false;
-      const ids = [...documents.keys()];
-      const index = ids.indexOf(id);
-      const wasActive = activeId === id;
-      documents.delete(id);
-
-      if (wasActive) {
-        if (documents.size === 0) {
-          const replacementState = engine.createDocumentState(view, { doc: "", language: "html" });
-          engine.setDocumentState(view, replacementState);
-          const replacement = makeDocument({ name: "untitled.html", language: "html", content: "", savedContent: "", state: replacementState });
-          activeId = replacement.id;
-        } else {
-          const nextId = ids[index + 1] && documents.has(ids[index + 1]) ? ids[index + 1] : ids[index - 1];
-          activeId = null;
-          activate(nextId);
-        }
-      }
-      notify("close", item);
-      return true;
-    }
-
-    function updateActiveContent(value) {
-      const item = documents.get(activeId);
-      if (!item) return;
-      item.content = String(value ?? "");
-      item.dirty = item.content !== item.savedContent;
-      item.updatedAt = Date.now();
-      notify("change", item);
-    }
-
-    function markSaved(id = activeId) {
-      const item = documents.get(id);
-      if (!item) return false;
-      if (id === activeId) item.content = engine.getValue(view);
-      item.savedContent = item.content;
-      item.dirty = false;
-      notify("saved-baseline", item);
-      return true;
-    }
-
-    function setTheme(theme) {
-      const restoreId = activeId;
-      for (const id of documents.keys()) {
-        if (activeId !== id) activate(id);
-        engine.setTheme(view, theme);
-        captureActive();
-      }
-      if (restoreId && activeId !== restoreId) activate(restoreId);
-      return true;
-    }
-
-    const unsubscribe = engine.onChange(view, value => updateActiveContent(value));
-    return {
-      list, getActive, create, activate, rename, close, markSaved, setTheme,
-      destroy() { unsubscribe(); }
-    };
-  }
-
-  const api = { createDocumentManager, languageFromName };
-  if (typeof window !== "undefined") window.AlfaCodeNowDocuments = api;
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-})();
+  assert.throws(() => manager.setLanguage("python", html.id), /Unsupported document language/);
+  manager.destroy();
+});
