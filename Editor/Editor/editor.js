@@ -135,7 +135,7 @@
       }
       tabsContainer.appendChild(tab);
     });
-    showToolbarStatus(active.name + (active.dirty ? " · Unsaved" : " · Saved"));
+    showToolbarStatus(active.name + (active.dirty ? " · Unsaved" : " · No changes"));
     schedulePreview();
   }
 
