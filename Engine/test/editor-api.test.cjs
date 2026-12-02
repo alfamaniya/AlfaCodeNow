@@ -39,7 +39,8 @@ test("selection API round-trips cursor and range selections", () => {
     });
     engine.setSelection(view, { anchor: 4, head: 4 });
     assert.equal(engine.getSelection(view).ranges[0].head, 4);
-    assert.throws(() => engine.setSelection(view, { anchor: 99 }), RangeError);
+    assert.throws(() => engine.setSelection(view, { anchor: 99, head: 99 }), RangeError);
+    assert.throws(() => engine.setSelection(view, { anchor: 99 }), TypeError);
     assert.throws(() => engine.setSelection(view, null), TypeError);
   } finally {
     engine.destroyEditor(view);
@@ -94,4 +95,37 @@ test("merge views can only be destroyed through their owning Engine", () => {
   assert.doesNotThrow(() => engine.destroyMergeView(mergeView));
   assert.throws(() => engine.destroyMergeView(mergeView), TypeError);
   assert.throws(() => engine.destroyMergeView({ destroy() {} }), TypeError);
+});
+
+test("language and theme APIs reject invalid configuration and destroyed views", () => {
+  const view = engine.createEditor({
+    parent: document.getElementById("editor-one"),
+    doc: "safe",
+    language: "html",
+    theme: "dark"
+  });
+  const state = engine.getDocumentState(view);
+
+  assert.throws(() => engine.setLanguage(view, "python"), /Unsupported language/);
+  assert.throws(() => engine.setTheme(view, "solarized"), /Unsupported theme/);
+  assert.throws(() => engine.createEditor({
+    parent: document.getElementById("editor-one"),
+    language: "python"
+  }), /Unsupported language/);
+  assert.throws(() => engine.createEditor({
+    parent: document.getElementById("editor-one"),
+    theme: "solarized"
+  }), /Unsupported theme/);
+
+  engine.destroyEditor(view);
+  assert.throws(() => engine.setLanguage(view, "html"), TypeError);
+  assert.throws(() => engine.setTheme(view, "dark"), TypeError);
+  assert.throws(() => engine.setDocumentState(view, state), TypeError);
+});
+
+test("collaboration extension validates its initial version", () => {
+  assert.doesNotThrow(() => engine.createCollabExtension(0));
+  assert.doesNotThrow(() => engine.createCollabExtension(3));
+  assert.throws(() => engine.createCollabExtension(-1), RangeError);
+  assert.throws(() => engine.createCollabExtension(1.5), RangeError);
 });
