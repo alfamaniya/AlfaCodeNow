@@ -71,6 +71,23 @@ This document describes the public API currently exported by `Engine/src/main.js
 - **Errors / خطاها:** throws if the view was not created by this Engine or if callback is not a function.
 - **Notes / نکته:** callback errors are logged to the console and do not interrupt the editor update.
 
+### `getSelection(view)` and `setSelection(view, selection)`
+
+- **getSelection:** returns the active CodeMirror selection in JSON-serializable form, including all ranges and the primary range index.
+- **setSelection:** accepts that serialized value or a cursor/range object such as `{ anchor: 4, head: 8 }`; rejects malformed selections and offsets outside the current document.
+- Both require an active Engine-owned EditorView.
+
+### `focusEditor(view)` and `scrollToPosition(view, position, options = {})`
+
+- **focusEditor:** moves keyboard focus to an active Engine-owned editor.
+- **scrollToPosition:** scrolls a valid zero-based document offset into view without changing the selection. Vertical alignment accepts `start`, `center`, or `end`; horizontal alignment accepts `start`, `nearest`, or `end`.
+- Invalid offsets and destroyed/unmanaged editors are rejected.
+
+### `destroyEditor(view)`
+
+- Releases an active Engine-owned EditorView and clears its change subscriptions.
+- Calling it for an unmanaged or already destroyed view throws a `TypeError`. Unsubscribe functions already returned by `onChange` remain safe to call.
+
 ### `getValue(view)`
 
 - **Arguments / ورودی‌ها:** an EditorView.
@@ -124,7 +141,7 @@ This document describes the public API currently exported by `Engine/src/main.js
   - `theme` — theme; defaults to `"dark"`.
 - **Returns / خروجی:** CodeMirror `MergeView`.
 - **Errors / خطاها:** throws if `parent` is missing or language is unsupported.
-- **Notes / نکته:** current implementation enables revert controls. A dedicated destroy/close wrapper is not exported.
+- **Notes / نکته:** current implementation enables revert controls. Call `destroyMergeView(mergeView)` when the comparison is closed to release its resources.\n\n### `destroyMergeView(mergeView)`\n\n- Releases only a MergeView instance created by this Engine. Passing an unmanaged or already destroyed instance throws a `TypeError`.
 
 ## 5. Collaboration helpers
 ## ۵. ابزارهای همکاری
