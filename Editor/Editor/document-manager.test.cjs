@@ -10,6 +10,7 @@ function createFakeEngine() {
     createDocumentState(target, { doc = "", language = "html" } = {}) { return { doc, language, history: [] }; },
     setDocumentState(target, state) { target.state = state; },
     setLanguage(target, language) { target.state = { ...target.state, language }; },
+    setTheme(target, theme) { target.state = { ...target.state, theme }; },
     getValue(target) { return target.state.doc; },
     onChange(target, callback) { listeners.add(callback); return () => listeners.delete(callback); },
     emit(value) { view.state.doc = value; for (const listener of [...listeners]) listener(value, view, {}); }
@@ -50,6 +51,8 @@ test("creates, renames and closes documents", () => {
   assert.equal(created.dirty, true);
   manager.rename(created.id, "theme.js");
   assert.equal(manager.getActive().language, "javascript");
+  manager.setTheme("light");
+  assert.equal(fake.view.state.theme, "light");
   assert.equal(manager.close(created.id), true);
   assert.equal(manager.getActive().name, "index.html");
   manager.destroy();
