@@ -92,6 +92,7 @@ function createEditor({
 
   const languageConfig = new Compartment();
   const themeConfig = new Compartment();
+  const changeListeners = new Set();
 
   const view = new EditorView({
     parent,
@@ -101,13 +102,25 @@ function createEditor({
       languageConfig.of(languageExtension(language)),
       themeConfig.of(themeExtension(theme)),
       EditorView.lineWrapping,
+      EditorView.updateListener.of(update => {
+        if (!update.docChanged) return;
+
+        for (const listener of [...changeListeners]) {
+          try {
+            listener(update.state.doc.toString(), view, update);
+          } catch (error) {
+            console.error("Engine onChange callback failed:", error);
+          }
+        }
+      }),
       ...extensions
     ]
   });
 
   editorConfigurations.set(view, {
     languageConfig,
-    themeConfig
+    themeConfig,
+    changeListeners
   });
 
   return view;
@@ -141,6 +154,33 @@ function setTheme(view, theme) {
       themeExtension(theme)
     )
   });
+}
+
+// Subscribe to document changes
+function onChange(view, callback) {
+  const config = editorConfigurations.get(view);
+
+  if (!config) {
+    throw new Error("Editor configuration not found.");
+  }
+
+  if (typeof callback !== "function") {
+    throw new TypeError("onChange callback must be a function.");
+  }
+
+  const listener = (value, currentView, update) => {
+    callback(value, currentView, update);
+  };
+
+  config.changeListeners.add(listener);
+
+  let active = true;
+
+  return function unsubscribe() {
+    if (!active) return;
+    active = false;
+    config.changeListeners.delete(listener);
+  };
 }
 
 // Read editor content
@@ -266,6 +306,7 @@ export {
   createEditor,
   setLanguage,
   setTheme,
+  onChange,
   getValue,
   setValue,
   setEditorDiagnostics,
