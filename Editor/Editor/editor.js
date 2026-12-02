@@ -1,6 +1,6 @@
 (() => {
   const editorContainer = document.getElementById("editor");
-  const languageControl = document.getElementById("editor-language");
+  const languageTabs = document.querySelectorAll("[data-editor-language]");
   const themeControl = document.getElementById("editor-theme");
   const toolbarStatus = document.getElementById("editor-toolbar-status");
 
@@ -29,19 +29,30 @@
     if (toolbarStatus) toolbarStatus.textContent = message;
   }
 
-  if (languageControl) {
-    languageControl.addEventListener("change", () => {
+  function selectLanguageTab(activeTab) {
+    languageTabs.forEach((tab) => {
+      const isActive = tab === activeTab;
+      tab.classList.toggle("is-active", isActive);
+      tab.setAttribute("aria-selected", String(isActive));
+      tab.tabIndex = isActive ? 0 : -1;
+    });
+  }
+
+  languageTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const language = tab.dataset.editorLanguage;
+
       try {
-        engine.setLanguage(editorView, languageControl.value);
+        engine.setLanguage(editorView, language);
+        selectLanguageTab(tab);
         showToolbarError("");
         editorView.focus();
       } catch (error) {
-        languageControl.value = "html";
         showToolbarError("Could not change language.");
         console.error("AlfaCodeNow language change failed:", error);
       }
     });
-  }
+  });
 
   if (themeControl) {
     themeControl.addEventListener("change", () => {
