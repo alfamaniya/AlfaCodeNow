@@ -73,8 +73,8 @@ Limitations:
 ----------------------
 - [ ] Document every existing Engine function: name, arguments, return value, errors.
 - [ ] Confirm language and theme use Compartments (reconfigure, not recreate).
-- [ ] Add (if missing) a change listener for dirty state, preview and diagnostics.
-- [ ] Add (if missing) per-document EditorState create/get/swap functions.
+- [x] Add a change listener for dirty state, preview and diagnostics.
+- [x] Add per-document EditorState create/get/swap functions.
 - [ ] Add (if missing) focus, cursor/selection get/set, scroll-to-position.
 - [ ] Add (if missing) destroy functions for EditorView and MergeView.
 - [ ] Verify repeated create/destroy leaves no duplicate editors or listeners.
@@ -341,9 +341,10 @@ Accessibility, mobile and security checks apply in every phase.
 
 CURRENT NEXT TASK
 -----------------
-Phase 0: inspect the latest repository state, document the Engine API, then list
-the exact files for the Phase 1 toolbar and obtain approval where required.
-Do not start unrelated features while a test is pending.
+Phase 2 — Documents: define the document/file data model (id, name, language,
+content, saved version, dirty state and updatedAt), then implement the document
+manager and tabs using the Engine document-state API. Keep persistence and cloud
+storage separate until their save and security decisions are defined.
 
 CHANGE LOG
 ----------
@@ -426,8 +427,8 @@ Date | Task | Files | Commit SHA | Test result
 --------------------
 - [ ] همه توابع موجود Engine مستند شوند: نام، ورودی‌ها، خروجی‌ها و خطاها.
 - [ ] تأیید شود تغییر زبان و تم با Compartment و reconfigure انجام می‌شود، نه ساخت مجدد.
-- [ ] در صورت نبود، شنونده تغییرات برای وضعیت ذخیره، Preview و Diagnostics اضافه شود.
-- [ ] در صورت نبود، توابع ساخت/دریافت/تعویض EditorState جداگانه هر سند اضافه شوند.
+- [x] شنونده تغییرات برای وضعیت ذخیره، Preview و Diagnostics اضافه شد.
+- [x] توابع ساخت/دریافت/تعویض EditorState جداگانه هر سند اضافه شدند.
 - [ ] در صورت نبود، فوکوس، خواندن/تنظیم مکان‌نما و انتخاب متن و پرش به موقعیت اضافه شوند.
 - [ ] در صورت نبود، توابع نابودسازی EditorView و MergeView اضافه شوند.
 - [ ] ساخت و نابودسازی مکرر نباید Editor یا شنونده تکراری باقی بگذارد.
@@ -692,14 +693,17 @@ Factory Reset:
 
 کار بعدی
 --------
-فاز ۰: بررسی آخرین وضعیت مخزن، مستندسازی API موتور، سپس ارائه فهرست دقیق
-فایل‌های فاز ۱ برای نوار ابزار و دریافت تأیید در موارد لازم.
+فاز دوم — اسناد: مدل داده سند/فایل شامل شناسه، نام، زبان، محتوا، نسخه ذخیره‌شده،
+وضعیت تغییرات و زمان به‌روزرسانی تعریف شود؛ سپس مدیر اسناد و تب‌ها با استفاده از
+API وضعیت اسناد موتور پیاده‌سازی شوند. ذخیره‌سازی محلی و ابری تا تعیین تصمیم‌های
+ذخیره و امنیت، جداگانه باقی بمانند.
 تا زمان روشن‌شدن نتیجه آزمایش، قابلیت نامرتبط آغاز نشود.
 
 گزارش تغییرات
 -------------
 تاریخ | کار | فایل‌ها | SHA کامیت | نتیجه آزمایش
 -----|-----|--------|-----------|------------
+2026-12-02 | Added independent document-state API and automated coverage | Engine/src/main.js, Engine/API.md, Engine/test/document-state.test.cjs, Engine/package.json, Engine/dist/codemirror.js, Engine/dist/codemirror.cjs | 4243ca6; 2a2ec9f; 621df9e; 136ec48; 737f489; 7ce4439 | GitHub Actions build and document-state test passed
 
 
 یادآوری
