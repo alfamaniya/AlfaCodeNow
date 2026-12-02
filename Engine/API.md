@@ -77,6 +77,12 @@ This document describes the public API currently exported by `Engine/src/main.js
 - **setSelection:** accepts that serialized value or a cursor/range object such as `{ anchor: 4, head: 8 }`; rejects malformed selections and offsets outside the current document.
 - Both require an active Engine-owned EditorView.
 
+### `setLanguage(view, language)` and `setTheme(view, theme)`
+
+- Both require an active Engine-owned EditorView.
+- Unsupported language or theme values are rejected rather than silently leaving the editor in an unexpected state.
+- Editor creation validates the requested language, theme, and extensions collection before allocating the EditorView.
+
 ### `focusEditor(view)` and `scrollToPosition(view, position, options = {})`
 
 - **focusEditor:** moves keyboard focus to an active Engine-owned editor.
