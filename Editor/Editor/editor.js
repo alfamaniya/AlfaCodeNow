@@ -3,6 +3,8 @@
   const tabsContainer = document.getElementById("document-tabs");
   const addDocumentButton = document.getElementById("document-add-button");
   const themeSwitch = document.getElementById("editor-theme-toggle");
+  const undoButton = document.getElementById("editor-undo-button");
+  const redoButton = document.getElementById("editor-redo-button");
   const languageSelect = document.getElementById("editor-language-select");
   const toolbarStatus = document.getElementById("editor-toolbar-status");
   const previewContainer = document.getElementById("preview");
@@ -34,6 +36,11 @@
 
   function showToolbarStatus(message) {
     if (toolbarStatus) toolbarStatus.textContent = message;
+  }
+
+  function updateHistoryControls() {
+    if (undoButton) undoButton.disabled = !engine.canUndo(editorView);
+    if (redoButton) redoButton.disabled = !engine.canRedo(editorView);
   }
 
   const editorView = engine.createEditor({
@@ -143,6 +150,7 @@
       tabsContainer.appendChild(tab);
     });
     languageSelect.value = active.language;
+    updateHistoryControls();
     showToolbarStatus(active.name + (active.dirty ? " · Unsaved" : " · No changes"));
     schedulePreview();
   }
@@ -158,6 +166,20 @@
       console.error("AlfaCodeNow language change failed:", error);
     }
   });
+
+  if (undoButton) {
+    undoButton.addEventListener("click", () => {
+      if (engine.undo(editorView)) editorView.focus();
+      updateHistoryControls();
+    });
+  }
+
+  if (redoButton) {
+    redoButton.addEventListener("click", () => {
+      if (engine.redo(editorView)) editorView.focus();
+      updateHistoryControls();
+    });
+  }
 
   addDocumentButton.addEventListener("click", () => {
     const name = window.prompt("New file name", "untitled.html");
