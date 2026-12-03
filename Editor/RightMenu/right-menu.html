@@ -6,7 +6,23 @@
     <nav class="right-menu-actions" aria-label="Main navigation">
       <button class="right-menu-button" type="button">Dashboard</button>
       <button class="right-menu-button" type="button">My Projects</button>
-      <button class="right-menu-button" type="button">Account</button>
+      <div class="right-menu-account-group">
+        <button
+          class="right-menu-button right-menu-account-toggle"
+          id="right-menu-account-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="right-menu-account-submenu"
+        >
+          <span>Account</span>
+          <span class="right-menu-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="right-menu-submenu" id="right-menu-account-submenu" hidden>
+          <a class="right-menu-subitem" href="./Account/index.html?section=profile">Profile</a>
+          <a class="right-menu-subitem" href="./Account/index.html?section=security">Security</a>
+          <a class="right-menu-subitem" href="./Account/index.html?section=preferences">Preferences</a>
+        </div>
+      </div>
     </nav>
   </aside>
 </div>

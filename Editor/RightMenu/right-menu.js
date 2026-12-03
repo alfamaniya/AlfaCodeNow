@@ -3,7 +3,7 @@ async function initializeRightMenu() {
   if (!toggleButton) return;
 
   try {
-    const response = await fetch(new URL("./right-menu.html?v=20261203-1", import.meta.url));
+    const response = await fetch(new URL("./right-menu.html?v=20261203-2", import.meta.url));
     if (!response.ok) throw new Error("HTTP " + response.status);
 
     const markup = await response.text();
@@ -17,9 +17,19 @@ async function initializeRightMenu() {
 
     document.body.append(overlay);
 
+    const accountToggle = overlay.querySelector("#right-menu-account-toggle");
+    const accountSubmenu = overlay.querySelector("#right-menu-account-submenu");
+
+    const closeAccountSubmenu = () => {
+      if (!accountToggle || !accountSubmenu) return;
+      accountToggle.setAttribute("aria-expanded", "false");
+      accountSubmenu.hidden = true;
+    };
+
     const closeMenu = () => {
       if (overlay.hidden) return;
       overlay.hidden = true;
+      closeAccountSubmenu();
       toggleButton.setAttribute("aria-expanded", "false");
       toggleButton.setAttribute("aria-label", "Open navigation menu");
       toggleButton.focus();
@@ -32,6 +42,14 @@ async function initializeRightMenu() {
       const firstButton = overlay.querySelector(".right-menu-button");
       if (firstButton) firstButton.focus();
     };
+
+    if (accountToggle && accountSubmenu) {
+      accountToggle.addEventListener("click", () => {
+        const expanded = accountToggle.getAttribute("aria-expanded") === "true";
+        accountToggle.setAttribute("aria-expanded", String(!expanded));
+        accountSubmenu.hidden = expanded;
+      });
+    }
 
     toggleButton.addEventListener("click", () => {
       if (overlay.hidden) openMenu();

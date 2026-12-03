@@ -57,9 +57,48 @@
   background: var(--interface-hover, #294766);
 }
 .right-menu-button:active { transform: translateY(1px); }
-.right-menu-button:focus-visible {
+.right-menu-button:focus-visible,
+.right-menu-subitem:focus-visible {
   outline: 2px solid var(--interface-accent, #65a8ee);
   outline-offset: 2px;
+}
+.right-menu-account-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.right-menu-chevron {
+  color: var(--interface-muted, #9aacc2);
+  font-size: 17px;
+  line-height: 1;
+  transition: transform .18s ease;
+}
+.right-menu-account-toggle[aria-expanded="true"] .right-menu-chevron {
+  transform: rotate(180deg);
+}
+.right-menu-submenu {
+  display: grid;
+  gap: 6px;
+  padding: 8px 0 2px 13px;
+}
+.right-menu-submenu[hidden] { display: none; }
+.right-menu-subitem {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--interface-border, #344b67);
+  border-radius: 7px;
+  background: var(--interface-page, #101b2b);
+  color: var(--interface-text, #edf4ff);
+  font: 600 11px system-ui, sans-serif;
+  text-decoration: none;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.right-menu-subitem:hover {
+  border-color: var(--interface-accent, #65a8ee);
+  background: var(--interface-hover, #294766);
 }
 @keyframes right-menu-backdrop-in {
   from { opacity: 0; }
@@ -70,7 +109,7 @@
   to { opacity: 1; transform: translateX(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .right-menu-overlay, .right-menu-panel { animation: none; }
+  .right-menu-overlay, .right-menu-panel, .right-menu-chevron { animation: none; transition: none; }
 }
 @media (max-width: 640px) {
   .right-menu-panel { width: min(340px, 88vw); padding: 18px 13px; }

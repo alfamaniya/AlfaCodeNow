@@ -29,7 +29,7 @@ async function loadHeader() {
       "./Features/logout.js?v=20261203-2",
       "../Settings/settings.js?v=20261203-1",
       "../LeftMenu/tree.js?v=20261203-1",
-      "../RightMenu/right-menu.js?v=20261203-1"
+      "../RightMenu/right-menu.js?v=20261203-2"
     ];
     const results = await Promise.allSettled(featureModules.map(path => import(path)));
     results.forEach((result, index) => {
