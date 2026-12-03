@@ -41,6 +41,7 @@ test("document states keep content, selection, language settings and undo histor
     engine.setValue(view, "first edited");
     view.dispatch({ selection: { anchor: 3 } });
     const firstState = engine.getDocumentState(view);
+    assert.equal(engine.canUndo(view), true);
 
     const secondState = engine.createDocumentState(view, {
       doc: "second",
@@ -50,24 +51,23 @@ test("document states keep content, selection, language settings and undo histor
 
     engine.setDocumentState(view, secondState);
     assert.equal(engine.getValue(view), "second");
+    assert.equal(engine.canUndo(view), false);
 
     engine.setValue(view, "second edited");
     const updatedSecondState = engine.getDocumentState(view);
 
     engine.setDocumentState(view, firstState);
     assert.equal(engine.getValue(view), "first edited");
+    assert.equal(engine.canUndo(view), true);
     assert.equal(view.state.selection.main.anchor, 3);
-    view.focus();
-    view.contentDOM.dispatchEvent(new dom.window.KeyboardEvent("keydown", {
-      key: "z",
-      ctrlKey: true,
-      bubbles: true,
-      cancelable: true
-    }));
+    assert.equal(engine.undo(view), true);
     assert.equal(engine.getValue(view), "first");
+    assert.equal(engine.canRedo(view), true);
 
     engine.setDocumentState(view, updatedSecondState);
     assert.equal(engine.getValue(view), "second edited");
+    assert.equal(engine.canUndo(view), true);
+    assert.equal(engine.canRedo(view), false);
 
     assert.throws(
       () => engine.setDocumentState(otherView, firstState),
