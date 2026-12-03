@@ -523,3 +523,30 @@ body {
     padding-left: 15px;
   }
 }
+
+
+/* Map the selected interface palette to the application's existing UI tokens.
+   The editor's CodeMirror theme remains controlled independently by editor.js. */
+body[class*="palette-"] {
+  --app-background: var(--interface-page);
+  --app-text: var(--interface-text);
+  --app-header-background: var(--interface-header);
+  --app-border: var(--interface-border);
+  --app-footer-text: var(--interface-text-muted);
+  --panel-background: var(--interface-surface);
+  --panel-title-background: var(--interface-header);
+  --panel-title-text: var(--interface-text-muted);
+  --editor-toolbar-background: var(--interface-surface);
+  --editor-toolbar-text: var(--interface-text-muted);
+  --editor-toolbar-border: var(--interface-border);
+  --editor-bottombar-background: var(--interface-header);
+  --editor-tabbar-background: var(--interface-page);
+  --editor-tabbar-border: var(--interface-border);
+  --editor-tab-background: var(--interface-surface);
+  --editor-tab-text: var(--interface-text);
+  --editor-tab-hover-background: var(--interface-hover);
+  --editor-tab-hover-text: var(--interface-text);
+  --theme-switch-track-background: var(--interface-hover);
+  --theme-switch-track-border: var(--interface-border);
+  --theme-switch-thumb: var(--interface-text);
+}
