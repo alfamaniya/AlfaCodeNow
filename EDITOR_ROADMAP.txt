@@ -297,7 +297,7 @@
 
 ۱۲. تنظیمات و ترجیحات
 ---------------------
-- [x] پنجره Settings از هدر اصلی باز می‌شود و ساختار منوی کناری و محتوای بخش تنظیمات دارد.
+- [x] پنجره Settings از زیرمنوی Settings در منوی سمت راست باز می‌شود و بخش Interface Colors را نمایش می‌دهد.
 - [x] انتخاب پالت رابط کاربری از میان ۱۲ گزینه انجام می‌شود و انتخاب در مرورگر باقی می‌ماند.
 - [x] تغییر پالت رابط کاربری از تم مستقل ویرایشگر جدا است.
 - [x] آزمایش دستی موبایل: بازشدن پنجره، انتخاب پالت، حفظ انتخاب پس از تازه‌سازی، استقلال دو سیستم رنگ، بستن با دکمه × و لمس فضای بیرون پنجره موفق بود.
@@ -427,6 +427,7 @@
 -------------
 تاریخ | شرح کار | فایل‌های مرتبط | شناسه Commit | نتیجه بررسی
 -----|---------|---------------|--------------|-------------
+۱۴۰۵/۰۹/۱۲ | انتقال گزینه‌های Tree و Settings از هدر به منوی سمت راست و افزودن زیرمنوی Interface Colors | Editor/Header/، Editor/RightMenu/، Editor/Settings/، Editor/LeftMenu/، index.html، Editor/index.html، Editor/Login/index.html، Editor/Account/index.html، README.md | در انتظار ثبت نهایی | پیاده‌سازی انجام شد؛ آزمایش دستی منو و بازشدن هر دو پنجره هنوز باقی است.
 ۱۴۰۵/۰۹/۱۲ | یکپارچه‌سازی Header و منوی ناوبری برای صفحات واردشده و حذف دکمه‌های بازگشت از هدر | index.html، Editor/index.html، Editor/Login/index.html، Editor/Header/، Editor/RightMenu/، Editor/Account/ | faaffdce1a1b3c18bf107f2c41402eda6a0fc6b1؛ 62d72e42dad1fbd027e2573713522a7f4a93bcc8؛ 7a3094899c55f5e51a60afc62f874642012b2ede | تغییرات از GitHub دوباره دریافت و SHAها بررسی شدند؛ نمایش منو در صفحات دارای نشست معتبر به بررسی دستی نیاز دارد.
 ۱۴۰۵/۰۹/۱۲ | یکپارچه‌سازی صفحه ورود و ثبت‌نام با Header و Footer مشترک و افزودن Back to Home در هدر | index.html، Editor/index.html، Editor/Login/index.html، Editor/Login/style.css، Editor/Header/header.html، Editor/Header/header.js | e8741c52310ee25cf797358a11eee0371b5b643b؛ 12c251e661b2b5af7384f1499e12e897fd8b3fb6 | کاربر نمایش هدر، فوتر، فرم ورود و تب ثبت‌نام را در مرورگر آزمایش و تأیید کرد.
 ۱۴۰۵/۰۹/۱۲ | تغییر مسیر دکمه Open Editor صفحه خوش‌آمدگویی به صفحه ورود | Editor/Welcome/index.html | cf4803340fc58ee67c32b1569fa0a3772f8618f5 | کاربر مسیر جدید را در مرورگر آزمایش و تأیید کرد.
