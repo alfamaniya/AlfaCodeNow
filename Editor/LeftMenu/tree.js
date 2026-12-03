@@ -25,14 +25,14 @@ function createEmptyMessage(message) {
   treeContent.replaceChildren(paragraph);
 }
 
-function createElementLabel(element) {
+function createElementLabel(element, isOpen = false) {
   const row = document.createElement("div");
   row.className = "tree-item-row";
 
   const disclosure = document.createElement("span");
   disclosure.className = "tree-disclosure";
   disclosure.setAttribute("aria-hidden", "true");
-  disclosure.textContent = element.children.length ? "▾" : "•";
+  disclosure.textContent = element.children.length ? (isOpen ? "▾" : "▸") : "•";
 
   const tag = document.createElement("code");
   tag.className = "tree-tag";
@@ -73,7 +73,7 @@ function buildElementNode(element, isRoot = false) {
   details.open = isRoot;
   const summary = document.createElement("summary");
   summary.className = "tree-item-summary";
-  summary.append(createElementLabel(element));
+  summary.append(createElementLabel(element, isRoot));
   details.append(summary);
 
   const childList = document.createElement("ul");
