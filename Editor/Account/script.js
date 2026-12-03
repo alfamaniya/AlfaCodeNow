@@ -67,7 +67,7 @@ if (!configured) {
   const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
     if ((event === "SIGNED_OUT" || event === "USER_DELETED") && !redirecting) {
       redirecting = true;
-      redirectToLogin();
+      window.location.replace("../../index.html");
     }
   });
 
