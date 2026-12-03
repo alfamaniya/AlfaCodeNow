@@ -41,10 +41,6 @@
   cursor: wait;
 }
 
-.button-import { background: #193b65; border-color: #2863a5; }
-.button-export { background: #174b3a; border-color: #267653; }
-.button-clear { background: #5a292f; border-color: #94414b; }
-.button-reset { background: #5a4a20; border-color: #9b7c2d; color: #fff3c4; }
 .button-home { background: #193b65; border-color: #2863a5; }
 .button-logout { background: #5a292f; border-color: #94414b; }
 
@@ -72,4 +68,3 @@
 
 .button-settings { background: #30364a; border-color: #59627c; color: #f7f8fc; }
 .button-settings:hover { background: #414b68; }
-
