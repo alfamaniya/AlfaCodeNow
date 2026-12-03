@@ -1,0 +1,329 @@
+/* AlfaCodeNow Interface Theme System
+ * Palette definitions and isolated preview styles.
+ * These tokens are not connected to the application yet.
+ */
+
+.palette-ocean {
+  --interface-page: #101b2b;
+  --interface-surface: #17263a;
+  --interface-surface-raised: #203650;
+  --interface-header: #142238;
+  --interface-text: #edf4ff;
+  --interface-text-muted: #a9bad0;
+  --interface-border: #344b67;
+  --interface-accent: #65a8ee;
+  --interface-accent-strong: #347fca;
+  --interface-accent-contrast: #08182a;
+  --interface-hover: #294766;
+  --interface-input: #101f32;
+  --interface-success: #63c49a;
+  --interface-warning: #e8bd69;
+  --interface-danger: #ed8585;
+  --interface-shadow: 20, 38, 60;
+}
+
+.palette-ember {
+  --interface-page: #241a1b;
+  --interface-surface: #332426;
+  --interface-surface-raised: #493033;
+  --interface-header: #2b2022;
+  --interface-text: #fff1ec;
+  --interface-text-muted: #d0aaa2;
+  --interface-border: #654348;
+  --interface-accent: #f08a62;
+  --interface-accent-strong: #d96545;
+  --interface-accent-contrast: #291512;
+  --interface-hover: #5a393b;
+  --interface-input: #2a1e20;
+  --interface-success: #83c49a;
+  --interface-warning: #f0c16e;
+  --interface-danger: #f28a86;
+  --interface-shadow: 45, 24, 25;
+}
+
+.palette-forest {
+  --interface-page: #17241e;
+  --interface-surface: #203229;
+  --interface-surface-raised: #2c4437;
+  --interface-header: #1b2b23;
+  --interface-text: #eff8ef;
+  --interface-text-muted: #b2c9b5;
+  --interface-border: #405d49;
+  --interface-accent: #a7c96d;
+  --interface-accent-strong: #7fa84b;
+  --interface-accent-contrast: #182312;
+  --interface-hover: #385542;
+  --interface-input: #1a2a21;
+  --interface-success: #72c99b;
+  --interface-warning: #e5c76e;
+  --interface-danger: #e58b83;
+  --interface-shadow: 20, 42, 28;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  padding: 32px 20px 48px;
+  background: #0c111a;
+  color: #edf2fa;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.preview-page {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+}
+
+.page-heading {
+  margin-bottom: 26px;
+}
+
+.page-heading h1 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 4vw, 34px);
+  letter-spacing: -0.04em;
+}
+
+.page-heading p {
+  max-width: 720px;
+  margin: 0;
+  color: #aeb9ca;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.palette-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--interface-border);
+  border-radius: 14px;
+  background: var(--interface-page);
+  box-shadow: 0 14px 34px rgba(var(--interface-shadow), 0.22);
+  color: var(--interface-text);
+}
+
+.palette-card-header {
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--interface-border);
+  background: var(--interface-header);
+}
+
+.palette-card-header h2 {
+  margin: 0 0 5px;
+  font-size: 18px;
+}
+
+.palette-card-header p {
+  margin: 0;
+  color: var(--interface-text-muted);
+  font-size: 12px;
+}
+
+.color-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  padding: 14px 18px 4px;
+}
+
+.color-chip {
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: var(--chip-color);
+}
+
+.palette-preview {
+  margin: 14px;
+  overflow: hidden;
+  border: 1px solid var(--interface-border);
+  border-radius: 10px;
+  background: var(--interface-surface);
+}
+
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--interface-border);
+  background: var(--interface-header);
+}
+
+.preview-brand {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.preview-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.preview-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--interface-text-muted);
+}
+
+.preview-content {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+}
+
+.preview-panel {
+  padding: 12px;
+  border: 1px solid var(--interface-border);
+  border-radius: 8px;
+  background: var(--interface-surface-raised);
+}
+
+.preview-panel-title {
+  margin: 0 0 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.preview-copy {
+  margin: 0 0 10px;
+  color: var(--interface-text-muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.preview-input {
+  width: 100%;
+  min-height: 31px;
+  padding: 0 9px;
+  border: 1px solid var(--interface-border);
+  border-radius: 6px;
+  background: var(--interface-input);
+  color: var(--interface-text);
+  font: inherit;
+  font-size: 10px;
+}
+
+.preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.preview-button {
+  min-height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--interface-accent-strong);
+  border-radius: 6px;
+  background: var(--interface-accent);
+  color: var(--interface-accent-contrast);
+  font: 700 10px system-ui, sans-serif;
+}
+
+.preview-button-secondary {
+  border-color: var(--interface-border);
+  background: var(--interface-hover);
+  color: var(--interface-text);
+}
+
+.preview-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.status-pill {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--interface-hover);
+  color: var(--interface-text);
+  font-size: 9px;
+}
+
+.status-pill.success { color: var(--interface-success); }
+.status-pill.warning { color: var(--interface-warning); }
+.status-pill.danger { color: var(--interface-danger); }
+
+.palette-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+  padding: 0 18px 18px;
+}
+
+.palette-value {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--interface-text-muted);
+  font-size: 10px;
+}
+
+.palette-value-swatch {
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  background: var(--value-color);
+}
+
+.palette-value code {
+  overflow: hidden;
+  color: var(--interface-text);
+  font: 10px ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-overflow: ellipsis;
+}
+
+.page-note {
+  margin-top: 20px;
+  color: #9eacbf;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 860px) {
+  .palette-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .palette-card {
+    max-width: 620px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 22px 12px 32px;
+  }
+
+  .palette-card-header {
+    padding: 15px;
+  }
+
+  .color-strip {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .palette-values {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+}
