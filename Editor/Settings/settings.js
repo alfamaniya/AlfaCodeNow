@@ -1,10 +1,9 @@
 (() => {
-  const openButton = document.getElementById("open-settings-button");
   const overlay = document.getElementById("settings-overlay");
   const closeButton = document.getElementById("settings-close-button");
   const paletteGrid = document.getElementById("settings-palette-grid");
   const navigationButton = document.getElementById("settings-interface-colors");
-  if (!openButton || !overlay || !closeButton || !paletteGrid || !navigationButton) return;
+  if (!overlay || !closeButton || !paletteGrid || !navigationButton) return;
 
   const palettes = [
     ["ocean", "Deep Ocean"], ["ember", "Ember"], ["forest", "Forest"],
@@ -75,10 +74,10 @@
   }
   function closeSettings() {
     overlay.hidden = true;
-    openButton.focus();
+    document.getElementById("right-menu-toggle")?.focus();
   }
 
-  openButton.addEventListener("click", openSettings);
+  document.addEventListener("alfa:open-settings", openSettings);
   closeButton.addEventListener("click", closeSettings);
   overlay.addEventListener("click", event => {
     if (event.target === overlay) closeSettings();
