@@ -26,7 +26,7 @@ function createEmptyMessage(message) {
 }
 
 function createElementLabel(element, isOpen = false) {
-  const row = document.createElement("div");
+  const row = document.createElement("span");
   row.className = "tree-item-row";
 
   const disclosure = document.createElement("span");
