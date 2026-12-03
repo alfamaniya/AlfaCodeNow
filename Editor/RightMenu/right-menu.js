@@ -1,0 +1,53 @@
+async function initializeRightMenu() {
+  const toggleButton = document.getElementById("right-menu-toggle");
+  if (!toggleButton) return;
+
+  try {
+    const response = await fetch(new URL("./right-menu.html?v=20261203-1", import.meta.url));
+    if (!response.ok) throw new Error("HTTP " + response.status);
+
+    const markup = await response.text();
+    const template = document.createElement("template");
+    template.innerHTML = markup.trim();
+    const overlay = template.content.querySelector("#right-menu-overlay");
+
+    if (!overlay || template.content.children.length !== 1) {
+      throw new Error("The right menu markup is invalid.");
+    }
+
+    document.body.append(overlay);
+
+    const closeMenu = () => {
+      if (overlay.hidden) return;
+      overlay.hidden = true;
+      toggleButton.setAttribute("aria-expanded", "false");
+      toggleButton.setAttribute("aria-label", "Open navigation menu");
+      toggleButton.focus();
+    };
+
+    const openMenu = () => {
+      overlay.hidden = false;
+      toggleButton.setAttribute("aria-expanded", "true");
+      toggleButton.setAttribute("aria-label", "Close navigation menu");
+      const firstButton = overlay.querySelector(".right-menu-button");
+      if (firstButton) firstButton.focus();
+    };
+
+    toggleButton.addEventListener("click", () => {
+      if (overlay.hidden) openMenu();
+      else closeMenu();
+    });
+
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) closeMenu();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !overlay.hidden) closeMenu();
+    });
+  } catch (error) {
+    console.error("AlfaCodeNow right menu could not be loaded:", error);
+  }
+}
+
+initializeRightMenu();

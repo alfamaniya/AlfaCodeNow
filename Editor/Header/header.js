@@ -1,6 +1,6 @@
 async function loadHeader() {
   try {
-    const response = await fetch(new URL("./header.html?v=20261203-2", import.meta.url));
+    const response = await fetch(new URL("./header.html?v=20261203-3", import.meta.url));
     if (!response.ok) throw new Error("HTTP " + response.status);
     const markup = await response.text();
     const template = document.createElement("template");
@@ -16,6 +16,8 @@ async function loadHeader() {
     header.querySelector(".header-auth-actions").hidden = editorPage || authPage;
     header.querySelector(".header-auth-page-actions").hidden = !authPage;
     header.querySelector(".header-workspace-actions").hidden = !editorPage;
+    header.querySelector(".header-menu-toggle").hidden = !editorPage;
+    header.classList.toggle("is-workspace-header", editorPage);
 
     const target = document.getElementById("app-header");
     if (target) target.replaceChildren(header);
@@ -26,7 +28,8 @@ async function loadHeader() {
     const featureModules = [
       "./Features/logout.js?v=20261203-2",
       "../Settings/settings.js?v=20261203-1",
-      "../LeftMenu/tree.js?v=20261203-1"
+      "../LeftMenu/tree.js?v=20261203-1",
+      "../RightMenu/right-menu.js?v=20261203-1"
     ];
     const results = await Promise.allSettled(featureModules.map(path => import(path)));
     results.forEach((result, index) => {

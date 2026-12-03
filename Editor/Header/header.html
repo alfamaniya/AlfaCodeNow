@@ -1,5 +1,13 @@
 <header class="app-header">
-  <a class="header-brand" href="./index.html" aria-label="AlfaCodeNow home">AlfaCodeNow</a>
+  <div class="header-workspace-center">
+    <a class="header-brand" href="./index.html" aria-label="AlfaCodeNow home">AlfaCodeNow</a>
+    <nav class="header-actions header-workspace-actions" aria-label="Workspace actions" hidden>
+      <button class="header-button button-tree" id="open-tree-button" type="button" aria-haspopup="dialog" aria-controls="tree-overlay">Tree</button>
+      <button class="header-button button-settings" id="open-settings-button" type="button" aria-haspopup="dialog" aria-controls="settings-overlay">Settings</button>
+      <a class="header-button button-home" href="../index.html">Back to Welcome</a>
+      <button class="header-button button-logout" type="button">Log out</button>
+    </nav>
+  </div>
   <nav class="header-actions header-auth-actions" aria-label="Account actions">
     <a class="header-button button-login" href="./Editor/Login/index.html">Log in</a>
     <a class="header-button button-signup" href="./Editor/Login/index.html#signup">Sign up</a>
@@ -7,10 +15,5 @@
   <nav class="header-actions header-auth-page-actions" aria-label="Page navigation" hidden>
     <a class="header-button button-home" href="../../index.html">Back to Home</a>
   </nav>
-  <nav class="header-actions header-workspace-actions" aria-label="Workspace actions" hidden>
-    <button class="header-button button-tree" id="open-tree-button" type="button" aria-haspopup="dialog" aria-controls="tree-overlay">Tree</button>
-    <button class="header-button button-settings" id="open-settings-button" type="button" aria-haspopup="dialog" aria-controls="settings-overlay">Settings</button>
-    <a class="header-button button-home" href="../index.html">Back to Welcome</a>
-    <button class="header-button button-logout" type="button">Log out</button>
-  </nav>
+  <button class="header-menu-toggle" id="right-menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="right-menu-overlay" aria-expanded="false" hidden>☰</button>
 </header>
