@@ -51,17 +51,17 @@ body.auth-page {
 .auth-page #app-footer {
   flex: 0 0 auto;
 }
-.auth-page .app-footer {
+body.auth-page .app-footer {
   min-height: 62px;
   height: auto;
   justify-content: space-between;
   padding: 0 6.2%;
 }
-.auth-page .app-footer > span:first-child {
+body.auth-page .app-footer > span:first-child {
   display: inline;
 }
 @media (max-width: 640px) {
-  .auth-page .app-footer {
+  body.auth-page .app-footer {
     justify-content: center;
     padding: 12px 16px;
   }
