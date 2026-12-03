@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#10131d">
   <title>Editor | AlfaCodeNow</title>
   <link rel="stylesheet" href="style.css?v=20261202-2">
-  <link rel="stylesheet" href="Editor/editor.css?v=20261203-2">
+  <link rel="stylesheet" href="Editor/editor.css?v=20261203-3">
   <link rel="stylesheet" href="Header/header.css?v=20261203-1">
   <link rel="stylesheet" href="InterfaceTheme/interface-theme.css?v=20261203-2">
   <link rel="stylesheet" href="Settings/settings.css?v=20261203-1">
   <script type="module" src="Header/header.js?v=20261203-1"></script>
   <script type="module" src="Settings/settings.js?v=20261203-1"></script>
-  <script type="module" src="Auth/auth-guard.js?v=20261202-4"></script>
+  <script type="module" src="Auth/auth-guard.js?v=20261203-1"></script>
 </head>
 <body hidden>
   <main class="workspace">
@@ -36,6 +36,10 @@
       </div>
 
       <div class="editor-bottombar" aria-label="Editor bottom toolbar">
+        <div class="editor-history-actions" role="group" aria-label="Editing history">
+          <button class="editor-history-button" id="editor-undo-button" type="button" aria-label="Undo" title="Undo" disabled>↶</button>
+          <button class="editor-history-button" id="editor-redo-button" type="button" aria-label="Redo" title="Redo" disabled>↷</button>
+        </div>
         <label class="theme-switch" aria-label="Editor color theme"><input id="editor-theme-toggle" type="checkbox" role="switch" aria-label="Use light theme"><span class="theme-switch-track" aria-hidden="true"></span></label>
       </div>
 
