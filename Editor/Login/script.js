@@ -52,7 +52,7 @@ form.addEventListener("submit", async event => {
       if (error) throw error;
       if (!data.session) throw new Error("Sign-in completed, but no active session was created. Please try again.");
       showMessage("Signed in successfully. Redirecting to your workspace...", "success");
-      window.location.replace("../../index.html");
+      window.location.replace("../index.html");
     }
   } catch (error) { showMessage(error.message || "Authentication failed. Please try again.", "error"); }
   finally { submitButton.disabled = false; }

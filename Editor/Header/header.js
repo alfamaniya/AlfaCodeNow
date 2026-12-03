@@ -11,6 +11,7 @@ async function loadHeader() {
     }
 
     const editorPage = Boolean(document.querySelector(".workspace"));
+    header.querySelector(".header-brand").href = editorPage ? "../index.html" : "./index.html";
     header.querySelector(".header-auth-actions").hidden = editorPage;
     header.querySelector(".header-workspace-actions").hidden = !editorPage;
 
