@@ -85,6 +85,35 @@ test("change subscriptions remain independent and unsubscribe safely", () => {
   assert.throws(() => engine.onChange(view, callback), TypeError);
 });
 
+test("undo and redo APIs update the active document history", () => {
+  const view = engine.createEditor({
+    parent: document.getElementById("editor-one"),
+    doc: "before"
+  });
+
+  try {
+    assert.equal(engine.canUndo(view), false);
+    assert.equal(engine.canRedo(view), false);
+
+    engine.setValue(view, "after");
+    assert.equal(engine.canUndo(view), true);
+    assert.equal(engine.canRedo(view), false);
+
+    assert.equal(engine.undo(view), true);
+    assert.equal(engine.getValue(view), "before");
+    assert.equal(engine.canUndo(view), false);
+    assert.equal(engine.canRedo(view), true);
+
+    assert.equal(engine.redo(view), true);
+    assert.equal(engine.getValue(view), "after");
+    assert.equal(engine.canRedo(view), false);
+    assert.equal(engine.undo(view), true);
+    assert.equal(engine.getValue(view), "before");
+  } finally {
+    engine.destroyEditor(view);
+  }
+});
+
 test("merge views can only be destroyed through their owning Engine", () => {
   const mergeView = engine.createMergeView({
     parent: document.getElementById("merge-one"),
