@@ -7,8 +7,11 @@
   <title>Editor | AlfaCodeNow</title>
   <link rel="stylesheet" href="style.css?v=20261202-2">
   <link rel="stylesheet" href="Editor/editor.css?v=20261203-2">
-  <link rel="stylesheet" href="Header/header.css?v=20261202-2">
-  <script type="module" src="Header/header.js?v=20261202-1"></script>
+  <link rel="stylesheet" href="Header/header.css?v=20261203-1">
+  <link rel="stylesheet" href="InterfaceTheme/interface-theme.css?v=20261203-1">
+  <link rel="stylesheet" href="Settings/settings.css?v=20261203-1">
+  <script type="module" src="Header/header.js?v=20261203-1"></script>
+  <script type="module" src="Settings/settings.js?v=20261203-1"></script>
   <script type="module" src="Auth/auth-guard.js?v=20261202-4"></script>
 </head>
 <body hidden>
@@ -46,5 +49,26 @@
   </main>
 
   <footer class="app-footer">AlfaCodeNow</footer>
+
+  <div class="settings-overlay" id="settings-overlay" hidden>
+    <section class="settings-window" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <aside class="settings-sidebar">
+        <h2 class="settings-sidebar-title" id="settings-title">Settings</h2>
+        <nav class="settings-navigation" aria-label="Settings sections">
+          <button id="settings-interface-colors" type="button" aria-current="page">Interface Colors</button>
+        </nav>
+      </aside>
+      <div class="settings-main">
+        <header class="settings-main-header">
+          <h2>Interface Colors</h2>
+          <button class="settings-close" id="settings-close-button" type="button" aria-label="Close settings">×</button>
+        </header>
+        <section class="settings-section" aria-label="Interface color palettes">
+          <p class="settings-section-description">Choose a color palette for the application interface. The code editor color theme is controlled separately.</p>
+          <div class="settings-palette-grid" id="settings-palette-grid"></div>
+        </section>
+      </div>
+    </section>
+  </div>
 </body>
 </html>
