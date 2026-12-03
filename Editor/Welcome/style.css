@@ -100,3 +100,12 @@ body.light .sidebar{background:#fff}body.light .brand{color:#252b40}body.light .
 .main-content {
   grid-column: auto;
 }
+
+
+/* Decorative welcome actions remain visible without interactive behavior. */
+.landing-page .button:disabled,
+.landing-page .action-card:disabled {
+  opacity: 1;
+  cursor: default;
+  pointer-events: none;
+}

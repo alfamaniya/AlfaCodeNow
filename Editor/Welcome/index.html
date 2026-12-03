@@ -5,10 +5,9 @@
     <p class="welcome-description">Welcome to AlfaCodeNow. A focused space to write, build, experiment, and bring your next great idea to life.</p>
     <div class="hero-actions">
       <a class="button button-primary" href="./Editor/index.html"><span>↗</span> Open Editor</a>
-      <button class="button button-secondary" id="newFileButton" type="button"><span>＋</span> Create new file</button>
-      <button class="button button-secondary" id="openFolderButton" type="button"><span>↗</span> Open a folder</button>
-      <input id="folderInput" class="visually-hidden" type="file" webkitdirectory multiple aria-label="Choose a project folder">
-    </div>
+      <button class="button button-secondary" id="newFileButton" type="button" disabled><span>＋</span> Create new file</button>
+      <button class="button button-secondary" id="openFolderButton" type="button" disabled><span>↗</span> Open a folder</button>
+      </div>
   </div>
   <div class="hero-art" aria-hidden="true">
     <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -36,15 +35,15 @@
     <span class="section-note">Choose your next move</span>
   </div>
   <div class="action-grid">
-    <button class="action-card" id="cardNewFile" type="button">
+    <button class="action-card" id="cardNewFile" type="button" disabled>
       <span class="card-icon icon-purple">＋</span><span class="card-arrow">↗</span>
       <strong>New file</strong><span>Start with a clean canvas and turn an idea into code.</span>
     </button>
-    <button class="action-card" id="cardOpenFolder" type="button">
+    <button class="action-card" id="cardOpenFolder" type="button" disabled>
       <span class="card-icon icon-blue">▱</span><span class="card-arrow">↗</span>
       <strong>Open a project</strong><span>Choose a local folder and continue where you left off.</span>
     </button>
-    <button class="action-card" id="cardClone" type="button">
+    <button class="action-card" id="cardClone" type="button" disabled>
       <span class="card-icon icon-green">⌘</span><span class="card-arrow">↗</span>
       <strong>Clone repository</strong><span>Bring a project from Git into your workspace.</span>
     </button>
