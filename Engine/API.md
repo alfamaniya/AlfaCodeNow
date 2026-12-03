@@ -122,6 +122,13 @@ This document describes the public API currently exported by `Engine/src/main.js
 - These functions are intended for updating toolbar button availability after edits and document switches.
 - Both functions require an active Engine-owned EditorView.
 
+### `onUpdate(view, callback)`
+
+- Subscribes to editor state updates, including document edits, undo/redo operations, and document-state switches.
+- The callback receives `(update, view)`.
+- Returns an unsubscribe function; repeated calls are safe.
+- Callback errors are logged and do not interrupt editor updates.
+
 ## 4. Diagnostics
 ## ۴. تشخیص خطاها
 
