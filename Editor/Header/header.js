@@ -8,6 +8,7 @@ header.className = "app-header";
 header.innerHTML = `
   <strong class="header-brand">AlfaCodeNow</strong>
   <nav class="header-actions" aria-label="Workspace actions">
+    <button class="header-button button-tree" id="open-tree-button" type="button" aria-haspopup="dialog" aria-controls="tree-overlay">Tree</button>
     <button class="header-button button-settings" id="open-settings-button" type="button" aria-haspopup="dialog" aria-controls="settings-overlay">Settings</button>
     <a class="header-button button-home" href="./Welcome/index.html">Back to Welcome</a>
     <button class="header-button button-logout" type="button">Log out</button>
