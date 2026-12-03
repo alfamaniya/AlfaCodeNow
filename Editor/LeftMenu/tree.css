@@ -100,6 +100,9 @@
   border-left: 1px solid var(--interface-border, #344b67);
 }
 .tree-item { min-width: 0; margin: 3px 0; }
+.tree-item-summary { cursor: pointer; list-style: none; }
+.tree-item-summary::-webkit-details-marker { display: none; }
+.tree-item-summary::marker { content: ""; }
 .tree-item-row {
   min-height: 28px;
   display: flex;
