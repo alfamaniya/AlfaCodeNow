@@ -1,37 +1,40 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../Login/supabase-config.js?v=20261202-2";
+async function loadHeader() {
+  try {
+    const response = await fetch(new URL("./header.html", import.meta.url));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const markup = await response.text();
+    const template = document.createElement("template");
+    template.innerHTML = markup.trim();
 
-const header = document.createElement("header");
-header.className = "app-header";
-header.innerHTML = `
-  <strong class="header-brand">AlfaCodeNow</strong>
-  <nav class="header-actions" aria-label="Workspace actions">
-    <button class="header-button button-tree" id="open-tree-button" type="button" aria-haspopup="dialog" aria-controls="tree-overlay">Tree</button>
-    <button class="header-button button-settings" id="open-settings-button" type="button" aria-haspopup="dialog" aria-controls="settings-overlay">Settings</button>
-    <a class="header-button button-home" href="./Welcome/index.html">Back to Welcome</a>
-    <button class="header-button button-logout" type="button">Log out</button>
-  </nav>
-`;
+    const header = template.content.querySelector("header.app-header");
+    if (!header || template.content.children.length !== 1) {
+      throw new Error("The header markup is invalid.");
+    }
 
-document.body.insertBefore(header, document.body.firstChild);
+    document.body.insertBefore(header, document.body.firstChild);
 
-const logoutButton = header.querySelector(".button-logout");
+    const featureModules = [
+      "./Features/logout.js?v=20261203-1",
+      "../Settings/settings.js?v=20261203-1",
+      "../LeftMenu/tree.js?v=20261203-1"
+    ];
 
-logoutButton.addEventListener("click", async () => {
-  logoutButton.disabled = true;
-  logoutButton.textContent = "Logging out...";
+    const results = await Promise.allSettled(
+      featureModules.map(modulePath => import(modulePath))
+    );
 
-  const { error } = await supabase.auth.signOut();
-
-  if (error) {
-    logoutButton.disabled = false;
-    logoutButton.textContent = "Log out";
-    console.error("AlfaCodeNow sign-out failed:", error);
-    window.alert("Could not log out. Please try again.");
-    return;
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        console.error(
+          `AlfaCodeNow header feature could not be loaded (${featureModules[index]}):`,
+          result.reason
+        );
+      }
+    });
+  } catch (error) {
+    console.error("AlfaCodeNow header could not be loaded:", error);
   }
+}
 
-  window.location.replace("./Login/index.html");
-});
+await loadHeader();
