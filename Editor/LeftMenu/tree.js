@@ -4,7 +4,6 @@ const TREE_API_URL = `https://api.github.com/repos/${REPOSITORY}/git/trees/${BRA
 const RAW_FILE_BASE = `https://raw.githubusercontent.com/${REPOSITORY}/${BRANCH}/`;
 
 const overlay = document.getElementById("tree-overlay");
-const openButton = document.getElementById("open-tree-button");
 const closeButton = document.getElementById("tree-close-button");
 const fileSelect = document.getElementById("tree-file-select");
 const refreshButton = document.getElementById("tree-refresh-button");
@@ -189,10 +188,10 @@ function openTree() {
 function closeTree() {
   overlay.hidden = true;
   document.body.classList.remove("tree-is-open");
-  openButton?.focus();
+  document.getElementById("right-menu-toggle")?.focus();
 }
 
-openButton?.addEventListener("click", openTree);
+document.addEventListener("alfa:open-tree", openTree);
 closeButton?.addEventListener("click", closeTree);
 fileSelect?.addEventListener("change", () => loadHtmlFile(fileSelect.value));
 refreshButton?.addEventListener("click", async () => {
