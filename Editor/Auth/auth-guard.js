@@ -112,7 +112,10 @@ if (!configured) {
 
   supabase.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_OUT" || event === "USER_DELETED") {
-      redirectToLogin();
+      if (redirecting) return;
+      redirecting = true;
+      body.hidden = true;
+      window.location.replace("../index.html");
     }
   });
 

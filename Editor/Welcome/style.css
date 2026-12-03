@@ -87,3 +87,16 @@ body.light .sidebar{background:#fff}body.light .brand{color:#252b40}body.light .
 @media(max-width:760px){.app-shell{display:block}.sidebar{position:relative;width:100%;height:62px;padding:0 18px;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line)}.sidebar-label,.nav-item,.sidebar-bottom{display:none}.brand{padding:0}.main-content{padding:0 22px}.topbar{height:60px;gap:10px}.breadcrumb{gap:6px;white-space:nowrap;font-size:11px;flex:0 1 auto;min-width:0}.topbar-actions{gap:8px;flex:0 0 auto}.topbar-actions .status{display:none}.login-button{white-space:nowrap;flex:0 0 auto;padding:10px 12px;font-size:11px}.icon-button{flex:0 0 33px}.welcome-section{grid-template-columns:1fr;padding:48px 0 25px;gap:12px}.hero-art{height:245px;transform:none}.code-window{width:min(88%,390px)}.chip-top{right:0}.chip-bottom{left:0}.action-grid{grid-template-columns:1fr}.action-card{min-height:130px}.card-icon{margin-bottom:12px}.footer{gap:12px;flex-wrap:wrap;padding:16px 0}.section-note{display:none}}
 @media(max-width:420px){.main-content{padding:0 17px}h1{font-size:46px;letter-spacing:-2.7px}.welcome-description{font-size:13px}.hero-actions{gap:8px}.button{padding:11px 12px}.hero-art{height:220px}.code-window{height:205px}.code-lines{font-size:9px}.chip-top,.chip-bottom{font-size:9px;padding:8px}.footer>span:last-child{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Shared landing-page shell: the header and footer are loaded by the root template. */
+.landing-page {
+  display: flex;
+  flex-direction: column;
+}
+.landing-page #welcome-content {
+  flex: 1;
+  width: 100%;
+}
+.main-content {
+  grid-column: auto;
+}

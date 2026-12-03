@@ -1,104 +1,52 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10131d">
-  <meta name="description" content="Welcome to AlfaCodeNow — your space to build something great.">
-  <title>Welcome | AlfaCodeNow</title>
-  <link rel="stylesheet" href="style.css?v=20261202-1">
-  <script type="module" src="script.js?v=20261202-1"></script>
-</head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar" aria-label="Main navigation">
-      <a class="brand" href="#" aria-label="AlfaCodeNow home">
-        <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span>Alfa<span class="brand-light">CodeNow</span></span>
-      </a>
-      <div class="sidebar-label">WORKSPACE</div>
-      <a class="nav-item active" href="#home"><span class="nav-icon">⌂</span> Welcome</a>
-      <a class="nav-item" href="#start"><span class="nav-icon">▧</span> Get started</a>
-      <div class="sidebar-bottom">
-        <div class="sidebar-divider"></div>
-        <div class="profile">
-          <div class="avatar">A</div>
-          <div><strong id="profileName">Developer</strong><small id="profileEmail">Personal workspace</small></div>
-          <span class="online-dot" aria-label="Online"></span>
-        </div>
-      </div>
-    </aside>
-
-    <main class="main-content" id="home">
-      <header class="topbar">
-        <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong>Welcome</strong></div>
-        <div class="topbar-actions">
-          <a class="button button-primary login-button" id="authAction" href="../Login/index.html">Log in</a>
-          <span class="status"><i></i> All systems ready</span>
-          <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">◐</button>
-        </div>
-      </header>
-
-      <section class="welcome-section">
-        <div class="welcome-copy">
-          <div class="eyebrow"><span class="sparkle">✦</span> YOUR CREATIVE WORKSPACE</div>
-          <h1>Ideas become<br><span>things here.</span></h1>
-          <p class="welcome-description">Welcome to AlfaCodeNow. A focused space to write, build, experiment, and bring your next great idea to life.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="../index.html"><span>↗</span> Open Editor</a>
-            <button class="button button-secondary" id="newFileButton" type="button"><span>＋</span> Create new file</button>
-            <button class="button button-secondary" id="openFolderButton" type="button"><span>↗</span> Open a folder</button>
-            <input id="folderInput" class="visually-hidden" type="file" webkitdirectory multiple aria-label="Choose a project folder">
-          </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <div class="code-window">
-            <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>hello-world.js</span><span class="window-menu">•••</span></div>
-            <div class="code-lines">
-              <div><em>01</em><span class="code-purple">const</span> <span class="code-blue">dream</span> = <span class="code-green">"something great"</span>;</div>
-              <div><em>02</em></div>
-              <div><em>03</em><span class="code-purple">function</span> <span class="code-yellow">build</span>() {</div>
-              <div><em>04</em> &nbsp; <span class="code-purple">return</span> <span class="code-blue">dream</span>;</div>
-              <div><em>05</em>}</div>
-              <div><em>06</em></div>
-              <div><em>07</em><span class="code-yellow">build</span>(); <span class="code-muted">// let's go</span></div>
-            </div>
-            <div class="code-cursor"></div>
-          </div>
-          <div class="floating-chip chip-top"><span>✦</span> Create without limits</div>
-          <div class="floating-chip chip-bottom"><span class="pulse"></span> Ready when you are</div>
-          <div class="glow-orb"></div>
-        </div>
-      </section>
-
-      <section class="start-section" id="start">
-        <div class="section-heading">
-          <div><div class="eyebrow">A GOOD PLACE TO START</div><h2>Jump right in</h2></div>
-          <span class="section-note">Choose your next move</span>
-        </div>
-        <div class="action-grid">
-          <button class="action-card" id="cardNewFile" type="button">
-            <span class="card-icon icon-purple">＋</span><span class="card-arrow">↗</span>
-            <strong>New file</strong><span>Start with a clean canvas and turn an idea into code.</span>
-          </button>
-          <button class="action-card" id="cardOpenFolder" type="button">
-            <span class="card-icon icon-blue">▱</span><span class="card-arrow">↗</span>
-            <strong>Open a project</strong><span>Choose a local folder and continue where you left off.</span>
-          </button>
-          <button class="action-card" id="cardClone" type="button">
-            <span class="card-icon icon-green">⌘</span><span class="card-arrow">↗</span>
-            <strong>Clone repository</strong><span>Bring a project from Git into your workspace.</span>
-          </button>
-        </div>
-      </section>
-
-      <footer class="footer">
-        <span><span class="footer-mark">✳</span> Made for curious minds.</span>
-        <span>ALFACODENOW <b>·</b> BUILD WHAT YOU IMAGINE</span>
-      </footer>
-    </main>
+<section class="welcome-section" id="home">
+  <div class="welcome-copy">
+    <div class="eyebrow"><span class="sparkle">✦</span> YOUR CREATIVE WORKSPACE</div>
+    <h1>Ideas become<br><span>things here.</span></h1>
+    <p class="welcome-description">Welcome to AlfaCodeNow. A focused space to write, build, experiment, and bring your next great idea to life.</p>
+    <div class="hero-actions">
+      <a class="button button-primary" href="./Editor/index.html"><span>↗</span> Open Editor</a>
+      <button class="button button-secondary" id="newFileButton" type="button"><span>＋</span> Create new file</button>
+      <button class="button button-secondary" id="openFolderButton" type="button"><span>↗</span> Open a folder</button>
+      <input id="folderInput" class="visually-hidden" type="file" webkitdirectory multiple aria-label="Choose a project folder">
+    </div>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="code-window">
+      <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>hello-world.js</span><span class="window-menu">•••</span></div>
+      <div class="code-lines">
+        <div><em>01</em><span class="code-purple">const</span> <span class="code-blue">dream</span> = <span class="code-green">"something great"</span>;</div>
+        <div><em>02</em></div>
+        <div><em>03</em><span class="code-purple">function</span> <span class="code-yellow">build</span>() {</div>
+        <div><em>04</em> &nbsp; <span class="code-purple">return</span> <span class="code-blue">dream</span>;</div>
+        <div><em>05</em>}</div>
+        <div><em>06</em></div>
+        <div><em>07</em><span class="code-yellow">build</span>(); <span class="code-muted">// let's go</span></div>
+      </div>
+      <div class="code-cursor"></div>
+    </div>
+    <div class="floating-chip chip-top"><span>✦</span> Create without limits</div>
+    <div class="floating-chip chip-bottom"><span class="pulse"></span> Ready when you are</div>
+    <div class="glow-orb"></div>
+  </div>
+</section>
+<section class="start-section" id="start">
+  <div class="section-heading">
+    <div><div class="eyebrow">A GOOD PLACE TO START</div><h2>Jump right in</h2></div>
+    <span class="section-note">Choose your next move</span>
+  </div>
+  <div class="action-grid">
+    <button class="action-card" id="cardNewFile" type="button">
+      <span class="card-icon icon-purple">＋</span><span class="card-arrow">↗</span>
+      <strong>New file</strong><span>Start with a clean canvas and turn an idea into code.</span>
+    </button>
+    <button class="action-card" id="cardOpenFolder" type="button">
+      <span class="card-icon icon-blue">▱</span><span class="card-arrow">↗</span>
+      <strong>Open a project</strong><span>Choose a local folder and continue where you left off.</span>
+    </button>
+    <button class="action-card" id="cardClone" type="button">
+      <span class="card-icon icon-green">⌘</span><span class="card-arrow">↗</span>
+      <strong>Clone repository</strong><span>Bring a project from Git into your workspace.</span>
+    </button>
+  </div>
+</section>

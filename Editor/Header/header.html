@@ -1,9 +1,13 @@
 <header class="app-header">
-  <strong class="header-brand">AlfaCodeNow</strong>
-  <nav class="header-actions" aria-label="Workspace actions">
+  <a class="header-brand" href="./index.html" aria-label="AlfaCodeNow home">AlfaCodeNow</a>
+  <nav class="header-actions header-auth-actions" aria-label="Account actions">
+    <a class="header-button button-login" href="./Editor/Login/index.html">Log in</a>
+    <a class="header-button button-signup" href="./Editor/Login/index.html#signup">Sign up</a>
+  </nav>
+  <nav class="header-actions header-workspace-actions" aria-label="Workspace actions" hidden>
     <button class="header-button button-tree" id="open-tree-button" type="button" aria-haspopup="dialog" aria-controls="tree-overlay">Tree</button>
     <button class="header-button button-settings" id="open-settings-button" type="button" aria-haspopup="dialog" aria-controls="settings-overlay">Settings</button>
-    <a class="header-button button-home" href="./Welcome/index.html">Back to Welcome</a>
+    <a class="header-button button-home" href="../index.html">Back to Welcome</a>
     <button class="header-button button-logout" type="button">Log out</button>
   </nav>
 </header>

@@ -19,6 +19,6 @@ if (logoutButton) {
       return;
     }
 
-    window.location.replace("./Login/index.html");
+    window.location.replace("../index.html");
   });
 }

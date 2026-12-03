@@ -1,40 +1,38 @@
 async function loadHeader() {
   try {
     const response = await fetch(new URL("./header.html", import.meta.url));
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
+    if (!response.ok) throw new Error("HTTP " + response.status);
     const markup = await response.text();
     const template = document.createElement("template");
     template.innerHTML = markup.trim();
-
     const header = template.content.querySelector("header.app-header");
     if (!header || template.content.children.length !== 1) {
       throw new Error("The header markup is invalid.");
     }
 
-    document.body.insertBefore(header, document.body.firstChild);
+    const editorPage = Boolean(document.querySelector(".workspace"));
+    header.querySelector(".header-auth-actions").hidden = editorPage;
+    header.querySelector(".header-workspace-actions").hidden = !editorPage;
+
+    const target = document.getElementById("app-header");
+    if (target) target.replaceChildren(header);
+    else document.body.insertBefore(header, document.body.firstChild);
+
+    if (!editorPage) return;
 
     const featureModules = [
-      "./Features/logout.js?v=20261203-1",
+      "./Features/logout.js?v=20261203-2",
       "../Settings/settings.js?v=20261203-1",
       "../LeftMenu/tree.js?v=20261203-1"
     ];
-
-    const results = await Promise.allSettled(
-      featureModules.map(modulePath => import(modulePath))
-    );
-
+    const results = await Promise.allSettled(featureModules.map(path => import(path)));
     results.forEach((result, index) => {
       if (result.status === "rejected") {
-        console.error(
-          `AlfaCodeNow header feature could not be loaded (${featureModules[index]}):`,
-          result.reason
-        );
+        console.error("AlfaCodeNow header feature could not be loaded (" + featureModules[index] + "):", result.reason);
       }
     });
   } catch (error) {
     console.error("AlfaCodeNow header could not be loaded:", error);
   }
 }
-
 await loadHeader();

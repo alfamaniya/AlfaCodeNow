@@ -32,6 +32,7 @@ function setMode(next) {
 }
 signInTab.addEventListener("click", () => setMode("signin"));
 signUpTab.addEventListener("click", () => setMode("signup"));
+if (window.location.hash === "#signup") setMode("signup");
 document.getElementById("togglePassword").addEventListener("click", event => {
   const visible = password.type === "text"; password.type = visible ? "password" : "text";
   event.currentTarget.textContent = visible ? "Show" : "Hide";
@@ -51,7 +52,7 @@ form.addEventListener("submit", async event => {
       if (error) throw error;
       if (!data.session) throw new Error("Sign-in completed, but no active session was created. Please try again.");
       showMessage("Signed in successfully. Redirecting to your workspace...", "success");
-      window.location.replace("../Welcome/index.html");
+      window.location.replace("../../index.html");
     }
   } catch (error) { showMessage(error.message || "Authentication failed. Please try again.", "error"); }
   finally { submitButton.disabled = false; }
