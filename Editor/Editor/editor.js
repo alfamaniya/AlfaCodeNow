@@ -191,8 +191,15 @@
     } catch (error) { window.alert(error.message); }
   });
 
-  editorView.dom.addEventListener("input", schedulePreview);
-  editorView.dom.addEventListener("compositionend", schedulePreview);
+  editorView.dom.addEventListener("input", () => {
+    schedulePreview();
+    updateHistoryControls();
+  });
+  editorView.dom.addEventListener("compositionend", () => {
+    schedulePreview();
+    updateHistoryControls();
+  });
+  editorView.dom.addEventListener("keyup", updateHistoryControls);
 
   if (themeSwitch) {
     themeSwitch.checked = currentTheme === "light";
