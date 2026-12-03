@@ -85,11 +85,14 @@ test("change subscriptions remain independent and unsubscribe safely", () => {
   assert.throws(() => engine.onChange(view, callback), TypeError);
 });
 
-test("undo and redo APIs update the active document history", () => {
+test("undo and redo APIs update the active document history and notify toolbar listeners", () => {
   const view = engine.createEditor({
     parent: document.getElementById("editor-one"),
     doc: "before"
   });
+
+  let updateCount = 0;
+  const unsubscribeUpdates = engine.onUpdate(view, () => { updateCount += 1; });
 
   try {
     assert.equal(engine.canUndo(view), false);
@@ -109,7 +112,10 @@ test("undo and redo APIs update the active document history", () => {
     assert.equal(engine.canRedo(view), false);
     assert.equal(engine.undo(view), true);
     assert.equal(engine.getValue(view), "before");
+    assert.ok(updateCount >= 3);
+    assert.throws(() => engine.onUpdate(view, null), TypeError);
   } finally {
+    unsubscribeUpdates();
     engine.destroyEditor(view);
   }
 });
