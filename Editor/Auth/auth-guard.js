@@ -63,7 +63,7 @@ async function startEditor() {
   editorStarted = true;
 
   try {
-    await loadScript("../Engine/dist/codemirror.js?v=20261202-1");
+    await loadScript("../Engine/dist/codemirror.js?v=20261203-2");
     if (redirecting) return;
 
     await loadScript("./Demo/demo-content.js?v=20261202-1");
