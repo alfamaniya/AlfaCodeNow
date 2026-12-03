@@ -3,7 +3,7 @@ async function initializeRightMenu() {
   if (!toggleButton) return;
 
   try {
-    const response = await fetch(new URL("./right-menu.html?v=20261203-3", import.meta.url));
+    const response = await fetch(new URL("./right-menu.html?v=20261203-4", import.meta.url));
     if (!response.ok) throw new Error("HTTP " + response.status);
 
     const markup = await response.text();
@@ -31,6 +31,10 @@ async function initializeRightMenu() {
 
     const accountToggle = overlay.querySelector("#right-menu-account-toggle");
     const accountSubmenu = overlay.querySelector("#right-menu-account-submenu");
+    const settingsToggle = overlay.querySelector("#right-menu-settings-toggle");
+    const settingsSubmenu = overlay.querySelector("#right-menu-settings-submenu");
+    const editorTools = overlay.querySelector(".right-menu-editor-tools");
+    if (!document.querySelector(".workspace")) editorTools?.remove();
 
     const closeAccountSubmenu = () => {
       if (!accountToggle || !accountSubmenu) return;
@@ -42,6 +46,10 @@ async function initializeRightMenu() {
       if (overlay.hidden) return;
       overlay.hidden = true;
       closeAccountSubmenu();
+      if (settingsToggle && settingsSubmenu) {
+        settingsToggle.setAttribute("aria-expanded", "false");
+        settingsSubmenu.hidden = true;
+      }
       toggleButton.setAttribute("aria-expanded", "false");
       toggleButton.setAttribute("aria-label", "Open navigation menu");
       toggleButton.focus();
@@ -62,6 +70,24 @@ async function initializeRightMenu() {
         accountSubmenu.hidden = expanded;
       });
     }
+
+    if (settingsToggle && settingsSubmenu) {
+      settingsToggle.addEventListener("click", () => {
+        const expanded = settingsToggle.getAttribute("aria-expanded") === "true";
+        settingsToggle.setAttribute("aria-expanded", String(!expanded));
+        settingsSubmenu.hidden = expanded;
+      });
+    }
+
+    overlay.querySelector('[data-menu-action="tree"]')?.addEventListener("click", () => {
+      closeMenu();
+      document.dispatchEvent(new Event("alfa:open-tree"));
+    });
+
+    overlay.querySelector('[data-menu-action="open-settings"]')?.addEventListener("click", () => {
+      closeMenu();
+      document.dispatchEvent(new Event("alfa:open-settings"));
+    });
 
     toggleButton.addEventListener("click", () => {
       if (overlay.hidden) openMenu();
