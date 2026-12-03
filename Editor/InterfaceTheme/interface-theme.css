@@ -244,7 +244,7 @@
   box-sizing: border-box;
 }
 
-body {
+.palette-preview-body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
@@ -505,7 +505,7 @@ body {
 }
 
 @media (max-width: 480px) {
-  body {
+  .palette-preview-body {
     padding: 22px 12px 32px;
   }
 
