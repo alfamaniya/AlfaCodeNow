@@ -26,7 +26,7 @@ async function hasValidSession() {
 
 async function loadHeader() {
   try {
-    const response = await fetch(new URL("./header.html?v=20261203-4", import.meta.url));
+    const response = await fetch(new URL("./header.html?v=20261203-5", import.meta.url));
     if (!response.ok) throw new Error("HTTP " + response.status);
     const markup = await response.text();
     const template = document.createElement("template");
@@ -59,12 +59,12 @@ async function loadHeader() {
 
     const featureModules = [
       "./Features/logout.js?v=20261203-3",
-      "../RightMenu/right-menu.js?v=20261203-3"
+      "../RightMenu/right-menu.js?v=20261203-4"
     ];
     if (editorPage) {
       featureModules.push(
-        "../Settings/settings.js?v=20261203-1",
-        "../LeftMenu/tree.js?v=20261203-1"
+        "../Settings/settings.js?v=20261203-2",
+        "../LeftMenu/tree.js?v=20261203-2"
       );
     }
     const results = await Promise.allSettled(featureModules.map(path => import(path)));
