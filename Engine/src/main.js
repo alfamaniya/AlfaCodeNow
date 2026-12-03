@@ -109,6 +109,12 @@ function createConfiguredDocumentState({
       themeConfig.of(themeExtension(theme)),
       EditorView.lineWrapping,
       EditorView.updateListener.of(update => {
+        const editorConfig = editorConfigurations.get(view);
+        for (const listener of [...editorConfig.updateListeners]) {
+          try { listener(update, view); }
+          catch (error) { console.error("Engine onUpdate callback failed:", error); }
+        }
+
         const stateConfig = documentStateConfigurations.get(update.startState);
         if (stateConfig) {
           documentStateConfigurations.set(update.state, stateConfig);
@@ -162,6 +168,7 @@ function createEditor({
   const view = new EditorView({ parent });
   editorConfigurations.set(view, {
     changeListeners: new Set(),
+    updateListeners: new Set(),
     documentStates: new Set(),
     extensions
   });
@@ -276,6 +283,19 @@ function onChange(view, callback) {
   };
 }
 
+// Subscribe to all editor state updates, including edits and document switches.
+function onUpdate(view, callback) {
+  const config = getEditorConfiguration(view);
+  if (typeof callback !== "function") throw new TypeError("onUpdate callback must be a function.");
+  config.updateListeners.add(callback);
+  let active = true;
+  return function unsubscribe() {
+    if (!active) return;
+    active = false;
+    config.updateListeners.delete(callback);
+  };
+}
+
 // Undo or redo the active document while keeping its history in EditorState.
 function undo(view) {
   getEditorConfiguration(view);
@@ -380,6 +400,7 @@ function scrollToPosition(view, position, options = {}) {
 function destroyEditor(view) {
   const config = getEditorConfiguration(view);
   config.changeListeners.clear();
+  config.updateListeners.clear();
   for (const state of config.documentStates) {
     documentStateConfigurations.delete(state);
   }
@@ -550,6 +571,7 @@ export {
   redo,
   canUndo,
   canRedo,
+  onUpdate,
   setEditorDiagnostics,
   clearDiagnostics,
   getDiagnosticCount,
