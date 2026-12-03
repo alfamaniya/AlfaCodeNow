@@ -68,3 +68,8 @@
     font-size: 13px;
   }
 }
+
+
+.button-settings { background: #30364a; border-color: #59627c; color: #f7f8fc; }
+.button-settings:hover { background: #414b68; }
+
