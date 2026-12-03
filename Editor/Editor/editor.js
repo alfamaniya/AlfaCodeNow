@@ -52,6 +52,7 @@
   });
   window.alfaCodeNowEditor = editorView;
   window.alfaCodeNowDocuments = documents;
+  engine.onUpdate(editorView, updateHistoryControls);
 
   const previewFrame = document.createElement("iframe");
   previewFrame.className = "preview-frame";
