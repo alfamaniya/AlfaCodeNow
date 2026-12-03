@@ -423,6 +423,7 @@
 -------------
 تاریخ | شرح کار | فایل‌های مرتبط | شناسه Commit | نتیجه بررسی
 -----|---------|---------------|--------------|-------------
+۱۴۰۵/۰۹/۱۲ | افزودن دکمه‌های Undo و Redo به نوار پایینی، اتصال به تاریخچه مستقل اسناد و افزودن آزمون‌های خودکار | Editor/index.html، Editor/Editor/editor.js، Editor/Editor/editor.css، Editor/Auth/auth-guard.js، Engine/src/main.js، Engine/API.md، Engine/test/editor-api.test.cjs، Engine/test/document-state.test.cjs، README.md، EDITOR_ROADMAP.txt | CI: 47056601674؛ commits: c3ed89e، 9eb3727، 3aa67ee، 70cfcff، 937ad1b، e3f8f6d، ddb634d | Build و آزمون‌های خودکار موفق؛ آزمایش دستی موبایل و دسکتاپ هنوز لازم است.
 ۱۴۰۵/۰۹/۱۲ | ثبت نتیجه آزمایش دستی پنجره Settings و پالت رابط کاربری | README.md، EDITOR_ROADMAP.txt | در انتظار ثبت | شش بررسی موبایل موفق؛ آزمایش Escape و بررسی نهایی دسکتاپ باقی است.
 ۱۴۰۵/۰۹/۱۱ | بررسی هماهنگی تب فعال و ویرایشگر و افزودن آزمون استقلال محتوا، زبان، انتخاب متن و تاریخچه اسناد | Editor/Editor/document-manager.test.cjs، EDITOR_ROADMAP.txt | آزمون: 1da38f1caeecf5df8e19a05e7830c74daa834f70 | منطق مدیریت state مستقل از قبل در کد موجود بود؛ آزمون تکمیلی اضافه شد. اجرای CI و آزمایش دستی مرورگر هنوز لازم است.
 ۱۴۰۵/۰۹/۱۱ | تأیید دستی مدیریت انتخاب زبان پس از آزمایش کاربر و به‌روزرسانی مستند معرفی | README.md، EDITOR_ROADMAP.txt | README: 46503a1889751e03ed729057af26347ec03eb3be | کاربر تغییر زبان و تغییر نام تب به پسوند متناظر را در مرورگر تأیید کرد؛ مورد ۱ مرحله ۲ تکمیل شد.
