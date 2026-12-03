@@ -1,3 +1,29 @@
+async function hasValidSession() {
+  try {
+    const [{ createClient }, config] = await Promise.all([
+      import("https://esm.sh/@supabase/supabase-js@2"),
+      import("../Login/supabase-config.js?v=20261202-1")
+    ]);
+    const { SUPABASE_URL, SUPABASE_ANON_KEY } = config;
+    const configured =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_") &&
+      Boolean(SUPABASE_ANON_KEY) &&
+      !SUPABASE_ANON_KEY.includes("YOUR_");
+    if (!configured) return false;
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !sessionData.session) return false;
+
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    return !userError && userData.user?.id === sessionData.session.user.id;
+  } catch (error) {
+    console.warn("AlfaCodeNow header could not verify the current session:", error);
+    return false;
+  }
+}
+
 async function loadHeader() {
   try {
     const response = await fetch(new URL("./header.html?v=20261203-4", import.meta.url));
@@ -12,13 +38,16 @@ async function loadHeader() {
 
     const editorPage = Boolean(document.querySelector(".workspace"));
     const accountPage = document.body.classList.contains("account-page");
-    const authenticatedPage = editorPage || accountPage;
     const authPage = document.body.classList.contains("auth-page");
+    const signedInPublicPage = !editorPage && !accountPage && await hasValidSession();
+    const authenticatedPage = editorPage || accountPage || signedInPublicPage;
+    const showAccountActions = accountPage || signedInPublicPage;
+
     header.querySelector(".header-brand").href = authenticatedPage ? window.location.href : authPage ? "../../index.html" : "./index.html";
     header.querySelector(".header-auth-actions").hidden = authenticatedPage || authPage;
-    header.querySelector(".header-auth-page-actions").hidden = !authPage;
+    header.querySelector(".header-auth-page-actions").hidden = !authPage || signedInPublicPage;
     header.querySelector(".header-workspace-actions").hidden = !editorPage;
-    header.querySelector(".header-account-actions").hidden = !accountPage;
+    header.querySelector(".header-account-actions").hidden = !showAccountActions;
     header.querySelector(".header-menu-toggle").hidden = !authenticatedPage;
     header.classList.toggle("is-workspace-header", authenticatedPage);
 
