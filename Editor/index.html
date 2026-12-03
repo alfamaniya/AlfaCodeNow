@@ -4,98 +4,85 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10131d">
-  <title>Editor | AlfaCodeNow</title>
-  <link rel="stylesheet" href="style.css?v=20261202-2">
-  <link rel="stylesheet" href="Editor/editor.css?v=20261203-3">
+  <title>AlfaCodeNow | Workspace</title>
+  <link rel="stylesheet" href="style.css?v=20261203-3">
   <link rel="stylesheet" href="Header/header.css?v=20261203-6">
   <link rel="stylesheet" href="InterfaceTheme/interface-theme.css?v=20261203-2">
-  <link rel="stylesheet" href="Settings/settings.css?v=20261203-1">
-  <link rel="stylesheet" href="LeftMenu/tree.css?v=20261203-1">
+  <link rel="stylesheet" href="LeftMenu/left-menu.css?v=20261203-1">
   <link rel="stylesheet" href="RightMenu/right-menu.css?v=20261203-2">
   <link rel="stylesheet" href="Footer/footer.css?v=20261203-1">
-  <script type="module" src="Header/header.js?v=20261203-11"></script>
-  <script type="module" src="Auth/auth-guard.js?v=20261203-2"></script>
-  <script type="module" src="Footer/footer.js?v=20261203-1"></script>
+  <script type="module" src="Header/header.js?v=20261203-12"></script>
+  <script type="module" src="Auth/auth-guard.js?v=20261203-3"></script>
+  <script type="module" src="Footer/footer.js?v=20261203-2"></script>
 </head>
-<body hidden>
-  <main class="workspace">
-    <section class="panel" aria-label="Code editor">
-      <div class="editor-topbar" aria-label="Editor top toolbar">
-        <label class="language-control" for="editor-language-select">
-          <span class="language-control-label">Language</span>
-          <select id="editor-language-select" aria-label="Select editor language">
-            <option value="html">HTML</option>
-            <option value="css">CSS</option>
-            <option value="javascript">JavaScript</option>
-          </select>
-        </label>
-        <div class="editor-topbar-actions">
-          <button class="document-add-button" id="document-add-button" type="button" aria-label="Create new file">+ New File</button>
-        </div>
+<body class="app-shell" hidden>
+  <div id="app-header">
+    <header class="app-header">
+      <div class="header-workspace-center">
+        <a class="header-brand" href="./index.html" aria-label="AlfaCodeNow home">AlfaCodeNow</a>
+        <nav class="header-actions header-workspace-actions" aria-label="Workspace actions" hidden>
+          <button class="header-button button-logout" type="button">Log out</button>
+        </nav>
+        <nav class="header-actions header-account-actions" aria-label="Signed-in account actions" hidden>
+          <button class="header-button button-logout" type="button">Log out</button>
+        </nav>
       </div>
-
-      <div class="document-tabbar">
-        <div class="document-tabs" id="document-tabs" role="tablist" aria-label="Open files"></div>
-      </div>
-
-      <div class="editor-bottombar" aria-label="Editor bottom toolbar">
-        <div class="editor-history-actions" role="group" aria-label="Editing history">
-          <button class="editor-history-button" id="editor-undo-button" type="button" aria-label="Undo" title="Undo" disabled>↶</button>
-          <button class="editor-history-button" id="editor-redo-button" type="button" aria-label="Redo" title="Redo" disabled>↷</button>
-        </div>
-        <label class="theme-switch" aria-label="Editor color theme"><input id="editor-theme-toggle" type="checkbox" role="switch" aria-label="Use light theme"><span class="theme-switch-track" aria-hidden="true"></span></label>
-      </div>
-
-      <div class="panel-content" id="editor"></div>
-    </section>
-
-    <section class="panel" aria-label="Live preview">
-      <div class="panel-title">Preview</div>
-      <div class="panel-content" id="preview"></div>
-    </section>
-  </main>
-
-  <div id="app-footer"></div>
-
-  <div class="tree-overlay" id="tree-overlay" hidden>
-    <section class="tree-window" role="dialog" aria-modal="true" aria-labelledby="tree-title">
-      <header class="tree-window-header">
-        <h2 id="tree-title">HTML Structure</h2>
-        <button class="tree-close" id="tree-close-button" type="button" aria-label="Close HTML tree">×</button>
-      </header>
-      <div class="tree-toolbar">
-        <label class="tree-file-label" for="tree-file-select">HTML File</label>
-        <select class="tree-file-select" id="tree-file-select" aria-label="Choose an HTML file">
-          <option value="">Loading files...</option>
-        </select>
-        <button class="tree-refresh" id="tree-refresh-button" type="button">Refresh</button>
-      </div>
-      <div class="tree-status" id="tree-status" role="status" aria-live="polite">Choose an HTML file to view its structure.</div>
-      <div class="tree-content" id="tree-content">
-        <p class="tree-empty">Choose an HTML file to view its structure.</p>
-      </div>
-    </section>
+      <nav class="header-actions header-auth-actions" aria-label="Account actions" hidden>
+        <a class="header-button button-login" href="./Login/index.html">Log in</a>
+        <a class="header-button button-signup" href="./Login/index.html#signup">Sign up</a>
+      </nav>
+      <nav class="header-actions header-auth-page-actions" aria-label="Page navigation" hidden>
+        <a class="header-button button-home" href="../../index.html">Back to Home</a>
+      </nav>
+      <button class="header-menu-toggle" id="right-menu-toggle" type="button" aria-label="Close navigation menu" aria-controls="right-menu-overlay" aria-expanded="true" hidden>☰</button>
+    </header>
   </div>
 
-  <div class="settings-overlay" id="settings-overlay" hidden>
-    <section class="settings-window" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <aside class="settings-sidebar">
-        <h2 class="settings-sidebar-title" id="settings-title">Settings</h2>
-        <nav class="settings-navigation" aria-label="Settings sections">
-          <button id="settings-interface-colors" type="button" aria-current="page">Interface Colors</button>
+  <div class="app-layout">
+    <aside class="left-menu" id="left-menu" aria-label="Workspace panel">
+      <div class="left-menu-header"><h2>Workspace</h2></div>
+      <nav class="left-menu-content" aria-label="Workspace navigation"></nav>
+    </aside>
+
+    <main class="app-main" id="app-main" tabindex="-1" aria-label="Main content"></main>
+
+    <aside class="right-menu-overlay app-shell-right-menu" id="right-menu-overlay" aria-label="Main navigation">
+      <div class="right-menu-panel">
+        <div class="right-menu-header"><h2 id="right-menu-title">Navigation</h2></div>
+        <nav class="right-menu-actions" aria-label="Main navigation">
+          <div class="right-menu-editor-tools">
+            <button class="right-menu-button" data-menu-action="tree" type="button">Tree</button>
+            <div class="right-menu-settings-group">
+              <button class="right-menu-button right-menu-account-toggle" id="right-menu-settings-toggle" type="button" aria-expanded="false" aria-controls="right-menu-settings-submenu">
+                <span>Settings</span><span class="right-menu-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div class="right-menu-submenu" id="right-menu-settings-submenu" hidden>
+                <button class="right-menu-button" data-menu-action="open-settings" type="button">Interface Colors</button>
+              </div>
+            </div>
+          </div>
+          <button class="right-menu-button" data-navigation="dashboard" type="button">Dashboard</button>
+          <button class="right-menu-button" type="button">My Projects</button>
+          <div class="right-menu-account-group">
+            <button class="right-menu-button right-menu-account-toggle" id="right-menu-account-toggle" type="button" aria-expanded="false" aria-controls="right-menu-account-submenu">
+              <span>Account</span><span class="right-menu-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="right-menu-submenu" id="right-menu-account-submenu" hidden>
+              <a class="right-menu-subitem" data-section="profile" href="#">Profile</a>
+              <a class="right-menu-subitem" data-section="security" href="#">Security</a>
+              <a class="right-menu-subitem" data-section="preferences" href="#">Preferences</a>
+            </div>
+          </div>
         </nav>
-      </aside>
-      <div class="settings-main">
-        <header class="settings-main-header">
-          <h2>Interface Colors</h2>
-          <button class="settings-close" id="settings-close-button" type="button" aria-label="Close settings">×</button>
-        </header>
-        <section class="settings-section" aria-label="Interface color palettes">
-          <p class="settings-section-description">Choose a color palette for the application interface. The code editor color theme is controlled separately.</p>
-          <div class="settings-palette-grid" id="settings-palette-grid"></div>
-        </section>
       </div>
-    </section>
+    </aside>
+  </div>
+
+  <div id="app-footer">
+    <footer class="app-footer">
+      <span><span class="footer-mark">✳</span> Made for curious minds.</span>
+      <span>ALFACODENOW <b>·</b> BUILD WHAT YOU IMAGINE</span>
+    </footer>
   </div>
 </body>
 </html>

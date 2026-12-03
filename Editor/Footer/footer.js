@@ -1,7 +1,8 @@
 async function loadFooter() {
   try {
     const target = document.getElementById("app-footer");
-    if (!target) return;
+    if (!target || target.querySelector("footer.app-footer")) return;
+
     const response = await fetch(new URL("./footer.html", import.meta.url));
     if (!response.ok) throw new Error("HTTP " + response.status);
     const template = document.createElement("template");

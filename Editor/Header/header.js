@@ -26,17 +26,21 @@ async function hasValidSession() {
 
 async function loadHeader() {
   try {
-    const response = await fetch(new URL("./header.html?v=20261203-5", import.meta.url));
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const markup = await response.text();
-    const template = document.createElement("template");
-    template.innerHTML = markup.trim();
-    const header = template.content.querySelector("header.app-header");
-    if (!header || template.content.children.length !== 1) {
-      throw new Error("The header markup is invalid.");
+    const target = document.getElementById("app-header");
+    let header = target?.querySelector("header.app-header");
+
+    if (!header) {
+      const response = await fetch(new URL("./header.html?v=20261203-5", import.meta.url));
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const template = document.createElement("template");
+      template.innerHTML = (await response.text()).trim();
+      header = template.content.querySelector("header.app-header");
+      if (!header || template.content.children.length !== 1) {
+        throw new Error("The header markup is invalid.");
+      }
     }
 
-    const editorPage = Boolean(document.querySelector(".workspace"));
+    const editorPage = document.body.classList.contains("app-shell") || Boolean(document.querySelector(".workspace"));
     const accountPage = document.body.classList.contains("account-page");
     const authPage = document.body.classList.contains("auth-page");
     const signedInPublicPage = !editorPage && !accountPage && await hasValidSession();
@@ -51,17 +55,16 @@ async function loadHeader() {
     header.querySelector(".header-menu-toggle").hidden = !authenticatedPage;
     header.classList.toggle("is-workspace-header", authenticatedPage);
 
-    const target = document.getElementById("app-header");
-    if (target) target.replaceChildren(header);
-    else document.body.insertBefore(header, document.body.firstChild);
+    if (target && header.parentElement !== target) target.replaceChildren(header);
+    else if (!target && !header.isConnected) document.body.insertBefore(header, document.body.firstChild);
 
     if (!authenticatedPage) return;
 
     const featureModules = [
       "./Features/logout.js?v=20261203-3",
-      "../RightMenu/right-menu.js?v=20261203-4"
+      "../RightMenu/right-menu.js?v=20261203-5"
     ];
-    if (editorPage) {
+    if (document.querySelector(".workspace")) {
       featureModules.push(
         "../Settings/settings.js?v=20261203-2",
         "../LeftMenu/tree.js?v=20261203-2"

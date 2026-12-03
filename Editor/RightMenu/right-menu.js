@@ -2,21 +2,21 @@ async function initializeRightMenu() {
   const toggleButton = document.getElementById("right-menu-toggle");
   if (!toggleButton) return;
 
+  const dockedMenu = document.body.classList.contains("app-shell");
+  let overlay = document.getElementById("right-menu-overlay");
+
   try {
-    const response = await fetch(new URL("./right-menu.html?v=20261203-4", import.meta.url));
-    if (!response.ok) throw new Error("HTTP " + response.status);
-
-    const markup = await response.text();
-    const template = document.createElement("template");
-    template.innerHTML = markup.trim();
-    const overlay = template.content.querySelector("#right-menu-overlay");
-
-    if (!overlay || template.content.children.length !== 1) {
-      throw new Error("The right menu markup is invalid.");
+    if (!overlay) {
+      const response = await fetch(new URL("./right-menu.html?v=20261203-4", import.meta.url));
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const template = document.createElement("template");
+      template.innerHTML = (await response.text()).trim();
+      overlay = template.content.querySelector("#right-menu-overlay");
+      if (!overlay || template.content.children.length !== 1) throw new Error("The right menu markup is invalid.");
+      document.body.append(overlay);
     }
 
-    const dashboardButton = overlay.querySelector('[data-navigation="dashboard"]');
-    dashboardButton?.addEventListener("click", () => {
+    overlay.querySelector('[data-navigation="dashboard"]')?.addEventListener("click", () => {
       window.location.assign(new URL("../index.html", import.meta.url).href);
     });
 
@@ -26,8 +26,6 @@ async function initializeRightMenu() {
         link.href = new URL("../Account/index.html?section=" + encodeURIComponent(section), import.meta.url).href;
       }
     });
-
-    document.body.append(overlay);
 
     const accountToggle = overlay.querySelector("#right-menu-account-toggle");
     const accountSubmenu = overlay.querySelector("#right-menu-account-submenu");
@@ -41,10 +39,14 @@ async function initializeRightMenu() {
       accountToggle.setAttribute("aria-expanded", "false");
       accountSubmenu.hidden = true;
     };
+    const menuIsOpen = () => dockedMenu
+      ? !document.body.classList.contains("right-menu-collapsed")
+      : !overlay.hidden;
 
     const closeMenu = () => {
-      if (overlay.hidden) return;
-      overlay.hidden = true;
+      if (!menuIsOpen()) return;
+      if (dockedMenu) document.body.classList.add("right-menu-collapsed");
+      else overlay.hidden = true;
       closeAccountSubmenu();
       if (settingsToggle && settingsSubmenu) {
         settingsToggle.setAttribute("aria-expanded", "false");
@@ -54,14 +56,18 @@ async function initializeRightMenu() {
       toggleButton.setAttribute("aria-label", "Open navigation menu");
       toggleButton.focus();
     };
-
     const openMenu = () => {
-      overlay.hidden = false;
+      if (dockedMenu) document.body.classList.remove("right-menu-collapsed");
+      else overlay.hidden = false;
       toggleButton.setAttribute("aria-expanded", "true");
       toggleButton.setAttribute("aria-label", "Close navigation menu");
-      const firstButton = overlay.querySelector(".right-menu-button");
-      if (firstButton) firstButton.focus();
+      overlay.querySelector(".right-menu-button")?.focus();
     };
+
+    if (dockedMenu) {
+      toggleButton.setAttribute("aria-expanded", String(menuIsOpen()));
+      toggleButton.setAttribute("aria-label", menuIsOpen() ? "Close navigation menu" : "Open navigation menu");
+    }
 
     if (accountToggle && accountSubmenu) {
       accountToggle.addEventListener("click", () => {
@@ -70,7 +76,6 @@ async function initializeRightMenu() {
         accountSubmenu.hidden = expanded;
       });
     }
-
     if (settingsToggle && settingsSubmenu) {
       settingsToggle.addEventListener("click", () => {
         const expanded = settingsToggle.getAttribute("aria-expanded") === "true";
@@ -83,27 +88,23 @@ async function initializeRightMenu() {
       closeMenu();
       document.dispatchEvent(new Event("alfa:open-tree"));
     });
-
     overlay.querySelector('[data-menu-action="open-settings"]')?.addEventListener("click", () => {
       closeMenu();
       document.dispatchEvent(new Event("alfa:open-settings"));
     });
 
-    toggleButton.addEventListener("click", () => {
-      if (overlay.hidden) openMenu();
-      else closeMenu();
-    });
+    toggleButton.addEventListener("click", () => menuIsOpen() ? closeMenu() : openMenu());
 
-    overlay.addEventListener("click", event => {
-      if (event.target === overlay) closeMenu();
-    });
-
+    if (!dockedMenu) {
+      overlay.addEventListener("click", event => {
+        if (event.target === overlay) closeMenu();
+      });
+    }
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !overlay.hidden) closeMenu();
+      if (event.key === "Escape" && menuIsOpen()) closeMenu();
     });
   } catch (error) {
-    console.error("AlfaCodeNow right menu could not be loaded:", error);
+    console.error("AlfaCodeNow right menu could not be initialized:", error);
   }
 }
-
 initializeRightMenu();

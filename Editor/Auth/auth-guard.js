@@ -14,8 +14,8 @@ let validationInProgress = null;
 let supabase = null;
 
 function showBlockedMessage(message) {
-  const editor = document.getElementById("editor");
-  if (editor) editor.textContent = message;
+  const target = document.getElementById("editor") || document.getElementById("app-main");
+  if (target) target.textContent = message;
   body.hidden = false;
 }
 
@@ -60,6 +60,10 @@ function loadScript(src) {
 
 async function startEditor() {
   if (editorStarted || redirecting) return;
+  if (!document.getElementById("editor")) {
+    body.hidden = false;
+    return;
+  }
   editorStarted = true;
 
   try {
