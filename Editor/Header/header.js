@@ -8,10 +8,7 @@ header.className = "app-header";
 header.innerHTML = `
   <strong class="header-brand">AlfaCodeNow</strong>
   <nav class="header-actions" aria-label="Workspace actions">
-    <button class="header-button button-import" type="button">Import</button>
-    <button class="header-button button-export" type="button">Export</button>
-    <button class="header-button button-clear" type="button">Clear All Tabs</button>
-    <button class="header-button button-reset" type="button">Factory Reset</button>\n    <button class="header-button button-settings" id="open-settings-button" type="button" aria-haspopup="dialog" aria-controls="settings-overlay">Settings</button>
+    <button class="header-button button-settings" id="open-settings-button" type="button" aria-haspopup="dialog" aria-controls="settings-overlay">Settings</button>
     <a class="header-button button-home" href="./Welcome/index.html">Back to Welcome</a>
     <button class="header-button button-logout" type="button">Log out</button>
   </nav>
