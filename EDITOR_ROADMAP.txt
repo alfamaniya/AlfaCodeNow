@@ -38,6 +38,9 @@
 ---------------
 ۱. ورود و احراز هویت
 - [x] صفحه خوش‌آمدگویی و صفحه ورود و ثبت‌نام وجود دارند.
+- [x] دکمه Open Editor در صفحه خوش‌آمدگویی به صفحه ورود هدایت می‌شود.
+- [x] دکمه‌های Create new file و Open a folder و کارت‌های New file، Open a project و Clone repository در صفحه خوش‌آمدگویی غیرفعال‌اند؛ Open Editor فعال باقی مانده است.
+- [x] صفحه ورود و ثبت‌نام از Header و Footer مشترک استفاده می‌کند و دکمه Back to Home در هدر آن نمایش داده می‌شود؛ کاربر نمایش و عملکرد این چیدمان را در مرورگر تأیید کرده است.
 - [x] ثبت‌نام، تأیید ایمیل، ورود و خروج با Supabase Authentication انجام می‌شود.
 - [x] پیش از راه‌اندازی محیط ویرایشگر، نشست کاربر بررسی می‌شود.
 - [x] کاربر بدون نشست معتبر به صفحه ورود هدایت می‌شود.
@@ -423,6 +426,9 @@
 -------------
 تاریخ | شرح کار | فایل‌های مرتبط | شناسه Commit | نتیجه بررسی
 -----|---------|---------------|--------------|-------------
+۱۴۰۵/۰۹/۱۲ | یکپارچه‌سازی صفحه ورود و ثبت‌نام با Header و Footer مشترک و افزودن Back to Home در هدر | index.html، Editor/index.html، Editor/Login/index.html، Editor/Login/style.css، Editor/Header/header.html، Editor/Header/header.js | e8741c52310ee25cf797358a11eee0371b5b643b؛ 12c251e661b2b5af7384f1499e12e897fd8b3fb6 | کاربر نمایش هدر، فوتر، فرم ورود و تب ثبت‌نام را در مرورگر آزمایش و تأیید کرد.
+۱۴۰۵/۰۹/۱۲ | تغییر مسیر دکمه Open Editor صفحه خوش‌آمدگویی به صفحه ورود | Editor/Welcome/index.html | cf4803340fc58ee67c32b1569fa0a3772f8618f5 | کاربر مسیر جدید را در مرورگر آزمایش و تأیید کرد.
+۱۴۰۵/۰۹/۱۲ | غیرفعال‌سازی دکمه‌ها و کارت‌های ایجاد فایل و بازکردن پروژه در صفحه خوش‌آمدگویی | index.html، Editor/Welcome/index.html، Editor/Welcome/script.js، Editor/Welcome/style.css | 1ac8c9776401b41abd8e66475f047a983bd5b264 | کاربر حالت غیرفعال و فعال‌ماندن Open Editor را در مرورگر آزمایش و تأیید کرد.
 ۱۴۰۵/۰۹/۱۲ | افزودن دکمه‌های Undo و Redo به نوار پایینی، اتصال به تاریخچه مستقل اسناد و افزودن آزمون‌های خودکار | Editor/index.html، Editor/Editor/editor.js، Editor/Editor/editor.css، Editor/Auth/auth-guard.js، Engine/src/main.js، Engine/API.md، Engine/test/editor-api.test.cjs، Engine/test/document-state.test.cjs، README.md، EDITOR_ROADMAP.txt | CI: 47056601674؛ commits: c3ed89e، 9eb3727، 3aa67ee، 70cfcff، 937ad1b، e3f8f6d، ddb634d | Build و آزمون‌های خودکار موفق؛ کاربر عملکرد Undo و Redo و استقلال تاریخچه بین تب‌ها را در موبایل تأیید کرد؛ میانبرهای صفحه‌کلید و بررسی دسکتاپ باقی است.
 ۱۴۰۵/۰۹/۱۲ | ثبت نتیجه آزمایش دستی پنجره Settings و پالت رابط کاربری | README.md، EDITOR_ROADMAP.txt | در انتظار ثبت | شش بررسی موبایل موفق؛ آزمایش Escape و بررسی نهایی دسکتاپ باقی است.
 ۱۴۰۵/۰۹/۱۱ | بررسی هماهنگی تب فعال و ویرایشگر و افزودن آزمون استقلال محتوا، زبان، انتخاب متن و تاریخچه اسناد | Editor/Editor/document-manager.test.cjs، EDITOR_ROADMAP.txt | آزمون: 1da38f1caeecf5df8e19a05e7830c74daa834f70 | منطق مدیریت state مستقل از قبل در کد موجود بود؛ آزمون تکمیلی اضافه شد. اجرای CI و آزمایش دستی مرورگر هنوز لازم است.
