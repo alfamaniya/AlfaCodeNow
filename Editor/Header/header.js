@@ -1,6 +1,6 @@
 async function loadHeader() {
   try {
-    const response = await fetch(new URL("./header.html", import.meta.url));
+    const response = await fetch(new URL("./header.html?v=20261203-2", import.meta.url));
     if (!response.ok) throw new Error("HTTP " + response.status);
     const markup = await response.text();
     const template = document.createElement("template");
@@ -11,8 +11,10 @@ async function loadHeader() {
     }
 
     const editorPage = Boolean(document.querySelector(".workspace"));
-    header.querySelector(".header-brand").href = editorPage ? "../index.html" : "./index.html";
-    header.querySelector(".header-auth-actions").hidden = editorPage;
+    const authPage = document.body.classList.contains("auth-page");
+    header.querySelector(".header-brand").href = editorPage ? "../index.html" : authPage ? "../../index.html" : "./index.html";
+    header.querySelector(".header-auth-actions").hidden = editorPage || authPage;
+    header.querySelector(".header-auth-page-actions").hidden = !authPage;
     header.querySelector(".header-workspace-actions").hidden = !editorPage;
 
     const target = document.getElementById("app-header");

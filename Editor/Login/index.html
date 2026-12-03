@@ -1,27 +1,52 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10131d"><title>Login | AlfaCodeNow</title>
-<link rel="stylesheet" href="style.css?v=20261202-1"><script type="module" src="script.js?v=20261203-2"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131d">
+  <title>Login | AlfaCodeNow</title>
+  <link rel="stylesheet" href="../Header/header.css?v=20261203-5">
+  <link rel="stylesheet" href="../Footer/footer.css?v=20261203-1">
+  <link rel="stylesheet" href="style.css?v=20261203-2">
+  <script type="module" src="../Header/header.js?v=20261203-6"></script>
+  <script type="module" src="../Footer/footer.js?v=20261203-1"></script>
+  <script type="module" src="script.js?v=20261203-2"></script>
 </head>
-<body>
-<main class="auth-shell">
-<a class="brand" href="../../index.html"><span class="brand-mark"><i></i><i></i><i></i></span><span>Alfa<span>CodeNow</span></span></a>
-<section class="auth-card">
-<a class="back-link" href="../../index.html">← Back to welcome</a>
-<div class="auth-heading"><div class="eyebrow">YOUR CREATIVE WORKSPACE</div><h1 id="authTitle">Welcome back<span>.</span></h1><p id="authSubtitle">Sign in to continue to your workspace.</p></div>
-<div class="auth-tabs" role="tablist" aria-label="Account access">
-<button class="tab active" id="signInTab" type="button" role="tab" aria-selected="true">Sign in</button>
-<button class="tab" id="signUpTab" type="button" role="tab" aria-selected="false">Create account</button></div>
-<form id="authForm" novalidate>
-<label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-<label for="password">Password</label><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="6" required><button id="togglePassword" class="password-toggle" type="button">Show</button></div>
-<div class="form-meta"><label class="remember"><input id="remember" type="checkbox" checked> Keep me signed in</label><button id="forgotPassword" class="text-button" type="button">Forgot password?</button></div>
-<button id="submitButton" class="submit-button" type="submit">Sign in <span>→</span></button>
-</form>
-<div class="separator"><span>OR</span></div><button id="googleButton" class="google-button" type="button"><b>G</b> Continue with Google</button>
-<p class="terms">By continuing, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
-<div id="authMessage" class="message" role="status" aria-live="polite"></div>
-</section><footer>ALFACODENOW <span>·</span> BUILD WHAT YOU IMAGINE</footer>
-</main></body></html>
+<body class="auth-page">
+  <div id="app-header"></div>
+  <main class="auth-main">
+    <div class="auth-shell">
+      <section class="auth-card" aria-label="Account access">
+        <div class="auth-heading">
+          <div class="eyebrow">YOUR CREATIVE WORKSPACE</div>
+          <h1 id="authTitle">Welcome back<span>.</span></h1>
+          <p id="authSubtitle">Sign in to continue to your workspace.</p>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="Account access">
+          <button class="tab active" id="signInTab" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button class="tab" id="signUpTab" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="authForm" novalidate>
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="6" required>
+            <button id="togglePassword" class="password-toggle" type="button">Show</button>
+          </div>
+          <div class="form-meta">
+            <label class="remember"><input id="remember" type="checkbox" checked> Keep me signed in</label>
+            <button id="forgotPassword" class="text-button" type="button">Forgot password?</button>
+          </div>
+          <button id="submitButton" class="submit-button" type="submit">Sign in <span>→</span></button>
+        </form>
+        <div class="separator"><span>OR</span></div>
+        <button id="googleButton" class="google-button" type="button"><b>G</b> Continue with Google</button>
+        <p class="terms">By continuing, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+        <div id="authMessage" class="message" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <div id="app-footer"></div>
+</body>
+</html>
