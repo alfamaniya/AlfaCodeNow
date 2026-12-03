@@ -1,4 +1,5 @@
 import { basicSetup, EditorView } from "codemirror";
+import { undo as runUndo, redo as runRedo, undoDepth, redoDepth } from "@codemirror/commands";
 import { EditorState, EditorSelection, Compartment, ChangeSet } from "@codemirror/state";
 
 import { html } from "@codemirror/lang-html";
@@ -275,6 +276,27 @@ function onChange(view, callback) {
   };
 }
 
+// Undo or redo the active document while keeping its history in EditorState.
+function undo(view) {
+  getEditorConfiguration(view);
+  return runUndo(view);
+}
+
+function redo(view) {
+  getEditorConfiguration(view);
+  return runRedo(view);
+}
+
+function canUndo(view) {
+  getEditorConfiguration(view);
+  return undoDepth(view.state) > 0;
+}
+
+function canRedo(view) {
+  getEditorConfiguration(view);
+  return redoDepth(view.state) > 0;
+}
+
 // Read editor content
 function getValue(view) {
   getEditorConfiguration(view);
@@ -524,6 +546,10 @@ export {
   destroyMergeView,
   getValue,
   setValue,
+  undo,
+  redo,
+  canUndo,
+  canRedo,
   setEditorDiagnostics,
   clearDiagnostics,
   getDiagnosticCount,
