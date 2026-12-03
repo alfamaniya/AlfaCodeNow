@@ -244,14 +244,18 @@
   min-height: 25px;
   margin: 0;
   padding: 0 10px;
-  border: 1px solid #2863a5;
+  border: 1px solid var(--editor-toolbar-border);
   border-radius: 5px;
-  background: #193b65;
-  color: #fff;
+  background: var(--editor-toolbar-background);
+  color: var(--editor-toolbar-text);
   font: 600 10px system-ui, sans-serif;
   white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.document-add-button:hover { background: #245486; }
+.document-add-button:hover {
+  background: var(--editor-tab-hover-background);
+  color: var(--editor-tab-hover-text);
+}
 @media (max-width: 640px) {
   .document-tabs { min-height: 34px; gap: 2px; padding: 2px 5px 0; }
   .document-tab { flex-basis: max(112px, var(--document-tab-width)); }
