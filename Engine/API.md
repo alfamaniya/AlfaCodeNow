@@ -107,8 +107,23 @@ This document describes the public API currently exported by `Engine/src/main.js
 - **Errors / خطاها:** no explicit validation is implemented; an invalid view can cause a runtime error.
 - **Notes / نکته:** this is a document edit, so it participates in the editor's transaction/history behavior.
 
-## 3. Diagnostics
-## ۳. تشخیص خطاها
+## 3. Undo and Redo
+## ۳. بازگردانی و انجام دوباره تغییرات
+
+### `undo(view)` and `redo(view)`
+
+- Run the CodeMirror undo or redo command on the active document and return whether a history operation was performed.
+- The history belongs to the active `EditorState`; switching document states restores each document's independent undo and redo history.
+- Both functions require an active Engine-owned EditorView.
+
+### `canUndo(view)` and `canRedo(view)`
+
+- Return `true` when the active document has an available undo or redo operation, otherwise return `false`.
+- These functions are intended for updating toolbar button availability after edits and document switches.
+- Both functions require an active Engine-owned EditorView.
+
+## 4. Diagnostics
+## ۴. تشخیص خطاها
 
 ### `setEditorDiagnostics(view, diagnostics = [])`
 
@@ -134,8 +149,8 @@ This document describes the public API currently exported by `Engine/src/main.js
 - **Returns / خروجی:** an array containing the current diagnostic objects.
 - **Errors / خطاها:** no explicit validation is implemented.
 
-## 4. Merge / comparison
-## ۴. ادغام و مقایسه
+## 5. Merge / comparison
+## ۵. ادغام و مقایسه
 
 ### `createMergeView(options)`
 
@@ -149,8 +164,8 @@ This document describes the public API currently exported by `Engine/src/main.js
 - **Errors / خطاها:** throws if `parent` is missing or language is unsupported.
 - **Notes / نکته:** current implementation enables revert controls. Call `destroyMergeView(mergeView)` when the comparison is closed to release its resources.\n\n### `destroyMergeView(mergeView)`\n\n- Releases only a MergeView instance created by this Engine. Passing an unmanaged or already destroyed instance throws a `TypeError`.
 
-## 5. Collaboration helpers
-## ۵. ابزارهای همکاری
+## 6. Collaboration helpers
+## ۶. ابزارهای همکاری
 
 These functions provide CodeMirror collaboration primitives only. They do not create a server, network transport, authentication, authorization, persistence, or conflict-recovery service.
 این توابع فقط ابزارهای پایهٔ همکاری CodeMirror را فراهم می‌کنند و به‌تنهایی سرور، ارتباط شبکه، احراز هویت، مجوز دسترسی، ذخیره‌سازی یا بازیابی تعارض ایجاد نمی‌کنند.
@@ -186,8 +201,8 @@ These functions provide CodeMirror collaboration primitives only. They do not cr
 - **Arguments / ورودی‌ها:** an EditorView with collaboration enabled.
 - **Returns / خروجی:** CodeMirror collaboration client ID string.
 
-## 6. Current API gaps
-## ۶. کمبودهای فعلی API
+## 7. Current API gaps
+## ۷. کمبودهای فعلی API
 
 The following capabilities are **not currently exported**:
 قابلیت‌های زیر در حال حاضر از API صادر نشده‌اند:
@@ -198,8 +213,8 @@ The following capabilities are **not currently exported**:
 - سازوکار کنترل‌شده برای تلاش دوباره هنگام شکست بارگذاری Engine.
 - اعتبارسنجی کامل طرح پیام‌ها و بازیابی خودکار وضعیت همکاری هنوز وجود ندارد.
 
-## 7. Dependency note
-## ۷. نکتهٔ وابستگی‌ها
+## 8. Dependency note
+## ۸. نکتهٔ وابستگی‌ها
 
 The current lockfile resolves one installed version each of `@codemirror/state` and `@codemirror/view`. However, `Engine/package.json` uses semver ranges (caret versions), so dependency declarations are not strictly pinned. Do not change dependency versions as part of toolbar work unless a separate dependency task is approved.
 فایل قفل فعلی فقط یک نسخهٔ نصب‌شده از هرکدام از `@codemirror/state` و `@codemirror/view` را ثبت کرده است. بااین‌حال، در `Engine/package.json` از بازه‌های نسخه (علامت caret) استفاده شده و نسخه‌ها کاملاً ثابت نشده‌اند. هنگام ساخت نوار ابزار، نسخهٔ وابستگی‌ها را تغییر ندهید؛ این کار باید در وظیفه‌ای جداگانه بررسی و تأیید شود.
