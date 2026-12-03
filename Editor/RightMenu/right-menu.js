@@ -3,7 +3,7 @@ async function initializeRightMenu() {
   if (!toggleButton) return;
 
   try {
-    const response = await fetch(new URL("./right-menu.html?v=20261203-2", import.meta.url));
+    const response = await fetch(new URL("./right-menu.html?v=20261203-3", import.meta.url));
     if (!response.ok) throw new Error("HTTP " + response.status);
 
     const markup = await response.text();
@@ -14,6 +14,18 @@ async function initializeRightMenu() {
     if (!overlay || template.content.children.length !== 1) {
       throw new Error("The right menu markup is invalid.");
     }
+
+    const dashboardButton = overlay.querySelector('[data-navigation="dashboard"]');
+    dashboardButton?.addEventListener("click", () => {
+      window.location.assign(new URL("../index.html", import.meta.url).href);
+    });
+
+    overlay.querySelectorAll("[data-section]").forEach(link => {
+      const section = link.dataset.section;
+      if (["profile", "security", "preferences"].includes(section)) {
+        link.href = new URL("../Account/index.html?section=" + encodeURIComponent(section), import.meta.url).href;
+      }
+    });
 
     document.body.append(overlay);
 
