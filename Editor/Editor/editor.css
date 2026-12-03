@@ -284,12 +284,16 @@
   min-width: 112px;
   min-height: 25px;
   padding: 0 24px 0 8px;
-  border: 1px solid #2863a5;
+  border: 1px solid var(--editor-toolbar-border);
   border-radius: 5px;
-  background: #193b65;
-  color: #fff;
+  background: var(--editor-toolbar-background);
+  color: var(--editor-toolbar-text);
   font: 600 10px system-ui, sans-serif;
   cursor: pointer;
+}
+.language-control select option {
+  background: var(--panel-background);
+  color: var(--app-text);
 }
 .language-control select:focus-visible {
   outline: 2px solid #8fc5ff;
