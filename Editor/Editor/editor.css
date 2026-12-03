@@ -63,9 +63,46 @@
 
 .editor-bottombar {
   min-height: 26px;
-  justify-content: flex-end;
+  justify-content: space-between;
   border-top: 1px solid var(--editor-toolbar-border);
   background: var(--editor-bottombar-background);
+}
+
+.editor-history-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.editor-history-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 21px;
+  padding: 0;
+  border: 1px solid var(--editor-toolbar-border);
+  border-radius: 4px;
+  background: var(--editor-toolbar-background);
+  color: var(--editor-toolbar-text);
+  font: 600 16px/1 system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.editor-history-button:hover:not(:disabled) {
+  background: var(--editor-tab-hover-background);
+  color: var(--editor-tab-hover-text);
+}
+
+.editor-history-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.editor-history-button:focus-visible {
+  outline: 2px solid #8fc5ff;
+  outline-offset: 2px;
 }
 
 .theme-switch {
@@ -174,6 +211,9 @@
     min-height: 25px;
     padding: 0 8px;
   }
+
+  .editor-history-actions { gap: 4px; }
+  .editor-history-button { width: 24px; height: 20px; }
 
   .language-tabs {
     min-height: 34px;
