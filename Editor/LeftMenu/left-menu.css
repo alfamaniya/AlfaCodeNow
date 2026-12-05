@@ -1,5 +1,10 @@
-/* Left workspace menu: dimensions and colors follow Editor/style.css. */
+/* Left workspace menu: overlays MAIN and enters from the left edge. */
 .left-menu {
+  position: absolute;
+  z-index: 12;
+  top: 0;
+  bottom: 0;
+  left: 0;
   display: none;
   width: 260px;
   min-width: 0;
@@ -10,8 +15,14 @@
   border-right: 1px solid var(--app-border);
   background: var(--app-header-background);
   color: var(--app-text);
+  box-shadow: 18px 0 48px rgba(0, 0, 0, .22);
+  animation: left-menu-panel-in .22s ease-out;
 }
 body.app-shell.left-menu-open .left-menu { display: flex; }
+@keyframes left-menu-panel-in {
+  from { opacity: .7; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
 .left-menu-header {
   min-height: 58px;
   display: flex;
@@ -39,15 +50,11 @@ body.app-shell.left-menu-open .left-menu { display: flex; }
 .left-menu-content button { color: inherit; }
 @media (max-width: 640px) {
   .left-menu {
-    position: absolute;
-    z-index: 12;
-    top: 0;
-    bottom: 0;
-    left: 0;
     width: min(320px, 88vw);
     height: auto;
-    display: none;
   }
-  body.app-shell.left-menu-open .left-menu { display: flex; }
   .left-menu-header { min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .left-menu { animation: none; }
 }
