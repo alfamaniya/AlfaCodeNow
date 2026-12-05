@@ -92,7 +92,7 @@ async function loadHeader() {
       "../RightMenu/right-menu.js?v=20261203-5"
     ];
     if (editorPage) {
-      featureModules.push("../Tree/tree.js?v=20261205-1");
+      featureModules.push("../Tree/tree.js?v=20261205-2");
     }
     if (document.querySelector(".workspace")) {
       featureModules.push("../Settings/settings.js?v=20261203-2");
