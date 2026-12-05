@@ -404,3 +404,38 @@
     transition: none;
   }
 }
+
+
+/* Compact profile shortcut in the authenticated workspace header. */
+.header-button.button-account-icon {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-color: var(--interface-border, #59627c);
+  background: var(--interface-surface-raised, #30364a);
+  color: var(--interface-text, #f7f8fc);
+}
+.button-account-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.button-account-icon:hover {
+  border-color: var(--interface-accent, #65a8ee);
+  background: var(--interface-hover, #414b68);
+}
+@media (max-width: 640px) {
+  .header-button.button-account-icon {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+  }
+  .button-account-icon svg { width: 17px; height: 17px; }
+}
