@@ -1,6 +1,6 @@
 # ساختار فعلی مخزن AlfaCodeNow
 
-این سند نمای درختی ساختار فعلی مخزن در شاخه `main` را نشان می‌دهد. فایل فعال پوسته `Editor/index.html` است و `Editor/index2.html` فقط نسخه قدیمی و مرجع تاریخی است. پوسته فعال، محل اتصال خالی Header و Footer را در `Editor/index.html` تعریف می‌کند؛ محتوای آن‌ها از فایل‌های مستقل همان بخش بارگذاری می‌شود. ساختار HTML منوی راست در پوسته فعال داخل `Editor/index.html` قرار دارد.
+این سند نمای درختی ساختار فعلی مخزن در شاخه `main` را نشان می‌دهد. فایل فعال پوسته `Editor/index.html` است و `Editor/index2.html` فقط نسخه قدیمی و مرجع تاریخی است. پوسته فعال محل اتصال Header، دو منو، MAIN و Footer را تعریف می‌کند؛ HTML، CSS و JavaScript هر دو منو در پوشه اختصاصی خود نگهداری می‌شوند.
 
 ```text
 AlfaCodeNow/
@@ -33,7 +33,9 @@ AlfaCodeNow/
 │   │   └── .gitkeep
 │   │
 │   ├── LeftMenu/            ⭐ بخش اصلی ۵
-│   │   └── left-menu.css
+│   │   ├── left-menu.html
+│   │   ├── left-menu.css
+│   │   └── left-menu.js
 │   │
 │   ├── Tree/                ⭐ بخش مستقل
 │   │   ├── tree.html
@@ -121,18 +123,18 @@ AlfaCodeNow/
 | Footer | محتوای HTML از `Editor/Footer/footer.html` در `#app-footer` بارگذاری می‌شود | موجود | بارگذار مستقل موجود |
 | Editor | در پوسته فعلی به `#app-main` متصل نیست | فایل‌های قبلی در مخزن حفظ شده‌اند | فایل‌های قبلی در مخزن حفظ شده‌اند |
 | Preview | در پوسته فعلی نمایش داده نمی‌شود | پوشه مستقل فعلاً نگهدارنده است | منطق پیش‌نمایش در نسخه کاری قبلی بوده است |
-| LeftMenu | قاب منوی چپ در `Editor/index.html` | موجود (`left-menu.css`) | دکمه منوی چپ هنوز فقط ظاهری است |
+| LeftMenu | موجود (`left-menu.html`) و در محل اتصال پوسته بارگذاری می‌شود | موجود (`left-menu.css`) | موجود (`left-menu.js`)؛ کنترل باز و بسته‌شدن و هماهنگی با منوی راست |
 | Tree | فایل مستقل در `Editor/Tree/tree.html` که داخل `#app-main` بارگذاری می‌شود | موجود (`tree.css`) | موجود (`tree.js`)؛ اتصال به Tools → Tree انجام شده و آزمایش دستی باقی است |
-| RightMenu | ساختار HTML پوسته در `Editor/index.html` | موجود | موجود (`right-menu.js`) |
+| RightMenu | موجود (`right-menu.html`) و در محل اتصال پوسته بارگذاری می‌شود | موجود (`right-menu.css`) | موجود (`right-menu.js`)؛ کنترل باز و بسته‌شدن و هماهنگی با منوی چپ |
 
 ## نکات مهم درباره ساختار
 
-- پوشهٔ `Editor/LeftMenu/` فقط شامل شیوه‌نامه قاب منوی چپ است؛ Tree Viewer یک بخش مستقل در `Editor/Tree/` است.
-- ساختار HTML منوی راست در پوسته واردشده مستقیماً در `Editor/index.html` قرار دارد؛ فایل `right-menu.html` برای صفحاتی که هنوز از بارگذاری مستقل استفاده می‌کنند حفظ شده است.
+- پوشهٔ `Editor/LeftMenu/` شامل HTML، CSS و JavaScript مستقل منوی چپ است؛ Tree Viewer یک بخش مستقل در `Editor/Tree/` است.
+- ساختار HTML منوی راست از `Editor/RightMenu/right-menu.html` بارگذاری می‌شود؛ منطق منوی راست در صفحه Editor و Account مشترک است و حالت docked فقط در پوسته Editor فعال می‌شود.
 - منطق تنظیمات رابط کاربری در `Editor/Settings/` نگهداری می‌شود.
 - فایل‌های احراز هویت، ورود، خوش‌آمدگویی و موتور ویرایشگر، بخش‌های پشتیبان مستقل هستند و جزو شش بخش اصلی رابط کاربری محسوب نمی‌شوند.
 - در پوسته فعال، `Editor/index.html` فقط محل اتصال `#app-header` و `#app-footer` را دارد؛ بارگذارهای مستقل، محتوای `header.html` و `footer.html` را در این محل‌ها قرار می‌دهند. صفحه Login مستقل است و Header و Footer مشترک را بارگذاری نمی‌کند.
-- `header.js` محتوای `header.html` را در `#app-header` بارگذاری می‌کند و سپس منطق خروج، کنترل منوی راست و ماژول Tree را در صفحه اصلی Editor راه‌اندازی می‌کند. ماژول Tree پس از رویداد `alfa:open-tree` فایل HTML بخش را در `#app-main` قرار می‌دهد.
+- `header.js` محتوای `header.html` را در `#app-header` بارگذاری می‌کند و سپس منطق خروج، منوی راست، منوی چپ و ماژول Tree را در صفحه اصلی Editor راه‌اندازی می‌کند. ماژول Tree پس از رویداد `alfa:open-tree` فایل HTML بخش را در `#app-main` قرار می‌دهد.
 - فایل `index.html` ریشه ورودی مستقل Welcome است و Header، RightMenu یا Footer مشترک را بارگذاری نمی‌کند. صفحه Account از Header و منوی راست مشترک استفاده می‌کند؛ Login مستقل است.
 - Welcome فقط محتوای مرکزی صفحه اول را ارائه می‌کند و دیگر هدر یا فوتر جداگانه ندارد.
 - پوسته فعلی شامل Header، قاب Left Menu، فضای MAIN، Right Menu و Footer است. Tree به MAIN متصل شده است؛ انتقال Editor، Preview و Settings در مراحل بعدی انجام می‌شود؛ Account صفحه مستقلی دارد و در این پوسته نمایش داده نمی‌شود.
