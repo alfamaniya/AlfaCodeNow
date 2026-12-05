@@ -131,10 +131,10 @@
   justify-content: center;
 }
 
-.header-menu-toggle {
+.header-menu-toggle,
+.header-left-menu-toggle {
   position: absolute;
   top: 50%;
-  right: 14px;
   width: 36px;
   height: 34px;
   display: inline-flex;
@@ -151,7 +151,12 @@
   transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
 
-.header-menu-toggle:hover {
+.header-menu-toggle {
+  right: 14px;
+}
+
+.header-menu-toggle:hover,
+.header-left-menu-toggle:hover {
   border-color: var(--interface-accent, #65a8ee);
   background: var(--interface-hover, #414b68);
   box-shadow: 0 3px 12px rgba(0, 0, 0, .18);
@@ -168,6 +173,7 @@
 }
 
 .header-menu-toggle:focus-visible,
+.header-left-menu-toggle:focus-visible,
 .header-button:focus-visible,
 .header-brand:focus-visible {
   outline: 2px solid var(--interface-accent, #8fc5ff);
@@ -215,11 +221,15 @@
     letter-spacing: -.55px;
   }
 
-  .header-menu-toggle {
-    right: 7px;
+  .header-menu-toggle,
+  .header-left-menu-toggle {
     width: 32px;
     height: 31px;
     font-size: 17px;
+  }
+
+  .header-menu-toggle {
+    right: 7px;
   }
 
   .header-left-menu-toggle {
@@ -242,10 +252,14 @@
     font-size: 12px;
   }
 
-  .header-menu-toggle {
-    right: 5px;
+  .header-menu-toggle,
+  .header-left-menu-toggle {
     width: 29px;
     height: 29px;
+  }
+
+  .header-menu-toggle {
+    right: 5px;
   }
 
   .header-left-menu-toggle {
@@ -256,7 +270,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .header-button,
-  .header-menu-toggle {
+  .header-menu-toggle,
+  .header-left-menu-toggle {
     transition: none;
   }
 }
