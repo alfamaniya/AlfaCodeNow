@@ -339,6 +339,10 @@
 .header-tools-toggle[aria-expanded="true"] + .header-tools-submenu {
   display: block;
 }
+/* A selected action stays dismissed even while the pointer remains over Tools. */
+.header-tools-group.is-dismissed .header-tools-submenu {
+  display: none !important;
+}
 
 .header-tools-item {
   width: 100%;
