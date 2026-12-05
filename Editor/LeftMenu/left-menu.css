@@ -1,3 +1,37 @@
-.left-menu-header { background: var(--interface-header, #142238); color: var(--interface-text, #edf4ff); }
-.left-menu-content { background: var(--interface-page, #101b2b); color: var(--interface-text-muted, #a9bad0); }
-@media (max-width: 640px) { .left-menu-header { min-height: 52px; } }
+/* Left workspace panel appearance. */
+.left-menu {
+  border-right: 1px solid var(--interface-border, #344b67);
+  background: var(--interface-page, #101b2b);
+  color: var(--interface-text, #edf4ff);
+}
+
+.left-menu-header {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  padding: 0 17px;
+  border-bottom: 1px solid var(--interface-border, #344b67);
+  background: var(--interface-header, #142238);
+  color: var(--interface-text, #edf4ff);
+}
+
+.left-menu-header h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: .2px;
+}
+
+.left-menu-content {
+  min-height: 0;
+  flex: 1;
+  padding: 12px;
+  background: var(--interface-page, #101b2b);
+  color: var(--interface-text-muted, #a9bad0);
+}
+
+@media (max-width: 640px) {
+  .left-menu-header {
+    min-height: 52px;
+  }
+}
