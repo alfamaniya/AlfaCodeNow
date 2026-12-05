@@ -29,6 +29,7 @@
 
   let currentPage = null;
   let currentPageModule = null;
+  let previousPage = null;
 
   /* ==========================================================================
      ابزارهای کمکی
@@ -150,14 +151,21 @@
         try { currentPageModule.destroy(); } catch (err) { console.warn(err); }
       }
       currentPageModule = null;
+      if (currentPage && currentPage !== page) previousPage = currentPage;
       currentPage = page;
 
       main.innerHTML = `<div class="page-loading">Loading “${page}”…</div>`;
 
-      // 🔑 فقط این سه خط با ساختار پوشه‌ای تغییر کرده‌اند
-      const htmlUrl = `./pages/${page}/index.html`;
-      const cssUrl  = `./pages/${page}/style.css`;
-      const jsUrl   = `./pages/${page}/script.js`;
+      const isAccountPage = page === 'account';
+      const htmlUrl = isAccountPage
+        ? './Account/account-view.html?v=20261205-2'
+        : `./pages/${page}/index.html`;
+      const cssUrl = isAccountPage
+        ? './Account/account-view.css?v=20261205-2'
+        : `./pages/${page}/style.css`;
+      const jsUrl = isAccountPage
+        ? './Account/account-view.js?v=20261205-2'
+        : `./pages/${page}/script.js`;
 
       try {
         const res = await fetch(htmlUrl, { cache: 'no-cache' });
@@ -220,6 +228,67 @@
     const item = e.target.closest('.nav-item');
     if (!item) return;
     if (isMobile()) Sidebar.closeMobile();
+  });
+
+  /* ==========================================================================
+     ACCOUNT MENUS
+     ========================================================================== */
+  const accountMenuToggles = [
+    document.getElementById('profileMenuToggle'),
+    document.getElementById('accountMenuToggle')
+  ].filter(Boolean);
+
+  function closeAccountMenus(returnFocus = false) {
+    accountMenuToggles.forEach((toggle) => {
+      const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+      toggle.setAttribute('aria-expanded', 'false');
+      if (menu) menu.hidden = true;
+    });
+    if (returnFocus) accountMenuToggles[0]?.focus();
+  }
+
+  accountMenuToggles.forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+      const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+      const willOpen = toggle.getAttribute('aria-expanded') !== 'true';
+      closeAccountMenus();
+      if (menu && willOpen) {
+        menu.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  document.addEventListener('click', async (event) => {
+    const action = event.target.closest('[data-account-action]');
+    if (action) {
+      const actionName = action.dataset.accountAction;
+      closeAccountMenus();
+      if (actionName === 'signout') {
+        action.disabled = true;
+        action.textContent = 'Signing out…';
+        try {
+          const module = await import('./Account/logout.js?v=20261205-1');
+          await module.signOut();
+        } catch (error) {
+          action.disabled = false;
+          action.textContent = 'Sign Out';
+          console.error('[shell] Sign out failed:', error);
+          window.alert('Could not sign out. Please try again.');
+        }
+      } else if (actionName === 'profile' && isMobile()) {
+        Sidebar.closeMobile();
+      }
+      return;
+    }
+
+    if (!event.target.closest('.profile-menu, .nav-account-group')) {
+      closeAccountMenus();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeAccountMenus(true);
   });
 
   /* ==========================================================================
