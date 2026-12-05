@@ -51,6 +51,9 @@ AlfaCodeNow/
 │   │   └── right-menu.js
 │   │
 │   ├── Account/
+│   │   ├── account-view.html
+│   │   ├── account-view.css
+│   │   ├── account-view.js
 │   │   ├── index.html
 │   │   ├── script.js
 │   │   └── style.css
@@ -129,6 +132,7 @@ AlfaCodeNow/
 | LeftMenu | موجود (`left-menu.html`) و در محل اتصال پوسته بارگذاری می‌شود | موجود (`left-menu.css`) | موجود (`left-menu.js`)؛ کنترل باز و بسته‌شدن و هماهنگی با منوی راست |
 | Tree | فایل مستقل در `Editor/Tree/tree.html` که داخل `#app-main` بارگذاری می‌شود | موجود (`tree.css`) | موجود (`tree.js`)؛ اتصال به Tools → Tree انجام شده و آزمایش دستی باقی است |
 | RightMenu | موجود (`right-menu.html`) و در محل اتصال پوسته بارگذاری می‌شود | موجود (`right-menu.css`) | موجود (`right-menu.js`)؛ کنترل باز و بسته‌شدن و هماهنگی با منوی چپ |
+| Account view | موجود (`Account/account-view.html`) و داخل `#app-main` بارگذاری می‌شود | موجود (`Account/account-view.css`) | موجود (`Account/account-view.js`)؛ باز و بسته‌شدن با دکمه پروفایل هدر و حفظ نمای قبلی MAIN |
 
 ## نکات مهم درباره ساختار
 
@@ -140,4 +144,4 @@ AlfaCodeNow/
 - `header.js` محتوای `header.html` را در `#app-header` بارگذاری می‌کند و سپس منطق خروج، منوی راست، منوی چپ و ماژول Tree را در صفحه اصلی Editor راه‌اندازی می‌کند. ماژول Tree پس از رویداد `alfa:open-tree` فایل HTML بخش را در `#app-main` قرار می‌دهد.
 - فایل `index.html` ریشه ورودی مستقل Welcome است و Header، RightMenu یا Footer مشترک را بارگذاری نمی‌کند. صفحه Account از Header و منوی راست مشترک استفاده می‌کند؛ Login مستقل است.
 - Welcome فقط محتوای مرکزی صفحه اول را ارائه می‌کند و دیگر هدر یا فوتر جداگانه ندارد.
-- پوسته فعلی شامل Header، قاب Left Menu، فضای MAIN، Right Menu و Footer است. Tree و محیط کاری Editor همراه با Preview داخل MAIN بارگذاری می‌شوند؛ پنجره Settings هنوز به این پوسته متصل نشده است؛ Account صفحه مستقلی دارد و در این پوسته نمایش داده نمی‌شود.
+- پوسته فعلی شامل Header، قاب Left Menu، فضای MAIN، Right Menu و Footer است. Tree، محیط کاری Editor همراه با Preview و نمای Account داخل MAIN بارگذاری می‌شوند؛ نمای Account با دکمه پروفایل هدر باز می‌شود و محتوای قبلی MAIN هنگام باز و بسته‌کردن آن حفظ می‌شود. پنجره Settings هنوز به این پوسته متصل نشده است.
