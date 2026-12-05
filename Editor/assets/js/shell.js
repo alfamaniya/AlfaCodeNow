@@ -226,7 +226,7 @@
      ========================================================================== */
   document.addEventListener('click', (e) => {
     const item = e.target.closest('.nav-item');
-    if (!item) return;
+    if (!item || item.matches('.nav-account-toggle')) return;
     if (isMobile()) Sidebar.closeMobile();
   });
 
