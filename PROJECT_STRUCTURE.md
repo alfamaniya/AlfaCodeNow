@@ -23,6 +23,9 @@ AlfaCodeNow/
 │   │   ├── footer.css
 │   │   └── footer.js
 │   │
+│   ├── Main/                ⭐ اندازه‌گذاری مشترک MAIN
+│   │   └── main.css
+│   │
 │   ├── Editor/              ⭐ بخش اصلی ۳
 │   │   ├── editor.css
 │   │   ├── editor.js
