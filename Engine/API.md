@@ -169,7 +169,11 @@ This document describes the public API currently exported by `Engine/src/main.js
   - `theme` — theme; defaults to `"dark"`.
 - **Returns / خروجی:** CodeMirror `MergeView`.
 - **Errors / خطاها:** throws if `parent` is missing or the language or theme is unsupported.
-- **Notes / نکته:** current implementation enables revert controls. Call `destroyMergeView(mergeView)` when the comparison is closed to release its resources.\n\n### `destroyMergeView(mergeView)`\n\n- Releases only a MergeView instance created by this Engine. Passing an unmanaged or already destroyed instance throws a `TypeError`.
+- **Notes / نکته:** current implementation enables revert controls. Call `destroyMergeView(mergeView)` when the comparison is closed to release its resources.
+
+### `destroyMergeView(mergeView)`
+
+- Releases only a MergeView instance created by this Engine. Passing an unmanaged or already destroyed instance throws a `TypeError`.
 
 ## 6. Collaboration helpers
 ## ۶. ابزارهای همکاری
