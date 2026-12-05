@@ -183,8 +183,9 @@ These functions provide CodeMirror collaboration primitives only. They do not cr
 
 ### `createCollabExtension(startVersion = 0)`
 
-- **Arguments / ورودی‌ها:** optional starting synchronized version number.
+- **Arguments / ورودی‌ها:** optional starting synchronized version number; must be a non-negative integer.
 - **Returns / خروجی:** a CodeMirror collaboration extension.
+- **Errors / خطاها:** throws `RangeError` for a negative, fractional, or non-integer starting version.
 
 ### `getSendableUpdates(view)`
 
@@ -229,3 +230,43 @@ The following capabilities are **not currently exported**:
 
 The current lockfile resolves one installed version each of `@codemirror/state` and `@codemirror/view`. However, `Engine/package.json` uses semver ranges (caret versions), so dependency declarations are not strictly pinned. Do not change dependency versions as part of toolbar work unless a separate dependency task is approved.
 فایل قفل فعلی فقط یک نسخهٔ نصب‌شده از هرکدام از `@codemirror/state` و `@codemirror/view` را ثبت کرده است. بااین‌حال، در `Engine/package.json` از بازه‌های نسخه (علامت caret) استفاده شده و نسخه‌ها کاملاً ثابت نشده‌اند. هنگام ساخت نوار ابزار، نسخهٔ وابستگی‌ها را تغییر ندهید؛ این کار باید در وظیفه‌ای جداگانه بررسی و تأیید شود.
+
+
+## 9. Distribution and loading
+## ۹. خروجی و بارگذاری
+
+The build script `Engine/build.js` bundles `Engine/src/main.js` into two outputs:
+
+- `Engine/dist/codemirror.js` — browser IIFE bundle; after loading it as a classic script, the public API is available as `window.AlfaCodeNowEditor`.
+- `Engine/dist/codemirror.cjs` — CommonJS bundle, loaded by Node-based tests with `require("../dist/codemirror.cjs")`.
+
+Build commands must be run from `Engine/`:
+
+```bash
+npm ci
+npm run build
+npm test
+```
+
+The application must load the browser bundle before code that reads `window.AlfaCodeNowEditor`. The bundle itself does not mount an application shell or connect the editor to authentication.
+
+## 10. Validation details
+## ۱۰. جزئیات اعتبارسنجی
+
+- `createCollabExtension` accepts only non-negative integer starting versions; invalid values throw `RangeError`.
+- `createEditor` validates the parent, extensions array, language and theme before creating the EditorView.
+- Engine operations that require an EditorView reject views that were not created by this Engine or that have already been destroyed.
+- `setEditorDiagnostics` validates that its diagnostics argument is an array. The contents of each diagnostic are passed to CodeMirror's diagnostics implementation.
+- `setSelection` validates the selection structure and verifies every anchor/head offset against the current document length.
+- `scrollToPosition` accepts a valid zero-based offset. Vertical alignment uses `start` or `end`, otherwise `center`; horizontal alignment uses `start` or `end`, otherwise `nearest`.
+
+## 11. Current automated test coverage
+## ۱۱. پوشش آزمون خودکار فعلی
+
+The current repository contains 17 Node test cases across the configured test files:
+
+- 7 tests in `Engine/test/editor-api.test.cjs`.
+- 1 test in `Engine/test/document-state.test.cjs`.
+- 9 tests in `Editor/Editor/document-manager.test.cjs`.
+
+This is a count of test cases present in the repository, not a claim that the latest workflow run passed. Browser integration and manual UI testing are separate from these Node tests.

@@ -3,14 +3,22 @@ ALFACODENOW — CLOUD STORAGE PLAN
 
 STATUS
 ------
-Planning only. This document records decisions and proposed architecture.
+Planning only. This document records proposals and unresolved design decisions.
 No cloud-storage feature has been implemented or approved for implementation yet.
+
+CODE AUDIT — 2026-12-05
+-----------------------
+The current repository contains Supabase browser authentication configuration and
+Auth-related client code, but no project/file database schema, Storage upload/download
+integration, quota enforcement, billing integration, or cloud-save workflow was found
+in the tracked source tree. The 50 MB allowance and Freemium model below remain
+proposals in this planning document; they are not active product limits or features.
 
 1. PRODUCT MODEL
 ----------------
-- Use a freemium model: a basic storage allowance is free, with larger
+- Proposed model: freemium: a basic storage allowance is free, with larger
   capacities available through future paid plans.
-- Initial free allowance: 50 MB per user account.
+- Proposed initial free allowance: 50 MB per user account.
 - The 50 MB allowance is shared across ALL projects and files belonging to
   that account. It is not a per-project allowance.
 - Paid plan names, prices, capacities, billing provider, and upgrade rules
@@ -118,15 +126,18 @@ creation is authorized by this planning document alone.
 
 وضعیت
 -----
-این سند صرفاً برای ثبت تصمیم‌ها و معماری پیشنهادی است.
+این سند صرفاً برای ثبت پیشنهادها و تصمیم‌های طراحی است.
+در بازبینی کد شاخه main در ۵ دسامبر ۲۰۲۶، هیچ اتصال پروژه/فایل به Database یا
+Storage، اعمال سهمیه، پرداخت یا گردش کار ذخیره ابری پیدا نشد. سهمیه ۵۰ مگابایت
+و مدل Freemium در این سند پیشنهاد هستند، نه محدودیت یا قابلیت فعال محصول.
 هیچ قابلیت ذخیره‌سازی ابری هنوز پیاده‌سازی نشده و مجوز پیاده‌سازی آن نیز
 با ثبت این سند صادر نمی‌شود.
 
 ۱. مدل ارائه خدمت
 -----------------
-- مدل انتخاب‌شده: ترکیبی (Freemium)؛ فضای پایه رایگان و ظرفیت بیشتر در
+- مدل پیشنهادی: ترکیبی (Freemium)؛ فضای پایه رایگان و ظرفیت بیشتر در
   قالب طرح‌های پولی آینده.
-- سهمیه اولیه رایگان: ۵۰ مگابایت برای هر حساب کاربری.
+- سهمیه پیشنهادی اولیه: ۵۰ مگابایت برای هر حساب کاربری.
 - این ۵۰ مگابایت بین تمام پروژه‌ها و فایل‌های همان حساب مشترک است؛
   سهمیه جداگانه برای هر پروژه نیست.
 - نام طرح‌های پولی، قیمت، ظرفیت‌ها، روش پرداخت و قوانین ارتقا هنوز مشخص نشده‌اند.

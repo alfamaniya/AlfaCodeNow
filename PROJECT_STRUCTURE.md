@@ -1,6 +1,10 @@
-# ساختار فعلی مخزن AlfaCodeNow
+# ساختار واقعی مخزن AlfaCodeNow
 
-این سند نمای درختی ساختار فعلی مخزن در شاخه `main` را نشان می‌دهد. فایل فعال پوسته `Editor/index.html` است و `Editor/index2.html` فقط نسخه قدیمی و مرجع تاریخی است. پوسته فعال محل اتصال Header، دو منو، MAIN و Footer را تعریف می‌کند؛ HTML، CSS و JavaScript هر دو منو در پوشه اختصاصی خود نگهداری می‌شوند.
+**آخرین تطبیق با شاخه `main`: ۵ دسامبر ۲۰۲۶ (۱۴۰۵/۰۹/۱۴)**
+
+این درخت از محتوای واقعی Git در شاخه `main` استخراج شده است. وجود پوشه یا فایل در برنامه‌های آینده، گفتگوهای قدیمی یا طرح‌های پیشنهادی، دلیل وجود آن در مخزن فعلی نیست.
+
+## درخت فایل‌ها
 
 ```text
 AlfaCodeNow/
@@ -10,138 +14,135 @@ AlfaCodeNow/
 │       └── engine-build.yml
 │
 ├── Editor/
-│   │
-│   ├── Header/              ⭐ بخش اصلی ۱
-│   │   ├── Features/
-│   │   │   └── logout.js
-│   │   ├── header.html
-│   │   ├── header.css
-│   │   └── header.js
-│   │
-│   ├── Footer/              ⭐ بخش اصلی ۲
-│   │   ├── footer.html
-│   │   ├── footer.css
-│   │   └── footer.js
-│   │
-│   ├── Main/                ⭐ اندازه‌گذاری مشترک MAIN
-│   │   └── main.css
-│   │
-│   ├── Editor/              ⭐ بخش اصلی ۳
-│   │   ├── editor.css
-│   │   ├── editor.js
-│   │   ├── document-manager.js
-│   │   └── document-manager.test.cjs
-│   │
-│   ├── Preview/             ⭐ بخش اصلی ۴
-│   │   └── .gitkeep
-│   │
-│   ├── LeftMenu/            ⭐ بخش اصلی ۵
-│   │   ├── left-menu.html
-│   │   ├── left-menu.css
-│   │   └── left-menu.js
-│   │
-│   ├── Tree/                ⭐ بخش مستقل
-│   │   ├── tree.html
-│   │   ├── tree.css
-│   │   └── tree.js
-│   │
-│   ├── RightMenu/           ⭐ بخش اصلی ۶
-│   │   ├── right-menu.html
-│   │   ├── right-menu.css
-│   │   └── right-menu.js
-│   │
-│   ├── Account/
-│   │   ├── account-view.html
-│   │   ├── account-view.css
-│   │   ├── account-view.js
-│   │   ├── index.html
-│   │   ├── script.js
-│   │   └── style.css
+│   ├── .gitkeep
 │   │
 │   ├── Auth/
 │   │   └── auth-guard.js
 │   │
-│   ├── Demo/
-│   │   └── demo-content.js
-│   │
-│   ├── InterfaceTheme/
-│   │   ├── interface-theme.css
-│   │   └── palette-preview.html
+│   ├── Editor/
+│   │   ├── .gitkeep
+│   │   ├── document-manager.js
+│   │   ├── document-manager.test.cjs
+│   │   ├── editor.css
+│   │   ├── editor.html
+│   │   ├── editor.js
+│   │   └── workspace.js
 │   │
 │   ├── Login/
 │   │   ├── index.html
+│   │   ├── logout.js
 │   │   ├── script.js
 │   │   ├── style.css
 │   │   └── supabase-config.js
 │   │
-│   ├── Settings/
-│   │   ├── settings.js
-│   │   └── settings.css
+│   ├── Preview/
+│   │   ├── .gitkeep
+│   │   ├── preview.css
+│   │   └── preview.html
 │   │
-│   ├── Welcome/
-│   │   ├── index.html
-│   │   ├── script.js
-│   │   └── style.css
+│   ├── Tree/
+│   │   ├── tree.css
+│   │   ├── tree.html
+│   │   └── tree.js
 │   │
-│   ├── index.html
-│   ├── index2.html           (نسخه قبلی فایل اصلی)
-│   └── style.css
+│   └── Welcome/
+│       ├── index.html
+│       ├── script.js
+│       └── style.css
 │
 ├── Engine/
-│   ├── src/
-│   │   └── main.js
-│   ├── dist/
-│   │   ├── codemirror.cjs
-│   │   └── codemirror.js
+│   ├── .gitignore
+│   ├── .gitkeep
+│   ├── API.md
+│   ├── build.js
 │   ├── demo/
 │   │   ├── index.html
 │   │   ├── script.js
 │   │   └── style.css
-│   ├── test/
-│   │   ├── document-state.test.cjs
-│   │   └── editor-api.test.cjs
-│   ├── API.md
-│   ├── build.js
-│   └── package.json
+│   ├── dist/
+│   │   ├── codemirror.cjs
+│   │   └── codemirror.js
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── src/
+│   │   └── main.js
+│   └── test/
+│       ├── document-state.test.cjs
+│       └── editor-api.test.cjs
 │
 ├── CLOUD_STORAGE_PLAN.txt
 ├── EDITOR_ROADMAP.txt
+├── PROJECT_STRUCTURE.md
 ├── README.md
+├── deepseek.md
 └── index.html
 ```
 
-## شش بخش اصلی رابط کاربری
+## نقش بخش‌ها و وضعیت اتصال
 
-شش پوشهٔ زیر برای بخش‌های اصلی محیط ویرایشگر در نظر گرفته شده‌اند:
+| مسیر | مسئولیت واقعی کد | وضعیت اتصال در شاخه فعلی |
+|---|---|---|
+| `index.html` | ورودی Welcome؛ بارگذاری CSS و اسکریپت Welcome | ورودی فعلی مخزن |
+| `Editor/Welcome/` | محتوای صفحه Welcome و بارگذاری آن در `#welcome-content` | به ورودی ریشه متصل |
+| `Editor/Login/` | رابط ورود/ثبت‌نام، Supabase Auth، پیکربندی عمومی و تابع خروج | صفحه مستقل؛ مقصد بعد از ورود موجود نیست |
+| `Editor/Auth/auth-guard.js` | بررسی نشست و راه‌اندازی برنامه پس از ورود | فایل موجود، اما از هیچ HTML موجود بارگذاری نمی‌شود |
+| `Editor/Editor/` | قالب Editor، منطق UI، مدیریت تب‌ها و اسناد، Mount کردن Workspace | کد موجود؛ پوسته ورود آن در مخزن وجود ندارد |
+| `Editor/Preview/` | قالب و CSS پنل پیش‌نمایش | توسط Workspace خوانده می‌شود؛ ورود کامل Workspace برقرار نیست |
+| `Editor/Tree/` | دریافت فایل‌های HTML از GitHub و نمایش درخت تگ‌ها | کد موجود؛ بارگذاری و ارسال رویداد از پوسته انجام نمی‌شود |
+| `Engine/` | سورس CodeMirror، API، Build، Demo، آزمون‌ها و خروجی‌ها | بخش موتور مستقل |
+| `.github/workflows/` | ساخت و آزمون موتور در GitHub Actions | گردش‌کار تعریف شده |
+| `CLOUD_STORAGE_PLAN.txt` | طرح پیشنهادی ذخیره‌سازی ابری | فقط برنامه‌ریزی |
+| `EDITOR_ROADMAP.txt` | وضعیت، موانع و گام‌های آینده | سند مرجع برنامه‌ریزی |
 
-1. `Editor/Header/` — سربرگ
-2. `Editor/Footer/` — نوار پایینی
-3. `Editor/Editor/` — محیط ویرایش کد
-4. `Editor/Preview/` — پیش‌نمایش
-5. `Editor/LeftMenu/` — منوی سمت چپ
-6. `Editor/RightMenu/` — منوی سمت راست
+## نقاط مهم جریان اجرا
 
-## وضعیت فعلی فایل‌های اصلی هر بخش
+### ۱. Welcome
 
-| بخش | HTML مستقل | CSS | JavaScript |
-|---|---|---|---|
-| Header | محتوای HTML از `Editor/Header/header.html` در `#app-header` بارگذاری می‌شود | موجود | موجود (`header.js`) |
-| Footer | محتوای HTML از `Editor/Footer/footer.html` در `#app-footer` بارگذاری می‌شود | موجود | بارگذار مستقل موجود |
-| Editor | `editor.html` با `workspace.js` داخل `#app-main` بارگذاری می‌شود | موجود (`editor.css`) | موجود (`editor.js` و `workspace.js`)؛ مدیریت اسناد و اتصال محیط ویرایشگر |
-| Preview | `preview.html` داخل پنل کاری Editor قرار می‌گیرد | موجود (`preview.css`) | رندر زنده HTML، CSS و JavaScript در iframe توسط `editor.js` |
-| LeftMenu | موجود (`left-menu.html`) و در محل اتصال پوسته بارگذاری می‌شود | موجود (`left-menu.css`) | موجود (`left-menu.js`)؛ کنترل باز و بسته‌شدن و هماهنگی با منوی راست |
-| Tree | فایل مستقل در `Editor/Tree/tree.html` که داخل `#app-main` بارگذاری می‌شود | موجود (`tree.css`) | موجود (`tree.js`)؛ اتصال به Tools → Tree انجام شده و آزمایش دستی باقی است |
-| RightMenu | موجود (`right-menu.html`) و در محل اتصال پوسته بارگذاری می‌شود | موجود (`right-menu.css`) | موجود (`right-menu.js`)؛ کنترل باز و بسته‌شدن و هماهنگی با منوی چپ |
-| Account view | موجود (`Account/account-view.html`) و داخل `#app-main` بارگذاری می‌شود | موجود (`Account/account-view.css`) | موجود (`Account/account-view.js`)؛ باز و بسته‌شدن با دکمه پروفایل هدر و حفظ نمای قبلی MAIN |
+1. مرورگر `index.html` ریشه را باز می‌کند.
+2. این فایل `Editor/Welcome/style.css` و `Editor/Welcome/script.js` را بارگذاری می‌کند.
+3. اسکریپت، محتوای `Editor/Welcome/index.html` را با `fetch` گرفته و داخل `#welcome-content` قرار می‌دهد.
+4. Open Editor به `Editor/Login/index.html` پیوند دارد. اقدام‌های ساخت فایل و بازکردن پوشه فعلاً disabled هستند.
 
-## نکات مهم درباره ساختار
+### ۲. Login و مقصد بعد از ورود
 
-- پوشهٔ `Editor/LeftMenu/` شامل HTML، CSS و JavaScript مستقل منوی چپ است؛ Tree Viewer یک بخش مستقل در `Editor/Tree/` است.
-- ساختار HTML منوی راست از `Editor/RightMenu/right-menu.html` بارگذاری می‌شود؛ منطق منوی راست در صفحه Editor و Account مشترک است و حالت docked فقط در پوسته Editor فعال می‌شود.
-- منطق تنظیمات رابط کاربری در `Editor/Settings/` نگهداری می‌شود.
-- فایل‌های احراز هویت، ورود، خوش‌آمدگویی و موتور ویرایشگر، بخش‌های پشتیبان مستقل هستند و جزو شش بخش اصلی رابط کاربری محسوب نمی‌شوند.
-- در پوسته فعال، `Editor/index.html` فقط محل اتصال `#app-header` و `#app-footer` را دارد؛ بارگذارهای مستقل، محتوای `header.html` و `footer.html` را در این محل‌ها قرار می‌دهند. صفحه Login مستقل است و Header و Footer مشترک را بارگذاری نمی‌کند.
-- `header.js` محتوای `header.html` را در `#app-header` بارگذاری می‌کند و سپس منطق خروج، منوی راست، منوی چپ و ماژول Tree را در صفحه اصلی Editor راه‌اندازی می‌کند. ماژول Tree پس از رویداد `alfa:open-tree` فایل HTML بخش را در `#app-main` قرار می‌دهد.
-- فایل `index.html` ریشه ورودی مستقل Welcome است و Header، RightMenu یا Footer مشترک را بارگذاری نمی‌کند. صفحه Account از Header و منوی راست مشترک استفاده می‌کند؛ Login مستقل است.
-- Welcome فقط محتوای مرکزی صفحه اول را ارائه می‌کند و دیگر هدر یا فوتر جداگانه ندارد.
-- پوسته فعلی شامل Header، قاب Left Menu، فضای MAIN، Right Menu و Footer است. Tree، محیط کاری Editor همراه با Preview و نمای Account داخل MAIN بارگذاری می‌شوند؛ نمای Account با دکمه پروفایل هدر باز می‌شود و محتوای قبلی MAIN هنگام باز و بسته‌کردن آن حفظ می‌شود. پنجره Settings هنوز به این پوسته متصل نشده است.
+صفحه `Editor/Login/index.html` اسکریپت `script.js` را اجرا می‌کند. پس از ورود موفق، اسکریپت مسیر `../index.html` را باز می‌کند؛ این مسیر به `Editor/index.html` می‌رسد. **این فایل در درخت فعلی وجود ندارد.**
+
+### ۳. Auth Guard و وابستگی گمشده
+
+`Editor/Auth/auth-guard.js` برای بارگذاری Engine، محتوای نمونه، مدیر اسناد، Workspace و منطق Editor نوشته شده است. این راه‌انداز به `Editor/Demo/demo-content.js` اشاره می‌کند، اما فایل و پوشه مذکور در شاخه فعلی وجود ندارند. همچنین هیچ صفحه HTML موجودی Auth Guard را وارد یا اجرا نمی‌کند.
+
+### ۴. Editor و Preview
+
+`workspace.js` دو قطعه HTML مربوط به `editor.html` و `preview.html` را دریافت می‌کند، Preview را در محل تعیین‌شده داخل Editor قرار می‌دهد و نتیجه را در MAIN جایگزین می‌کند. `editor.js` به Engine، مدیر اسناد و داده نمونه وابسته است. فایل‌های CSS این دو بخش در پوشه‌های خودشان قرار دارند.
+
+منطق Preview از iframe با sandbox و مجوز `allow-scripts` استفاده می‌کند. پیش‌نمایش فعلی، نخستین سند از هر زبان را کنار هم قرار می‌دهد و مدل پروژه چندفایلی کامل نیست.
+
+### ۵. Tree Viewer
+
+`tree.js` به `#app-main` و رویداد سفارشی `alfa:open-tree` وابسته است. پس از دریافت این رویداد، `tree.html` را وارد MAIN می‌کند، فهرست فایل‌های HTML شاخه `main` را از GitHub API می‌گیرد و ساختار DOM فایل منتخب را نمایش می‌دهد. در حال حاضر پوسته‌ای برای بارگذاری این اسکریپت و ارسال رویداد وجود ندارد.
+
+## پوشه‌ها و فایل‌هایی که در ساختار فعلی وجود ندارند
+
+موارد زیر در بعضی نسخه‌های قدیمی مستندات یا طرح‌های پیشنهادی ذکر شده‌اند، اما در درخت فعلی شاخه `main` وجود ندارند:
+
+- `Editor/index.html` و `Editor/index2.html`
+- `Editor/Header/` و `Editor/Footer/`
+- `Editor/Main/`
+- `Editor/LeftMenu/` و `Editor/RightMenu/`
+- `Editor/Account/`
+- `Editor/Settings/` و `Editor/InterfaceTheme/`
+- `Editor/Demo/` و فایل `Editor/Demo/demo-content.js)
+
+وجود کد یا طرح تاریخی برای این مسیرها نباید در مستندات وضعیت فعلی به معنی وجود فایل تلقی شود. در صورت بازگرداندن یا ایجاد هرکدام، این سند باید پس از ثبت واقعی فایل‌ها دوباره به‌روزرسانی شود.
+
+## فایل‌های مستندات و مرجع
+
+- `README.md`: معرفی پروژه، ورودی‌ها، قابلیت‌های واقعی، محدودیت‌ها و دستورات Build/Test.
+- `EDITOR_ROADMAP.txt`: وضعیت کنونی، موانع و ترتیب پیشنهادی توسعه.
+- `Engine/API.md`: قرارداد توابع عمومی موتور.
+- `CLOUD_STORAGE_PLAN.txt`: ایده‌ها و تصمیم‌های پیشنهادی برای ذخیره‌سازی؛ نه مشخصات قابلیت پیاده‌سازی‌شده.
+- `deepseek.md`: یادداشت آرشیوی شامل پیشنهادهای قدیمی معماری؛ مرجع وضعیت واقعی یا مجوز تغییر ساختار نیست.
+
+## یادآوری نگهداری ساختار
+
+هر بار که فایلی اضافه، حذف یا جابه‌جا شد، درخت این سند باید از روی شاخه هدف دوباره استخراج شود. مسیرهای فایل باید از Git تأیید شوند؛ نام پوشه در یک سند یا گفتگو به‌تنهایی اثبات وجود آن نیست.
