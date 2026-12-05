@@ -30,7 +30,7 @@ async function loadHeader() {
     let header = target?.querySelector("header.app-header");
 
     if (!header) {
-      const response = await fetch(new URL("./header.html?v=20261205-2", import.meta.url));
+      const response = await fetch(new URL("./header.html?v=20261205-3", import.meta.url));
       if (!response.ok) throw new Error("HTTP " + response.status);
       const template = document.createElement("template");
       template.innerHTML = (await response.text()).trim();
@@ -53,6 +53,26 @@ async function loadHeader() {
     header.querySelector(".header-workspace-actions").hidden = !editorPage;
     header.querySelector(".header-account-actions").hidden = !showAccountActions;
     header.querySelector(".header-menu-toggle").hidden = !authenticatedPage;
+    const toolsGroup = header.querySelector(".header-tools-group");
+    const toolsToggle = header.querySelector("#header-tools-toggle");
+    const toolsSubmenu = header.querySelector("#header-tools-submenu");
+    if (toolsGroup && toolsToggle && toolsSubmenu) {
+      toolsGroup.hidden = !authenticatedPage;
+      const closeToolsMenu = () => toolsToggle.setAttribute("aria-expanded", "false");
+      toolsToggle.addEventListener("click", () => {
+        const isExpanded = toolsToggle.getAttribute("aria-expanded") === "true";
+        toolsToggle.setAttribute("aria-expanded", String(!isExpanded));
+      });
+      document.addEventListener("click", event => {
+        if (!toolsGroup.contains(event.target)) closeToolsMenu();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && toolsToggle.getAttribute("aria-expanded") === "true") {
+          closeToolsMenu();
+          toolsToggle.focus();
+        }
+      });
+    }
     header.classList.toggle("is-workspace-header", authenticatedPage);
 
     if (target && header.parentElement !== target) target.replaceChildren(header);
