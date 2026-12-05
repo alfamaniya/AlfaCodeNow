@@ -22,7 +22,7 @@
 - دکمه Open Editor در صفحه خوش‌آمدگویی کاربر را به صفحه ورود هدایت می‌کند.
 - دکمه‌های Create new file و Open a folder و کارت‌های New file، Open a project و Clone repository در صفحه خوش‌آمدگویی فعلاً غیرفعال هستند؛ Open Editor فعال است.
 - صفحه ورود و ثبت‌نام مستقل است و Header و Footer مشترک را بارگذاری نمی‌کند؛ پس از ورود موفق، کاربر به `Editor/index.html` منتقل می‌شود.
-- صفحه Welcome مستقل از اجزای مشترک Header، RightMenu و Footer نمایش داده می‌شود. صفحات Login، Editor و Account همچنان از اجزای مشترک مربوط به خود استفاده می‌کنند.
+- صفحه Welcome مستقل از اجزای مشترک Header، RightMenu و Footer نمایش داده می‌شود. صفحات Editor و Account از اجزای مشترک مربوط به خود استفاده می‌کنند؛ صفحه Login مستقل است.
 - بررسی نشست کاربر پیش از راه‌اندازی محیط ویرایشگر و هدایت کاربرِ بدون نشست معتبر به صفحه ورود.
 - ویرایش کدهای HTML، CSS و JavaScript با استفاده از موتور CodeMirror 6.
 - تشخیص زبان سند بر اساس پسوندهای رایج HTML، CSS و JavaScript.
