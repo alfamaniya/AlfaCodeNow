@@ -64,7 +64,10 @@ async function loadHeader() {
         toolsToggle.setAttribute("aria-expanded", String(!isExpanded));
       });
       document.addEventListener("click", event => {
-        if (!toolsGroup.contains(event.target)) closeToolsMenu();
+        if (!toolsGroup.contains(event.target)) {
+          closeToolsMenu();
+          toolsToggle.blur();
+        }
       });
       document.addEventListener("keydown", event => {
         if (event.key === "Escape" && toolsToggle.getAttribute("aria-expanded") === "true") {
