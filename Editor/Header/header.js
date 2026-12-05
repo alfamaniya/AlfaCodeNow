@@ -58,11 +58,24 @@ async function loadHeader() {
     const toolsSubmenu = header.querySelector("#header-tools-submenu");
     if (toolsGroup && toolsToggle && toolsSubmenu) {
       toolsGroup.hidden = !authenticatedPage;
-      const closeToolsMenu = () => toolsToggle.setAttribute("aria-expanded", "false");
+      const closeToolsMenu = () => {
+        toolsToggle.setAttribute("aria-expanded", "false");
+        toolsGroup.classList.add("is-dismissed");
+        toolsToggle.blur();
+      };
       toolsToggle.addEventListener("click", () => {
         const isExpanded = toolsToggle.getAttribute("aria-expanded") === "true";
-        toolsToggle.setAttribute("aria-expanded", String(!isExpanded));
+        if (isExpanded) {
+          closeToolsMenu();
+          return;
+        }
+        toolsGroup.classList.remove("is-dismissed");
+        toolsToggle.setAttribute("aria-expanded", "true");
       });
+      toolsGroup.addEventListener("mouseleave", () => {
+        toolsGroup.classList.remove("is-dismissed");
+      });
+      document.addEventListener("alfa:close-tools-menu", closeToolsMenu);
       header.querySelector('[data-tool-action="tree"]')?.addEventListener("click", () => {
         closeToolsMenu();
         document.dispatchEvent(new Event("alfa:open-tree"));
@@ -81,6 +94,17 @@ async function loadHeader() {
       });
     }
     header.classList.toggle("is-workspace-header", authenticatedPage);
+
+    // Clear transient navigation UI before leaving or restoring this page.
+    const closeTransientMenus = () => {
+      document.dispatchEvent(new Event("alfa:close-left-menu"));
+      document.dispatchEvent(new Event("alfa:close-right-menu"));
+      document.dispatchEvent(new Event("alfa:close-tools-menu"));
+    };
+    window.addEventListener("pagehide", closeTransientMenus);
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) closeTransientMenus();
+    });
 
     if (target && header.parentElement !== target) target.replaceChildren(header);
     else if (!target && !header.isConnected) document.body.insertBefore(header, document.body.firstChild);
