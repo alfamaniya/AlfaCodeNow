@@ -1,0 +1,163 @@
+/* Account view styles are scoped to MAIN and do not affect the application shell. */
+.account-view {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--interface-page, #10131d);
+  color: var(--interface-text, #edf2fb);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.account-view-content {
+  width: min(940px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: clamp(30px, 6vh, 64px) 0 34px;
+  flex: 1;
+}
+
+.account-view-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.account-view-eyebrow,
+.account-view-kicker {
+  margin: 0 0 9px;
+  color: var(--interface-accent, #70a9ed);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.4px;
+}
+
+.account-view-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 4vw, 40px);
+  letter-spacing: -1.3px;
+}
+
+.account-view-intro {
+  max-width: 580px;
+  margin: 0;
+  color: var(--interface-text-muted, #9ba8bd);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.account-view-close {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--interface-border, #303b4e);
+  border-radius: 7px;
+  background: var(--interface-surface-raised, #202a3a);
+  color: var(--interface-text, #edf2fb);
+  font: 650 11px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.account-view-close:hover {
+  border-color: var(--interface-accent, #70a9ed);
+  background: var(--interface-hover, #294766);
+}
+
+.account-view-sections {
+  display: grid;
+  gap: 14px;
+}
+
+.account-view-card {
+  --account-accent: var(--interface-accent, #70a9ed);
+  min-width: 0;
+  min-height: 138px;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 22px 24px;
+  border: 1px solid var(--interface-border, #303b4e);
+  border-left: 4px solid var(--account-accent);
+  border-radius: 11px;
+  background: var(--interface-surface, #191f2c);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .12);
+}
+
+.account-view-security { --account-accent: var(--interface-success, #70c49a); }
+.account-view-preferences { --account-accent: var(--interface-warning, #e8bd69); }
+
+.account-view-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--account-accent) 48%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--account-accent) 13%, transparent);
+  color: var(--account-accent);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.account-view-card-content { min-width: 0; }
+.account-view-kicker { margin: 1px 0 6px; color: var(--account-accent); font-size: 9px; }
+.account-view-card h2 { margin: 0 0 7px; font-size: 19px; letter-spacing: -.3px; }
+.account-view-card-content > p:not(.account-view-kicker) {
+  margin: 0 0 12px;
+  color: var(--interface-text-muted, #9ba8bd);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.account-view-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--account-accent) 35%, transparent);
+  border-radius: 20px;
+  color: var(--account-accent);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.account-view-note {
+  min-height: 18px;
+  margin: 20px 0 0;
+  color: var(--interface-text-muted, #78869c);
+  font-size: 11px;
+}
+
+.account-view-footer {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 max(18px, calc((100% - 940px) / 2));
+  border-top: 1px solid var(--interface-border, #303b4e);
+  color: var(--interface-text-muted, #77849a);
+  font-size: 10px;
+}
+.account-view-footer span:last-child { letter-spacing: 1.2px; font-size: 9px; }
+
+.account-view-close:focus-visible {
+  outline: 2px solid var(--interface-accent, #8fc5ff);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .account-view-content { width: calc(100% - 28px); padding-top: 30px; }
+  .account-view-header { flex-direction: column; align-items: stretch; gap: 14px; }
+  .account-view-close { align-self: flex-start; }
+  .account-view-card { min-height: 0; gap: 13px; padding: 18px 14px; }
+  .account-view-icon { flex-basis: 36px; width: 36px; height: 36px; }
+  .account-view-card h2 { font-size: 17px; }
+  .account-view-footer { min-height: 44px; padding: 0 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-view-close { transition: none; }
+}
