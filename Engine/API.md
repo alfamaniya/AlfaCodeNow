@@ -16,10 +16,10 @@ This document describes the public API currently exported by `Engine/src/main.js
   - `parent` — required DOM element.
   - `doc` — initial text; defaults to `""`.
   - `language` — `"html"`, `"css"`, `"javascript"`, or alias `"js"`; defaults to `"html"`.
-  - `theme` — `"light"` or dark (any value other than `"light"` selects dark); defaults to `"dark"`.
+  - `theme` — `"light"` or `"dark"`; defaults to `"dark"`. Other values are rejected.
   - `extensions` — optional array of CodeMirror extensions.
 - **Returns / خروجی:** CodeMirror `EditorView`.
-- **Errors / خطاها:** throws if `parent` is missing or the language is unsupported.
+- **Errors / خطاها:** throws if `parent` is missing, `extensions` is not an array, or the language or theme is unsupported. These checks occur before the `EditorView` is allocated.
 - **Notes / نکته:** enables `basicSetup` and line wrapping. Language and theme are installed through separate Compartments.
 
 ### `setLanguage(view, language)`
@@ -34,7 +34,7 @@ This document describes the public API currently exported by `Engine/src/main.js
 - **Arguments / ورودی‌ها:** an Engine-created EditorView and a theme value.
 - **Returns / خروجی:** `undefined`; dispatches a compartment reconfiguration.
 - **Errors / خطاها:** throws if the view is not registered by `createEditor`.
-- **Notes / نکته:** `"light"` selects the light theme; every other value selects the dark theme. The toolbar should send only `"light"` or `"dark"`.
+- **Notes / نکته:** only `"light"` and `"dark"` are accepted. Unsupported theme values are rejected.
 
 ## 2. Document content
 ## ۲. محتوای سند
@@ -98,13 +98,13 @@ This document describes the public API currently exported by `Engine/src/main.js
 
 - **Arguments / ورودی‌ها:** an EditorView.
 - **Returns / خروجی:** the complete document as a string.
-- **Errors / خطاها:** no explicit validation is implemented; an invalid view can cause a runtime error.
+- **Errors / خطاها:** requires an active `EditorView` created by this Engine; unmanaged or destroyed views are rejected.
 
 ### `setValue(view, value)`
 
 - **Arguments / ورودی‌ها:** an EditorView and a value converted to a string (`null`/ `undefined` become an empty string).
 - **Returns / خروجی:** `undefined`; replaces the full document using a CodeMirror transaction.
-- **Errors / خطاها:** no explicit validation is implemented; an invalid view can cause a runtime error.
+- **Errors / خطاها:** requires an active `EditorView` created by this Engine; unmanaged or destroyed views are rejected. The supplied value is converted to a string, with `null` and `undefined` becoming an empty string.
 - **Notes / نکته:** this is a document edit, so it participates in the editor's transaction/history behavior.
 
 ## 3. Undo and Redo
@@ -136,25 +136,25 @@ This document describes the public API currently exported by `Engine/src/main.js
 
 - **Arguments / ورودی‌ها:** an EditorView and an array of CodeMirror lint `Diagnostic` objects.
 - **Returns / خروجی:** `undefined`; applies diagnostics to the editor state.
-- **Errors / خطاها:** no explicit validation is implemented.
+- **Errors / خطاها:** requires an active Engine-owned `EditorView`; `diagnostics` must be an array. The objects inside the array are passed to CodeMirror's diagnostics extension.
 
 ### `clearDiagnostics(view)`
 
 - **Arguments / ورودی‌ها:** an EditorView.
 - **Returns / خروجی:** `undefined`; clears all current diagnostics.
-- **Errors / خطاها:** no explicit validation is implemented.
+- **Errors / خطاها:** requires an active Engine-owned `EditorView`.
 
 ### `getDiagnosticCount(view)`
 
 - **Arguments / ورودی‌ها:** an EditorView.
 - **Returns / خروجی:** the current diagnostic count as a number.
-- **Errors / خطاها:** no explicit validation is implemented.
+- **Errors / خطاها:** requires an active Engine-owned `EditorView`.
 
 ### `getEditorDiagnostics(view)`
 
 - **Arguments / ورودی‌ها:** an EditorView.
 - **Returns / خروجی:** an array containing the current diagnostic objects.
-- **Errors / خطاها:** no explicit validation is implemented.
+- **Errors / خطاها:** requires an active Engine-owned `EditorView`.
 
 ## 5. Merge / comparison
 ## ۵. ادغام و مقایسه
@@ -168,7 +168,7 @@ This document describes the public API currently exported by `Engine/src/main.js
   - `language` — supported language; defaults to `"javascript"`.
   - `theme` — theme; defaults to `"dark"`.
 - **Returns / خروجی:** CodeMirror `MergeView`.
-- **Errors / خطاها:** throws if `parent` is missing or language is unsupported.
+- **Errors / خطاها:** throws if `parent` is missing or the language or theme is unsupported.
 - **Notes / نکته:** current implementation enables revert controls. Call `destroyMergeView(mergeView)` when the comparison is closed to release its resources.\n\n### `destroyMergeView(mergeView)`\n\n- Releases only a MergeView instance created by this Engine. Passing an unmanaged or already destroyed instance throws a `TypeError`.
 
 ## 6. Collaboration helpers
@@ -196,7 +196,7 @@ These functions provide CodeMirror collaboration primitives only. They do not cr
 
 - **Arguments / ورودی‌ها:** an EditorView and update array. Each update's `changes` may be a JSON array or a CodeMirror ChangeSet.
 - **Returns / خروجی:** `undefined`; applies updates through CodeMirror's `receiveUpdates`.
-- **Errors / خطاها:** malformed updates or a view without the required collaboration state may cause runtime errors. No validation/recovery layer is implemented.
+- **Errors / خطاها:** requires an active Engine-owned `EditorView`; `updates` must be an array. Each item must be an object with a string `clientID` and `changes` represented by a JSON array or `ChangeSet`. Invalid change JSON is rejected. The function does not provide a full collaboration-state schema, network transport, or automatic recovery.
 
 ### `getCollabVersion(view)`
 
@@ -215,7 +215,7 @@ The following capabilities are **not currently exported**:
 قابلیت‌های زیر در حال حاضر از API صادر نشده‌اند:
 
 - A guarded retry mechanism for Engine loading.
-- Full schema validation and automatic recovery for collaboration state are not provided.
+- Full collaboration-state schema validation, automatic recovery, server coordination, and network transport are not provided.
 
 - سازوکار کنترل‌شده برای تلاش دوباره هنگام شکست بارگذاری Engine.
 - اعتبارسنجی کامل طرح پیام‌ها و بازیابی خودکار وضعیت همکاری هنوز وجود ندارد.
