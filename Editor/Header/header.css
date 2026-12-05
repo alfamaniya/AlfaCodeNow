@@ -275,3 +275,127 @@
     transition: none;
   }
 }
+
+
+/* Tools dropdown: opens on hover, keyboard focus, or an explicit tap/click. */
+.header-tools-group {
+  position: absolute;
+  z-index: 25;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+}
+
+.app-shell .header-tools-group {
+  left: 60px;
+}
+
+.header-tools-toggle {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--interface-border, #59627c);
+  border-radius: 7px;
+  background: var(--interface-surface-raised, #30364a);
+  color: var(--interface-text, #f7f8fc);
+  font: 650 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.header-tools-toggle:hover,
+.header-tools-toggle[aria-expanded="true"] {
+  border-color: var(--interface-accent, #65a8ee);
+  background: var(--interface-hover, #414b68);
+}
+
+.header-tools-chevron {
+  font-size: 13px;
+  transition: transform .16s ease;
+}
+
+.header-tools-toggle[aria-expanded="true"] .header-tools-chevron {
+  transform: rotate(180deg);
+}
+
+.header-tools-submenu {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  min-width: 132px;
+  padding: 5px;
+  border: 1px solid var(--interface-border, #59627c);
+  border-radius: 8px;
+  background: var(--interface-surface-raised, #30364a);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+  display: none;
+}
+
+.header-tools-group:hover .header-tools-submenu,
+.header-tools-group:focus-within .header-tools-submenu,
+.header-tools-toggle[aria-expanded="true"] + .header-tools-submenu {
+  display: block;
+}
+
+.header-tools-item {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--interface-text, #f7f8fc);
+  font: 600 12px/1 system-ui, sans-serif;
+  text-align: left;
+  cursor: default;
+}
+
+.header-tools-item:hover {
+  background: var(--interface-hover, #414b68);
+}
+
+.header-tools-toggle:focus-visible,
+.header-tools-item:focus-visible {
+  outline: 2px solid var(--interface-accent, #8fc5ff);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .header-tools-group {
+    left: 8px;
+  }
+
+  .app-shell .header-tools-group {
+    left: 45px;
+  }
+
+  .header-tools-toggle {
+    min-height: 31px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .header-tools-submenu {
+    min-width: 112px;
+  }
+}
+
+@media (max-width: 360px) {
+  .app-shell .header-tools-group {
+    left: 39px;
+  }
+
+  .header-tools-toggle {
+    min-height: 29px;
+    padding: 0 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-tools-chevron {
+    transition: none;
+  }
+}
