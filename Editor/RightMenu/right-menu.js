@@ -93,11 +93,10 @@ async function initializeRightMenu() {
     toggleButton.setAttribute("aria-label", "Open navigation menu");
     toggleButton.addEventListener("click", () => menuIsOpen() ? closeMenu({ restoreFocus: true }) : openMenu());
 
-    if (!editorShell) {
-      overlay.addEventListener("click", event => {
-        if (event.target === overlay) closeMenu({ restoreFocus: true });
-      });
-    } else {
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) closeMenu({ restoreFocus: true });
+    });
+    if (editorShell) {
       document.addEventListener("alfa:close-right-menu", () => closeMenu());
     }
     document.addEventListener("keydown", event => {
