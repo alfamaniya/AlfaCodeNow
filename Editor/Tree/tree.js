@@ -2,7 +2,7 @@ const REPOSITORY = "alfamaniya/AlfaCodeNow";
 const BRANCH = "main";
 const TREE_API_URL = `https://api.github.com/repos/${REPOSITORY}/git/trees/${BRANCH}?recursive=1`;
 const RAW_FILE_BASE = `https://raw.githubusercontent.com/${REPOSITORY}/${BRANCH}/`;
-const TREE_MARKUP_URL = new URL("./tree.html?v=20261205-2", import.meta.url);
+const TREE_MARKUP_URL = new URL("./tree.html?v=20261205-3", import.meta.url);
 
 const main = document.getElementById("app-main");
 let htmlFiles = [];
