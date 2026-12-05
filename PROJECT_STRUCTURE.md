@@ -33,9 +33,12 @@ AlfaCodeNow/
 │   │   └── .gitkeep
 │   │
 │   ├── LeftMenu/            ⭐ بخش اصلی ۵
-│   │   ├── left-menu.css
-│   │   ├── tree.js
-│   │   └── tree.css
+│   │   └── left-menu.css
+│   │
+│   ├── Tree/                ⭐ بخش مستقل
+│   │   ├── tree.html
+│   │   ├── tree.css
+│   │   └── tree.js
 │   │
 │   ├── RightMenu/           ⭐ بخش اصلی ۶
 │   │   ├── right-menu.html
@@ -118,17 +121,18 @@ AlfaCodeNow/
 | Footer | محتوای HTML از `Editor/Footer/footer.html` در `#app-footer` بارگذاری می‌شود | موجود | بارگذار مستقل موجود |
 | Editor | در پوسته فعلی به `#app-main` متصل نیست | فایل‌های قبلی در مخزن حفظ شده‌اند | فایل‌های قبلی در مخزن حفظ شده‌اند |
 | Preview | در پوسته فعلی نمایش داده نمی‌شود | پوشه مستقل فعلاً نگهدارنده است | منطق پیش‌نمایش در نسخه کاری قبلی بوده است |
-| LeftMenu | قاب خالی در `Editor/index.html`؛ محتوای منو هنوز متصل نیست | موجود (`left-menu.css`) | دکمه هدر فعلاً فقط ظاهری است؛ Tree در نسخه کاری قبلی وجود دارد |
+| LeftMenu | قاب منوی چپ در `Editor/index.html` | موجود (`left-menu.css`) | دکمه منوی چپ هنوز فقط ظاهری است |
+| Tree | فایل مستقل در `Editor/Tree/tree.html` که داخل `#app-main` بارگذاری می‌شود | موجود (`tree.css`) | موجود (`tree.js`)؛ اتصال به Tools → Tree انجام شده و آزمایش دستی باقی است |
 | RightMenu | ساختار HTML پوسته در `Editor/index.html` | موجود | موجود (`right-menu.js`) |
 
 ## نکات مهم درباره ساختار
 
-- پوشهٔ `Editor/LeftMenu/` شامل استایل قاب منوی چپ و فایل‌های نمونهٔ HTML Tree Viewer است؛ Tree Viewer خودِ منوی سمت چپ نیست.
+- پوشهٔ `Editor/LeftMenu/` فقط شامل شیوه‌نامه قاب منوی چپ است؛ Tree Viewer یک بخش مستقل در `Editor/Tree/` است.
 - ساختار HTML منوی راست در پوسته واردشده مستقیماً در `Editor/index.html` قرار دارد؛ فایل `right-menu.html` برای صفحاتی که هنوز از بارگذاری مستقل استفاده می‌کنند حفظ شده است.
 - منطق تنظیمات رابط کاربری در `Editor/Settings/` نگهداری می‌شود.
 - فایل‌های احراز هویت، ورود، خوش‌آمدگویی و موتور ویرایشگر، بخش‌های پشتیبان مستقل هستند و جزو شش بخش اصلی رابط کاربری محسوب نمی‌شوند.
 - در پوسته فعال، `Editor/index.html` فقط محل اتصال `#app-header` و `#app-footer` را دارد؛ بارگذارهای مستقل، محتوای `header.html` و `footer.html` را در این محل‌ها قرار می‌دهند. صفحه Login مستقل است و Header و Footer مشترک را بارگذاری نمی‌کند.
-- `header.js` محتوای `header.html` را در `#app-header` بارگذاری می‌کند و سپس منطق خروج و کنترل منوی راست را راه‌اندازی می‌کند. ماژول‌های Tree و Settings فقط هنگامی بارگذاری می‌شوند که عنصر `.workspace` در صفحه وجود داشته باشد؛ این عنصر در پوسته فعلی `Editor/index.html` وجود ندارد.
+- `header.js` محتوای `header.html` را در `#app-header` بارگذاری می‌کند و سپس منطق خروج، کنترل منوی راست و ماژول Tree را در صفحه اصلی Editor راه‌اندازی می‌کند. ماژول Tree پس از رویداد `alfa:open-tree` فایل HTML بخش را در `#app-main` قرار می‌دهد.
 - فایل `index.html` ریشه ورودی مستقل Welcome است و Header، RightMenu یا Footer مشترک را بارگذاری نمی‌کند. صفحه Account از Header و منوی راست مشترک استفاده می‌کند؛ Login مستقل است.
 - Welcome فقط محتوای مرکزی صفحه اول را ارائه می‌کند و دیگر هدر یا فوتر جداگانه ندارد.
-- پوسته فعلی فقط شامل Header، قاب خالی Left Menu، فضای خالی MAIN، Right Menu و Footer است. انتقال Editor، Preview، Tree و Settings به MAIN در مراحل بعدی انجام می‌شود؛ Account صفحه مستقلی دارد و در این پوسته نمایش داده نمی‌شود.
+- پوسته فعلی شامل Header، قاب Left Menu، فضای MAIN، Right Menu و Footer است. Tree به MAIN متصل شده است؛ انتقال Editor، Preview و Settings در مراحل بعدی انجام می‌شود؛ Account صفحه مستقلی دارد و در این پوسته نمایش داده نمی‌شود.
