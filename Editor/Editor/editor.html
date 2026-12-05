@@ -1,0 +1,39 @@
+<section class="editor-workspace" aria-label="Code editor workspace">
+  <header class="editor-topbar">
+    <button class="document-add-button" id="document-add-button" type="button">+ New file</button>
+    <div class="editor-topbar-actions">
+      <label class="language-control" for="editor-language-select">
+        <span>Language</span>
+        <select id="editor-language-select" aria-label="Active document language">
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="javascript">JavaScript</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <div class="document-tabbar">
+    <div class="document-tabs" id="document-tabs" role="tablist" aria-label="Open documents"></div>
+  </div>
+
+  <div class="workspace-panels">
+    <section class="editor-pane" aria-label="Code editor">
+      <div id="editor"></div>
+    </section>
+    <div data-preview-mount></div>
+  </div>
+
+  <footer class="editor-bottombar">
+    <div class="editor-history-actions">
+      <button class="editor-history-button" id="editor-undo-button" type="button" aria-label="Undo" title="Undo" disabled>↶</button>
+      <button class="editor-history-button" id="editor-redo-button" type="button" aria-label="Redo" title="Redo" disabled>↷</button>
+    </div>
+    <span class="editor-toolbar-status" id="editor-toolbar-status" role="status" aria-live="polite">Ready</span>
+    <label class="theme-switch" for="editor-theme-toggle">
+      <span>Light</span>
+      <input id="editor-theme-toggle" type="checkbox">
+      <span class="theme-switch-track" aria-hidden="true"></span>
+    </label>
+  </footer>
+</section>
