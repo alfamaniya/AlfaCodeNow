@@ -27,7 +27,13 @@
     <div class="header-spacer"></div>
 
     <button class="header-btn" title="Notifications" aria-label="Notifications">🔔</button>
-    <button class="header-btn" title="Profile" aria-label="Profile">👤</button>
+    <div class="profile-menu">
+      <button class="header-btn" id="profileMenuToggle" type="button" title="Profile" aria-label="Profile menu" aria-expanded="false" aria-controls="profileMenu">👤</button>
+      <div class="profile-submenu" id="profileMenu" role="menu" hidden>
+        <a href="#account" role="menuitem" data-account-action="profile">Profile</a>
+        <button type="button" role="menuitem" data-account-action="signout">Sign Out</button>
+      </div>
+    </div>
   </header>
 
   <!-- ==========================================================
@@ -54,6 +60,16 @@
             <span class="nav-icon">✉️</span>
             <span class="nav-label">Contact</span>
           </a>
+        </li>
+        <li class="nav-account-group">
+          <button class="nav-item nav-account-toggle" id="accountMenuToggle" type="button" aria-expanded="false" aria-controls="accountMenu">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">Account</span>
+          </button>
+          <div class="nav-account-submenu" id="accountMenu" hidden>
+            <a href="#account" data-account-action="profile">Profile</a>
+            <button type="button" data-account-action="signout">Sign Out</button>
+          </div>
         </li>
       </ul>
     </nav>
