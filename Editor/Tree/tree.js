@@ -2,7 +2,7 @@ const REPOSITORY = "alfamaniya/AlfaCodeNow";
 const BRANCH = "main";
 const TREE_API_URL = `https://api.github.com/repos/${REPOSITORY}/git/trees/${BRANCH}?recursive=1`;
 const RAW_FILE_BASE = `https://raw.githubusercontent.com/${REPOSITORY}/${BRANCH}/`;
-const TREE_MARKUP_URL = new URL("./tree.html?v=20261205-1", import.meta.url);
+const TREE_MARKUP_URL = new URL("./tree.html?v=20261205-2", import.meta.url);
 
 const main = document.getElementById("app-main");
 let htmlFiles = [];
@@ -186,7 +186,6 @@ async function openTree() {
 
     const fileSelect = panel.querySelector("#tree-file-select");
     const refreshButton = panel.querySelector("#tree-refresh-button");
-    const closeButton = panel.querySelector("#tree-close-button");
     const status = panel.querySelector("#tree-status");
     const treeContent = panel.querySelector("#tree-content");
 
@@ -197,10 +196,6 @@ async function openTree() {
       refreshButton.addEventListener("click", async () => {
         hasLoadedFileList = false;
         await loadHtmlFileList(fileSelect, status, treeContent);
-      });
-      closeButton.addEventListener("click", () => {
-        main.replaceChildren();
-        document.dispatchEvent(new Event("alfa:main-cleared"));
       });
       panel.dataset.initialized = "true";
     }
