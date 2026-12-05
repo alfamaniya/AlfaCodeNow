@@ -30,7 +30,7 @@ async function loadHeader() {
     let header = target?.querySelector("header.app-header");
 
     if (!header) {
-      const response = await fetch(new URL("./header.html?v=20261205-4", import.meta.url));
+      const response = await fetch(new URL("./header.html?v=20261205-5", import.meta.url));
       if (!response.ok) throw new Error("HTTP " + response.status);
       const template = document.createElement("template");
       template.innerHTML = (await response.text()).trim();
@@ -108,6 +108,18 @@ async function loadHeader() {
 
     if (target && header.parentElement !== target) target.replaceChildren(header);
     else if (!target && !header.isConnected) document.body.insertBefore(header, document.body.firstChild);
+
+    const accountButton = header.querySelector("#header-account-toggle");
+    if (editorPage && accountButton) {
+      accountButton.addEventListener("click", async () => {
+        try {
+          await import("../Account/account-view.js?v=20261205-1");
+          document.dispatchEvent(new Event("alfa:open-account"));
+        } catch (error) {
+          console.error("AlfaCodeNow Account view could not be initialized:", error);
+        }
+      });
+    }
 
     if (!authenticatedPage) return;
 
