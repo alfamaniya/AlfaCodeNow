@@ -30,7 +30,7 @@ async function loadHeader() {
     let header = target?.querySelector("header.app-header");
 
     if (!header) {
-      const response = await fetch(new URL("./header.html?v=20261205-3", import.meta.url));
+      const response = await fetch(new URL("./header.html?v=20261205-4", import.meta.url));
       if (!response.ok) throw new Error("HTTP " + response.status);
       const template = document.createElement("template");
       template.innerHTML = (await response.text()).trim();
@@ -63,6 +63,10 @@ async function loadHeader() {
         const isExpanded = toolsToggle.getAttribute("aria-expanded") === "true";
         toolsToggle.setAttribute("aria-expanded", String(!isExpanded));
       });
+      header.querySelector('[data-tool-action="tree"]')?.addEventListener("click", () => {
+        closeToolsMenu();
+        document.dispatchEvent(new Event("alfa:open-tree"));
+      });
       document.addEventListener("click", event => {
         if (!toolsGroup.contains(event.target)) {
           closeToolsMenu();
@@ -87,11 +91,11 @@ async function loadHeader() {
       "./Features/logout.js?v=20261203-3",
       "../RightMenu/right-menu.js?v=20261203-5"
     ];
+    if (editorPage) {
+      featureModules.push("../Tree/tree.js?v=20261205-1");
+    }
     if (document.querySelector(".workspace")) {
-      featureModules.push(
-        "../Settings/settings.js?v=20261203-2",
-        "../LeftMenu/tree.js?v=20261203-2"
-      );
+      featureModules.push("../Settings/settings.js?v=20261203-2");
     }
     const results = await Promise.allSettled(featureModules.map(path => import(path)));
     results.forEach((result, index) => {
