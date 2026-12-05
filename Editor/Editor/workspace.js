@@ -2,7 +2,7 @@
 export async function mountWorkspace(main) {
   if (!main) throw new Error("The MAIN workspace element was not found.");
 
-  const editorUrl = new URL("./editor.html?v=20261205-1", import.meta.url);
+  const editorUrl = new URL("./editor.html?v=20261205-2", import.meta.url);
   const previewUrl = new URL("../Preview/preview.html?v=20261205-1", import.meta.url);
   const [editorResponse, previewResponse] = await Promise.all([
     fetch(editorUrl),
