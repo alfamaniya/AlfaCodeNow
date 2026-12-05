@@ -1,37 +1,53 @@
-/* Left workspace panel appearance. */
+/* Left workspace menu: dimensions and colors follow Editor/style.css. */
 .left-menu {
-  border-right: 1px solid var(--interface-border, #344b67);
-  background: var(--interface-page, #101b2b);
-  color: var(--interface-text, #edf4ff);
+  width: 260px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--app-border);
+  background: var(--app-header-background);
+  color: var(--app-text);
 }
-
 .left-menu-header {
   min-height: 58px;
   display: flex;
   align-items: center;
-  padding: 0 17px;
-  border-bottom: 1px solid var(--interface-border, #344b67);
-  background: var(--interface-header, #142238);
-  color: var(--interface-text, #edf4ff);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-header-background);
+  color: var(--app-text);
 }
-
 .left-menu-header h2 {
   margin: 0;
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: .2px;
 }
-
 .left-menu-content {
   min-height: 0;
   flex: 1;
-  padding: 12px;
-  background: var(--interface-page, #101b2b);
-  color: var(--interface-text-muted, #a9bad0);
+  overflow: auto;
+  padding: 14px;
+  background: var(--app-background);
+  color: var(--app-footer-text);
 }
-
+.left-menu-content a,
+.left-menu-content button { color: inherit; }
 @media (max-width: 640px) {
-  .left-menu-header {
-    min-height: 52px;
+  .left-menu {
+    position: absolute;
+    z-index: 12;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(320px, 88vw);
+    height: auto;
+    display: none;
+    box-shadow: 12px 0 30px rgba(0, 0, 0, .22);
   }
+  body.app-shell.left-menu-open .left-menu { display: flex; }
+  .left-menu-header { min-height: 52px; }
 }
