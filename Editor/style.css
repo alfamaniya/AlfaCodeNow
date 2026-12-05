@@ -38,8 +38,9 @@ body.app-shell {
   overflow: hidden;
 }
 #left-menu-mount, #right-menu-mount { display: contents; }
+/* Both side menus overlay MAIN instead of resizing the workspace. */
 body.app-shell.left-menu-open .app-layout {
-  grid-template-columns: 260px minmax(0, 1fr) 0;
+  grid-template-columns: 0 minmax(0, 1fr) 0;
 }
 /* The right menu overlays MAIN and never reserves a layout column. */
 body.app-shell.right-menu-open .app-layout {
