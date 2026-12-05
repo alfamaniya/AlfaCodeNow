@@ -89,9 +89,10 @@ async function loadHeader() {
 
     const featureModules = [
       "./Features/logout.js?v=20261203-3",
-      "../RightMenu/right-menu.js?v=20261203-5"
+      "../RightMenu/right-menu.js?v=20261205-1"
     ];
     if (editorPage) {
+      featureModules.push("../LeftMenu/left-menu.js?v=20261205-1");
       featureModules.push("../Tree/tree.js?v=20261205-2");
     }
     if (document.querySelector(".workspace")) {
