@@ -131,4 +131,4 @@ AlfaCodeNow/
 - `header.js` محتوای `header.html` را در `#app-header` بارگذاری می‌کند و سپس منطق خروج و کنترل منوی راست را راه‌اندازی می‌کند. ماژول‌های Tree و Settings فقط هنگامی بارگذاری می‌شوند که عنصر `.workspace` در صفحه وجود داشته باشد؛ این عنصر در پوسته فعلی `Editor/index.html` وجود ندارد.
 - فایل `index.html` ریشه ورودی مستقل Welcome است و Header، RightMenu یا Footer مشترک را بارگذاری نمی‌کند. صفحه Account از Header و منوی راست مشترک استفاده می‌کند؛ Login مستقل است.
 - Welcome فقط محتوای مرکزی صفحه اول را ارائه می‌کند و دیگر هدر یا فوتر جداگانه ندارد.
-- پوسته فعلی فقط شامل Header، Left Menu، فضای خالی MAIN، Right Menu و Footer است. انتقال تدریجی Editor، Preview، Tree، Settings و Account به MAIN در مراحل بعدی انجام می‌شود؛ تا آن زمان این قابلیت‌ها در پوسته فعلی نمایش داده نمی‌شوند.
+- پوسته فعلی فقط شامل Header، قاب خالی Left Menu، فضای خالی MAIN، Right Menu و Footer است. انتقال Editor، Preview، Tree و Settings به MAIN در مراحل بعدی انجام می‌شود؛ Account صفحه مستقلی دارد و در این پوسته نمایش داده نمی‌شود.
