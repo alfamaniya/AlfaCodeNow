@@ -1,0 +1,22 @@
+<section class="tree-panel" aria-labelledby="tree-title">
+  <header class="tree-panel-header">
+    <div>
+      <h1 id="tree-title">HTML Tag Tree</h1>
+      <p class="tree-description">Browse the HTML structure of files in the repository.</p>
+    </div>
+    <button class="tree-close" id="tree-close-button" type="button">Close</button>
+  </header>
+
+  <div class="tree-toolbar">
+    <label class="tree-file-label" for="tree-file-select">HTML file</label>
+    <select class="tree-file-select" id="tree-file-select">
+      <option value="">Loading files...</option>
+    </select>
+    <button class="tree-refresh" id="tree-refresh-button" type="button">Refresh</button>
+  </div>
+
+  <p class="tree-status" id="tree-status" role="status" aria-live="polite">Preparing HTML file list...</p>
+  <div class="tree-content" id="tree-content">
+    <p class="tree-empty">Loading repository structure...</p>
+  </div>
+</section>
