@@ -1,3 +1,240 @@
+/* Shared header layout and controls for desktop and mobile. */
 .app-header {
-  padding: 10px;
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--app-border, #2a3040);
+  background: var(--app-header-background, #171c29);
+  color: var(--app-text, #e8ebf5);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.header-workspace-center {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.header-brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--app-text, #e8ebf5);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-brand::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  margin-right: 9px;
+  border-radius: 2px;
+  background: var(--interface-accent, #65a8ee);
+  box-shadow: 4px 4px 0 var(--interface-success, #63c49a);
+  transform: rotate(45deg);
+}
+
+.header-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.header-actions[hidden],
+.header-menu-toggle[hidden] {
+  display: none !important;
+}
+
+.header-button {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #f7f8fc;
+  font: 650 12px/1 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.header-button:hover {
+  filter: brightness(1.12);
+}
+
+.header-button:active {
+  transform: translateY(1px);
+}
+
+.header-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.button-login,
+.button-home {
+  background: #193b65;
+  border-color: #2863a5;
+}
+
+.button-signup {
+  background: #245b48;
+  border-color: #39866b;
+}
+
+.button-logout {
+  background: #5a292f;
+  border-color: #94414b;
+}
+
+.button-settings {
+  background: #30364a;
+  border-color: #59627c;
+  color: #f7f8fc;
+}
+
+.button-settings:hover {
+  background: #414b68;
+}
+
+.app-header.is-workspace-header {
+  justify-content: center;
+}
+
+.is-workspace-header .header-workspace-center {
+  max-width: calc(100% - 58px);
+  justify-content: center;
+  gap: 18px;
+}
+
+.is-workspace-header .header-workspace-actions {
+  justify-content: center;
+}
+
+.header-menu-toggle {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 36px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--interface-border, #59627c);
+  border-radius: 7px;
+  background: var(--interface-surface-raised, #30364a);
+  color: var(--interface-text, #f7f8fc);
+  font: 600 18px/1 system-ui, sans-serif;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+.header-menu-toggle:hover {
+  background: var(--interface-hover, #414b68);
+}
+
+.header-menu-toggle:focus-visible,
+.header-button:focus-visible,
+.header-brand:focus-visible {
+  outline: 2px solid var(--interface-accent, #8fc5ff);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    min-height: 52px;
+    padding: 0 10px;
+    gap: 7px;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  .header-button {
+    min-height: 31px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .header-brand {
+    font-size: 14px;
+  }
+
+  .is-workspace-header .header-workspace-center {
+    max-width: calc(100% - 42px);
+    gap: 7px;
+  }
+
+  .is-workspace-header .header-workspace-actions {
+    gap: 4px;
+  }
+
+  .is-workspace-header .header-button {
+    min-height: 30px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
+  .is-workspace-header .header-brand {
+    font-size: 13px;
+    letter-spacing: -.55px;
+  }
+
+  .header-menu-toggle {
+    right: 7px;
+    width: 32px;
+    height: 31px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .is-workspace-header .header-workspace-center {
+    gap: 5px;
+  }
+
+  .is-workspace-header .header-button {
+    padding: 0 5px;
+    font-size: 9px;
+  }
+
+  .is-workspace-header .header-brand {
+    font-size: 12px;
+  }
+
+  .header-menu-toggle {
+    right: 5px;
+    width: 29px;
+    height: 29px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-button,
+  .header-menu-toggle {
+    transition: none;
+  }
 }
