@@ -1,6 +1,0 @@
-/* Workstation page styles.
-   Keep every selector scoped to .work-page to avoid affecting other sections. */
-
-.work-page {
-  min-height: 100%;
-}
