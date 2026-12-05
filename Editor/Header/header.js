@@ -30,7 +30,7 @@ async function loadHeader() {
     let header = target?.querySelector("header.app-header");
 
     if (!header) {
-      const response = await fetch(new URL("./header.html?v=20261203-5", import.meta.url));
+      const response = await fetch(new URL("./header.html?v=20261205-2", import.meta.url));
       if (!response.ok) throw new Error("HTTP " + response.status);
       const template = document.createElement("template");
       template.innerHTML = (await response.text()).trim();
