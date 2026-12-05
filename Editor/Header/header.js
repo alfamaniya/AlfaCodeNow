@@ -47,7 +47,7 @@ async function loadHeader() {
     const authenticatedPage = editorPage || accountPage || signedInPublicPage;
     const showAccountActions = accountPage || signedInPublicPage;
 
-    header.querySelector(".header-brand").href = authenticatedPage ? window.location.href : authPage ? "../../index.html" : "./index.html";
+    header.querySelector(".header-brand").href = authenticatedPage ? new URL("../index.html", import.meta.url).href : authPage ? "../../index.html" : "./index.html";
     header.querySelector(".header-auth-actions").hidden = authenticatedPage || authPage;
     header.querySelector(".header-auth-page-actions").hidden = !authPage || signedInPublicPage;
     header.querySelector(".header-workspace-actions").hidden = !editorPage;
