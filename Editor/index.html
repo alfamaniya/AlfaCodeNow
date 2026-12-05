@@ -1,400 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard — Side Menus</title>
-<style>
-  /* GLOBAL RESET:
-     Remove browser-default spacing and make width/height calculations predictable.
-     The shared font stack keeps typography consistent across all elements. */
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131d">
+  <title>AlfaCodeNow | Workspace</title>
 
-  /* PAGE FRAME:
-     Use a full-height vertical flex layout so the main area expands between
-     the header and footer. The background and text colors are page defaults. */
-  body {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background: #f0f2f5;
-    color: #333;
-  }
+  <!-- Shared application and section stylesheets. -->
+  <link rel="stylesheet" href="style.css?v=20261203-3">
+  <link rel="stylesheet" href="Header/header.css?v=20261203-6">
+  <link rel="stylesheet" href="InterfaceTheme/interface-theme.css?v=20261203-2">
+  <link rel="stylesheet" href="LeftMenu/left-menu.css?v=20261203-1">
+  <link rel="stylesheet" href="RightMenu/right-menu.css?v=20261203-2">
+  <link rel="stylesheet" href="Footer/footer.css?v=20261203-1">
 
-  /* HEADER:
-     Holds the two menu controls and the centered page title.
-     Its stacking level keeps it above the side-menu overlay. */
-  header {
-    background: linear-gradient(135deg, #2c3e50, #34495e);
-    color: #fff;
-    padding: 14px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
-    position: relative;
-    z-index: 100;
-  }
-
-  /* Keep the title centered independently of the button widths. */
-  header h1 {
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
-
-  /* Shared appearance and alignment for both side-menu toggle buttons. */
-  .menu-btn {
-    background: #3498db;
-    color: #fff;
-    border: none;
-    padding: 10px 18px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.95rem;
-    font-family: inherit;
-    font-weight: 600;
-    transition: all 0.25s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    z-index: 1;
-  }
-
-  /* Visual feedback while the pointer is over a menu button. */
-  .menu-btn:hover {
-    background: #2980b9;
-  }
-
-  /* Active state identifies the button whose menu is currently open. */
-  .menu-btn.active {
-    background: #e74c3c;
-    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.35);
-  }
-
-  /* Align the menu glyph with the button label. */
-  .menu-btn .icon {
-    font-size: 1.1rem;
-    line-height: 1;
-  }
-
-  /* MAIN LAYOUT:
-     This region grows to fill the space between header and footer.
-     Side menus are positioned relative to this container. */
-  .main-container {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-  }
-
-  /* SIDE MENUS:
-     Both panels share dimensions, surface styling and slide animation.
-     Absolute positioning keeps them inside the main layout without
-     pushing or resizing the central content. */
-  .side-menu {
-    width: 260px;
-    background: #ffffff;
-    box-shadow: 0 0 25px rgba(0,0,0,0.15);
-    padding: 22px 18px;
-    overflow-y: auto;
-    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: 50;
-  }
-
-  /* Start the left panel outside the viewport/container on the left. */
-  .side-menu.left {
-    left: 0;
-    transform: translateX(-100%);
-    border-right: 1px solid #e1e8ed;
-  }
-
-  /* Start the right panel outside the viewport/container on the right. */
-  .side-menu.right {
-    right: 0;
-    transform: translateX(100%);
-    border-left: 1px solid #e1e8ed;
-  }
-
-  /* JavaScript adds this class to slide a panel into view. */
-  .side-menu.open {
-    transform: translateX(0);
-  }
-
-  /* Side-menu heading separates the panel title from its navigation list. */
-  .side-menu h2 {
-    font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #2c3e50;
-    margin-bottom: 16px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #3498db;
-  }
-
-  /* Remove default list markers and spacing from menu navigation. */
-  .side-menu ul {
-    list-style: none;
-  }
-
-  .side-menu li {
-    margin-bottom: 6px;
-  }
-
-  /* Make each navigation link a full-width, padded click target. */
-  .side-menu li a {
-    display: block;
-    padding: 10px 14px;
-    color: #555;
-    text-decoration: none;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    transition: all 0.2s ease;
-  }
-
-  /* Highlight a navigation item and slightly indent it on hover. */
-  .side-menu li a:hover {
-    background: #ecf0f1;
-    color: #2c3e50;
-    padding-left: 20px;
-  }
-
-  /* CENTRAL CONTENT:
-     The content fills the main region and scrolls vertically when needed.
-     These card styles are currently demo content styling, not editor logic. */
-  .content {
-    height: 100%;
-    padding: 35px;
-    overflow-y: auto;
-  }
-
-  /* Reusable visual container for the sample content blocks. */
-  .card {
-    background: #fff;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-    margin-bottom: 20px;
-  }
-
-  .card h2 {
-    color: #2c3e50;
-    margin-bottom: 14px;
-    font-size: 1.15rem;
-  }
-
-  .card p {
-    line-height: 1.8;
-    color: #666;
-    margin-bottom: 10px;
-    font-size: 0.95rem;
-  }
-
-  /* FOOTER:
-     The body flex layout keeps the footer at the bottom when content is short.
-     It remains in normal document flow rather than being position: fixed. */
-  footer {
-    background: #2c3e50;
-    color: #bdc3c7;
-    text-align: center;
-    padding: 16px;
-    font-size: 0.85rem;
-    z-index: 100;
-  }
-
-  /* Footer links use the same blue accent as the menu controls. */
-  footer a {
-    color: #3498db;
-    text-decoration: none;
-  }
-
-  /* BACKDROP:
-     Covers the page behind an open side menu and dims the underlying content.
-     Its z-index is below the side menus but above the central content. */
-  .overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.45);
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s ease;
-    z-index: 40;
-  }
-
-  /* JavaScript enables the backdrop together with the active menu. */
-  .overlay.show {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  /* RESPONSIVE LAYOUT:
-     On narrow screens hide the centered title, reduce panel/button sizes,
-     and tighten content padding to preserve usable space. */
-  @media (max-width: 700px) {
-    header h1 { display: none; }
-    .side-menu { width: 230px; }
-    .menu-btn { padding: 9px 12px; font-size: 0.85rem; }
-    .content { padding: 20px; }
-  }
-</style>
+  <!-- Existing section loaders and authentication guard. -->
+  <script type="module" src="Header/header.js?v=20261203-12"></script>
+  <script type="module" src="Auth/auth-guard.js?v=20261203-3"></script>
+  <script type="module" src="Footer/footer.js?v=20261203-2"></script>
 </head>
-<body>
 
-  <!-- HEADER SECTION: page title plus the left and right panel toggle controls. -->
-  <header>
-    <!-- data-target links this button to the panel that JavaScript should toggle. -->
-    <button class="menu-btn" id="btnLeft" data-target="leftMenu">
-      <span class="icon">☰</span> Left Menu
-    </button>
+<body class="app-shell" hidden>
+  <!-- Header markup is loaded from Editor/Header/header.html. -->
+  <div id="app-header"></div>
 
-    <!-- The title is centered by CSS and hidden on small screens. -->
-    <h1>Dashboard</h1>
+  <!-- Main application frame: left navigation, central workspace, right navigation. -->
+  <div class="app-layout">
 
-    <!-- This button controls the right panel through its data-target value. -->
-    <button class="menu-btn" id="btnRight" data-target="rightMenu">
-      Right Menu <span class="icon">☰</span>
-    </button>
-  </header>
-
-  <!-- MAIN SECTION: relative positioning context for both sliding side panels
-       and the central content area. -->
-  <div class="main-container">
-
-    <!-- LEFT NAVIGATION PANEL: initially hidden outside the left edge.
-         Replace the placeholder links with real destinations when defined. -->
-    <aside class="side-menu left" id="leftMenu">
-      <h2>Navigation</h2>
-      <ul>
-        <li><a href="#">🏠 Home</a></li>
-        <li><a href="#">📊 Dashboard</a></li>
-        <li><a href="#">📁 Projects</a></li>
-        <li><a href="#">👥 Users</a></li>
-        <li><a href="#">⚙️ Settings</a></li>
-        <li><a href="#">❓ Help</a></li>
-      </ul>
+    <!-- Left menu frame; its navigation content will be connected in a later step. -->
+    <aside class="left-menu" id="left-menu" aria-label="Workspace panel">
+      <div class="left-menu-header">
+        <h2>Workspace</h2>
+      </div>
+      <nav class="left-menu-content" aria-label="Workspace navigation"></nav>
     </aside>
 
-    <!-- CENTRAL WORKSPACE: current placeholder/demo area.
-         This is the intended region to replace with the application's main view. -->
-    <main class="content">
-      <!-- Demo card explaining the layout and the one-menu-at-a-time behavior. -->
-      <div class="card">
-        <h2>Welcome to the Demo Page</h2>
-        <p>
-          This page demonstrates a layout with a header, a footer, a left side
-          menu and a right side menu. The toggle buttons live in the header —
-          one in each corner of the screen.
-        </p>
-        <p>
-          <strong>Note:</strong> only one menu can be open at a time. If the
-          left menu is open and you click the right button, the left menu
-          closes automatically before the right menu opens.
-        </p>
-      </div>
+    <!-- Central content mount point. The editor workspace is not connected here yet. -->
+    <main class="app-main" id="app-main" tabindex="-1" aria-label="Main content"></main>
 
-      <!-- Demo-only feature list; it does not represent connected application modules. -->
-      <div class="card">
-        <h2>Features</h2>
-        <p>✅ Header with menu buttons pinned to the corners</p>
-        <p>✅ Left and right sliding side menus</p>
-        <p>✅ Only one menu open at any given time</p>
-        <p>✅ Dark overlay behind the open menu</p>
-        <p>✅ Sticky footer at the bottom</p>
-        <p>✅ Fully responsive layout</p>
-      </div>
+    <!-- Right menu uses the existing docked-menu structure and controller. -->
+    <aside class="right-menu-overlay app-shell-right-menu" id="right-menu-overlay" aria-label="Main navigation">
+      <div class="right-menu-panel">
+        <div class="right-menu-header">
+          <h2 id="right-menu-title">Navigation</h2>
+        </div>
+        <nav class="right-menu-actions" aria-label="Main navigation">
+          <div class="right-menu-editor-tools">
+            <button class="right-menu-button" data-menu-action="tree" type="button">Tree</button>
+            <div class="right-menu-settings-group">
+              <button
+                class="right-menu-button right-menu-account-toggle"
+                id="right-menu-settings-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="right-menu-settings-submenu"
+              >
+                <span>Settings</span>
+                <span class="right-menu-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div class="right-menu-submenu" id="right-menu-settings-submenu" hidden>
+                <button class="right-menu-button" data-menu-action="open-settings" type="button">Interface Colors</button>
+              </div>
+            </div>
+          </div>
 
-      <!-- Demo instructions for the panel controls and their closing behavior. -->
-      <div class="card">
-        <h2>How to use</h2>
-        <p>Click <strong>Left Menu</strong> in the top-left corner to toggle the left panel.</p>
-        <p>Click <strong>Right Menu</strong> in the top-right corner to toggle the right panel.</p>
-        <p>Click the dark overlay or press <strong>Escape</strong> to close any open menu.</p>
-      </div>
-    </main>
+          <button class="right-menu-button" data-navigation="dashboard" type="button">Dashboard</button>
+          <button class="right-menu-button" type="button">My Projects</button>
 
-    <!-- RIGHT PANEL: currently contains sample notification links.
-         Its open/close behavior is shared with the left panel. -->
-    <aside class="side-menu right" id="rightMenu">
-      <h2>Notifications</h2>
-      <ul>
-        <li><a href="#">🔔 Alerts</a></li>
-        <li><a href="#">💬 Messages</a></li>
-        <li><a href="#">⭐ Favorites</a></li>
-        <li><a href="#">📥 Inbox</a></li>
-        <li><a href="#">📤 Sent</a></li>
-        <li><a href="#">🚪 Log out</a></li>
-      </ul>
+          <div class="right-menu-account-group">
+            <button
+              class="right-menu-button right-menu-account-toggle"
+              id="right-menu-account-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="right-menu-account-submenu"
+            >
+              <span>Account</span>
+              <span class="right-menu-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="right-menu-submenu" id="right-menu-account-submenu" hidden>
+              <a class="right-menu-subitem" data-section="profile" href="#">Profile</a>
+              <a class="right-menu-subitem" data-section="security" href="#">Security</a>
+              <a class="right-menu-subitem" data-section="preferences" href="#">Preferences</a>
+            </div>
+          </div>
+        </nav>
+      </div>
     </aside>
   </div>
 
-  <!-- BACKDROP ELEMENT: clicking it closes whichever side panel is open. -->
-  <div class="overlay" id="overlay"></div>
-
-  <!-- FOOTER SECTION: shared bottom information area for this page shell. -->
-  <footer>
-    &copy; 2026 All rights reserved &nbsp;|&nbsp; <a href="#">About us</a>
-  </footer>
-
-  <script>
-    /* COLLECT UI ELEMENTS:
-       Buttons declare which panel they control through data-target.
-       Menus receive the open class; the backdrop receives the show class. */
-    const buttons = document.querySelectorAll('.menu-btn');
-    const menus   = document.querySelectorAll('.side-menu');
-    const overlay = document.getElementById('overlay');
-
-    /* CLOSE ALL PANELS:
-       Reset every menu and button to its inactive state, then hide the backdrop.
-       This shared function prevents the two panels from remaining open together. */
-    function closeAllMenus() {
-      menus.forEach(m => m.classList.remove('open'));
-      buttons.forEach(b => b.classList.remove('active'));
-      overlay.classList.remove('show');
-    }
-
-    /* MENU BUTTON HANDLERS:
-       Read the target panel ID from the clicked button.
-       Close all panels first; if the selected panel was not already open,
-       open it and activate its button and the backdrop. Clicking the active
-       button therefore toggles that panel closed. */
-    buttons.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        /* Prevent this click from bubbling to other page-level click handlers. */
-        e.stopPropagation();
-        const targetMenu = document.getElementById(btn.dataset.target);
-        const wasOpen = targetMenu.classList.contains('open');
-
-        /* Guarantees that at most one side panel is open at any moment. */
-        closeAllMenus();
-
-        if (!wasOpen) {
-          targetMenu.classList.add('open');
-          btn.classList.add('active');
-          overlay.classList.add('show');
-        }
-      });
-    });
-
-    /* BACKDROP INTERACTION:
-       Clicking outside the open panel closes the panel and restores the page. */
-    overlay.addEventListener('click', closeAllMenus);
-
-    /* KEYBOARD ACCESS:
-       Escape closes the active panel, allowing keyboard users to dismiss it. */
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAllMenus();
-    });
-  </script>
+  <!-- Footer markup is loaded from Editor/Footer/footer.html. -->
+  <div id="app-footer"></div>
 </body>
 </html>
