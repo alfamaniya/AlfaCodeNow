@@ -60,8 +60,9 @@ function loadScript(src) {
 
 async function startEditor() {
   if (editorStarted || redirecting) return;
-  if (!document.getElementById("editor")) {
-    body.hidden = false;
+  const main = document.getElementById("app-main");
+  if (!main) {
+    showBlockedMessage("The workspace could not be found. Please reload the page.");
     return;
   }
   editorStarted = true;
@@ -76,7 +77,11 @@ async function startEditor() {
     await loadScript("./Editor/document-manager.js?v=20261202-1");
     if (redirecting) return;
 
-    await loadScript("./Editor/editor.js?v=20261203-1");
+    const { mountWorkspace } = await import("../Editor/workspace.js?v=20261205-1");
+    await mountWorkspace(main);
+    if (redirecting) return;
+
+    await loadScript("./Editor/editor.js?v=20261205-1");
     if (redirecting) return;
 
     body.hidden = false;
