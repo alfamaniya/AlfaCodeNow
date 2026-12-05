@@ -77,7 +77,7 @@ async function startEditor() {
     await loadScript("./Editor/document-manager.js?v=20261202-1");
     if (redirecting) return;
 
-    const { mountWorkspace } = await import("../Editor/workspace.js?v=20261205-1");
+    const { mountWorkspace } = await import("../Editor/workspace.js?v=20261205-2");
     await mountWorkspace(main);
     if (redirecting) return;
 
