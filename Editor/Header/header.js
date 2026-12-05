@@ -113,7 +113,7 @@ async function loadHeader() {
 
     const featureModules = [
       "./Features/logout.js?v=20261203-3",
-      "../RightMenu/right-menu.js?v=20261205-1"
+      "../RightMenu/right-menu.js?v=20261205-2"
     ];
     if (editorPage) {
       featureModules.push("../LeftMenu/left-menu.js?v=20261205-1");
