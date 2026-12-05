@@ -278,6 +278,7 @@
 
 
 /* Tools dropdown: opens on hover, keyboard focus, or an explicit tap/click. */
+.header-tools-group[hidden] { display: none !important; }
 .header-tools-group {
   position: absolute;
   z-index: 25;
