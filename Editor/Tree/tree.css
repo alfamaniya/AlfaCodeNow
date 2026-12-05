@@ -33,7 +33,6 @@
   font-size: 11px;
 }
 
-.tree-close,
 .tree-refresh {
   min-height: 36px;
   padding: 0 13px;
@@ -45,7 +44,6 @@
   cursor: pointer;
 }
 
-.tree-close:hover,
 .tree-refresh:hover {
   background: var(--interface-hover, #294766);
 }
@@ -155,7 +153,7 @@
   .tree-toolbar { gap: 7px; padding: 11px 10px; }
   .tree-file-label { font-size: 11px; }
   .tree-file-select { font-size: 11px; }
-  .tree-close, .tree-refresh { padding: 0 9px; }
+  .tree-refresh { padding: 0 9px; }
   .tree-status { padding-left: 11px; }
   .tree-content { padding: 10px 9px 18px; }
   .tree-tag { font-size: 11px; }
