@@ -47,7 +47,6 @@ body.app-shell.left-menu-open .left-menu { display: flex; }
     width: min(320px, 88vw);
     height: auto;
     display: none;
-    box-shadow: 12px 0 30px rgba(0, 0, 0, .22);
   }
   body.app-shell.left-menu-open .left-menu { display: flex; }
   .left-menu-header { min-height: 52px; }
