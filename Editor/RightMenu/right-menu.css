@@ -58,18 +58,20 @@
   border-color: var(--interface-accent, #65a8ee);
   background: var(--interface-hover, #294766);
 }
-/* Docked editor mode uses only the main stylesheet's color tokens. */
+/* Editor mode: float over MAIN without changing its available width. */
 .app-shell .right-menu-overlay {
-  position: relative; z-index: 12; inset: auto; width: 260px; min-width: 0; height: 100%;
-  display: none; overflow: hidden; justify-content: flex-start;
-  border-left: 1px solid var(--app-border); background: var(--app-header-background);
-  backdrop-filter: none; animation: none;
+  position: absolute; z-index: 12; inset: 0; width: auto; height: 100%;
+  display: none; overflow: hidden; justify-content: flex-end;
+  background: rgba(3, 7, 14, .48); backdrop-filter: blur(2px);
+  animation: right-menu-backdrop-in .18s ease-out;
 }
 .app-shell.right-menu-open .right-menu-overlay { display: flex; }
 .app-shell .right-menu-panel {
-  width: 100%; min-width: 0; padding: 14px 16px; border: 0; border-radius: 0;
+  width: min(320px, 86vw); min-width: 0; padding: 14px 16px;
+  border: 0; border-left: 1px solid var(--app-border); border-radius: 0;
   background: var(--app-header-background); color: var(--app-text);
-  box-shadow: none; animation: none;
+  box-shadow: -18px 0 48px rgba(0, 0, 0, .28);
+  animation: right-menu-panel-in .22s ease-out;
 }
 .app-shell .right-menu-header {
   min-height: 58px; padding: 0 0 12px; border-bottom-color: var(--app-border);
